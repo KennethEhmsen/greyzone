@@ -1,8 +1,8 @@
 class_name Weapon
 extends Node3D
-## Hitscan rifle: magazine, reload, fire rate, spread and recoil.
-## Attach it under a Camera3D. Ballistics are a good first system to port to
-## Rust with godot-rust (gdext) once the feel is right.
+## Rifle: magazine, reload, fire rate, spread and recoil. Bullets follow a
+## ballistic path with drop and drag (Rust when built, see scripts/ballistics.gd),
+## raycast segment by segment. Attach it under a Camera3D.
 
 signal fired
 
@@ -12,6 +12,9 @@ signal fired
 @export var reserve_ammo := 150
 @export var reload_time := 2.2
 @export var max_distance := 400.0
+@export var muzzle_velocity := 880.0   ## m/s
+@export var drag := 0.0011             ## quadratic drag factor, 1/m
+@export var zero_angle := 0.0012       ## radians of barrel lift, zeroes the rifle at about 100 m
 @export var hip_spread := 0.012   ## radians
 @export var aim_spread := 0.002   ## radians
 
@@ -82,11 +85,8 @@ func try_fire() -> bool:
 	var spread := aim_spread if aiming else hip_spread
 	var basis := cam.global_basis
 	var dir := (-basis.z + basis.x * randf_range(-spread, spread) + basis.y * randf_range(-spread, spread)).normalized()
-	var from := cam.global_position
-	var query := PhysicsRayQueryParameters3D.create(from, from + dir * max_distance)
-	if owner_body:
-		query.exclude = [owner_body.get_rid()]
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	dir = dir.rotated(basis.x, zero_angle)
+	var hit := _trace(cam.global_position, dir * muzzle_velocity)
 	if not hit.is_empty():
 		var collider: Object = hit["collider"]
 		if collider.has_method("damage"):
@@ -97,8 +97,23 @@ func try_fire() -> bool:
 	if owner_body and owner_body.has_method("add_recoil"):
 		var scale := 0.5 if aiming else 1.0
 		owner_body.call("add_recoil", randf_range(0.012, 0.02) * scale, randf_range(-0.006, 0.006) * scale)
+	Sounds.play_2d(self, Sounds.RIFLE_SHOT, -4.0)
 	fired.emit()
 	return true
+
+
+## Raycasts along the bullet's path and returns the first hit, or {}.
+func _trace(from: Vector3, velocity: Vector3) -> Dictionary:
+	var path := BallisticsHelper.trajectory(from, velocity, drag, 9.8, 1.0 / 240.0, max_distance)
+	var space := get_world_3d().direct_space_state
+	for i in range(1, path.size()):
+		var query := PhysicsRayQueryParameters3D.create(path[i - 1], path[i])
+		if owner_body:
+			query.exclude = [owner_body.get_rid()]
+		var hit := space.intersect_ray(query)
+		if not hit.is_empty():
+			return hit
+	return {}
 
 
 func reload() -> void:
@@ -106,6 +121,7 @@ func reload() -> void:
 		return
 	reloading = true
 	_reload_left = reload_time
+	Sounds.play_2d(self, Sounds.RELOAD, -6.0, 0.0)
 
 
 func _finish_reload() -> void:

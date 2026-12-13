@@ -4,6 +4,7 @@ extends SceneTree
 ## Exits with code 0 when every check passes.
 
 var _failures := 0
+const PLAYER_START := Vector3(0, 0.1, 0)
 
 
 func _initialize() -> void:
@@ -54,7 +55,7 @@ func _run() -> void:
 	player.weapon.hip_spread = 0.0
 	player.weapon._cooldown = 0.0
 	player.weapon.try_fire()
-	_check(enemy.health < hp, "hitscan bullet damages an enemy in the crosshair")
+	_check(enemy.health < hp, "bullet damages an enemy in the crosshair")
 
 	# Killing enemies
 	var alive_before: int = main.enemies_alive
@@ -74,6 +75,35 @@ func _run() -> void:
 	await _frames(2)
 	_check(main.drone == null and player.controls_enabled and player.camera.current, "detonation returns control to the soldier")
 	_check(main.drones_left == 2, "one drone used")
+
+	# Navigation mesh covers the map and paths go around houses
+	var nav_map := player.get_world_3d().navigation_map
+	var path := NavigationServer3D.map_get_path(nav_map, Vector3(0, 0, -60), Vector3(2, 0, -104), true)
+	_check(path.size() >= 2 and path[-1].distance_to(Vector3(2, 0, -104)) < 1.5, "navigation finds a path into the village")
+
+	# Enemy under fire takes cover where the shooter can't see it
+	var rifleman: Enemy = get_nodes_in_group("enemy")[0]
+	rifleman.global_position = Vector3(-14, 0.1, -88)   # just behind the first house
+	var shooter := Vector3(-14, 0.1, -60)
+	player.global_position = shooter
+	await _frames(5)
+	rifleman.damage(5.0, player)
+	_check(rifleman.state == Enemy.State.COVER, "enemy under fire switches to cover")
+	await _frames(240)
+	var cover_query := PhysicsRayQueryParameters3D.create(rifleman.global_position + Vector3.UP * 1.0, shooter + Vector3.UP * 1.3)
+	cover_query.exclude = [rifleman.get_rid(), player.get_rid()]
+	var blocked := not player.get_world_3d().direct_space_state.intersect_ray(cover_query).is_empty()
+	_check(blocked, "enemy reaches a spot hidden from the shooter")
+	player.global_position = PLAYER_START
+	await _frames(5)
+
+	# Ballistics: Rust and GDScript agree, and bullets drop
+	var gd_path := BallisticsHelper.trajectory_gd(Vector3.ZERO, Vector3(0, 0, -880), 0.0011, 9.8, 1.0 / 240.0, 400.0)
+	_check(gd_path[-1].y < -0.5 and gd_path[-1].y > -3.0, "bullet drops a plausible amount over 400 m")
+	print("      ballistics backend: %s" % ("Rust" if BallisticsHelper.using_rust() else "GDScript"))
+	if BallisticsHelper.using_rust():
+		var rs_path := BallisticsHelper.trajectory(Vector3.ZERO, Vector3(0, 0, -880), 0.0011, 9.8, 1.0 / 240.0, 400.0)
+		_check(rs_path.size() == gd_path.size() and rs_path[-1].distance_to(gd_path[-1]) < 0.05, "Rust and GDScript ballistics match")
 
 	# Enemy drone hunts the soldier
 	var health_before := player.health
@@ -102,4 +132,6 @@ func _run() -> void:
 	_check(engaged, "enemy rifleman spots and shoots the soldier")
 
 	print("\n%s: %d failure(s)" % ["OK" if _failures == 0 else "FAILED", _failures])
+	main.queue_free()
+	await _frames(5)
 	quit(1 if _failures > 0 else 0)

@@ -1,33 +1,45 @@
 class_name Enemy
 extends CharacterBody3D
-## Rifleman AI. Patrols, spots the soldier or their drone, and shoots with
-## accuracy that drops with distance, crouching and fast-moving targets.
-## Next step: replace straight-line movement with NavigationAgent3D.
+## Rifleman AI.
+##   PATROL : walks a loop of points around its post
+##   COMBAT : holds position and shoots at a visible soldier or drone
+##   COVER  : under fire, runs to the nearest spot the shooter can't see, crouches
+##   SEARCH : advances on the last known position, which also makes it flank
+## Movement follows the navigation mesh baked in level.gd, so it paths around
+## houses, trench berms and trees.
 
 signal killed
 
-enum State { PATROL, COMBAT, SEARCH, DEAD }
+enum State { PATROL, COMBAT, COVER, SEARCH, DEAD }
 
 @export var health := 100.0
 @export var sight_range := 55.0
 @export var hearing_range := 10.0
 @export var drone_hearing_range := 30.0
 @export var walk_speed := 2.2
+@export var run_speed := 4.5
 @export var shot_damage := 9.0
+@export var cover_search_radius := 12.0
 
 var state := State.PATROL
 var patrol_points: Array[Vector3] = []
+var crouching := false
 
 var _patrol_index := 0
 var _target: Node3D
 var _last_seen := Vector3.ZERO
+var _threat_pos := Vector3.ZERO
 var _lost_time := 0.0
 var _search_time := 0.0
 var _shot_timer := 1.0
 var _scan_timer := 0.0
+var _cover_point := Vector3.ZERO
+var _cover_wait := 0.0
+var _cover_cooldown := 0.0
 var _visual: Node3D
 var _collider: CollisionShape3D
 var _muzzle: OmniLight3D
+var _agent: NavigationAgent3D
 
 const EYE := 1.6
 const GRAVITY := 9.8
@@ -71,6 +83,13 @@ func _ready() -> void:
 	_muzzle.position = Vector3(0.25, 1.3, -0.9)
 	add_child(_muzzle)
 
+	_agent = NavigationAgent3D.new()
+	_agent.path_desired_distance = 0.6
+	_agent.target_desired_distance = 0.8
+	_agent.radius = 0.45
+	_agent.height = 1.8
+	add_child(_agent)
+
 	if patrol_points.is_empty():
 		var origin := global_position
 		for offset: Vector3 in [Vector3(6, 0, 0), Vector3(6, 0, 6), Vector3(-6, 0, 6), Vector3(-6, 0, 0)]:
@@ -84,6 +103,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
+	_cover_cooldown = maxf(_cover_cooldown - delta, 0.0)
 
 	_scan_timer -= delta
 	if _scan_timer <= 0.0:
@@ -93,15 +113,14 @@ func _physics_process(delta: float) -> void:
 	var move := Vector3.ZERO
 	match state:
 		State.PATROL:
+			_set_crouch(false)
 			var point := patrol_points[_patrol_index]
-			move = _flat(point - global_position)
-			if move.length() < 0.6:
+			if _flat(point - global_position).length() < 1.0:
 				_patrol_index = (_patrol_index + 1) % patrol_points.size()
-			move = move.normalized() * walk_speed * 0.6
+			move = _steer_to(point, walk_speed * 0.6)
 		State.COMBAT:
 			if not _target_valid():
-				state = State.SEARCH
-				_search_time = 0.0
+				_start_search()
 			else:
 				_face(_target.global_position)
 				_shot_timer -= delta
@@ -109,20 +128,47 @@ func _physics_process(delta: float) -> void:
 					_shoot()
 				_lost_time += delta
 				if _lost_time > 1.5:
-					state = State.SEARCH
-					_search_time = 0.0
+					_start_search()
+		State.COVER:
+			if _flat(_cover_point - global_position).length() > 0.9:
+				_set_crouch(false)
+				move = _steer_to(_cover_point, run_speed)
+			else:
+				_set_crouch(true)
+				_face(_threat_pos)
+				_cover_wait -= delta
+				if _cover_wait <= 0.0:
+					_set_crouch(false)
+					_start_search()   # pop out and push towards the threat
 		State.SEARCH:
+			_set_crouch(false)
 			_search_time += delta
-			move = _flat(_last_seen - global_position)
-			if move.length() < 1.0 or _search_time > 10.0:
+			if _flat(_last_seen - global_position).length() < 1.5 or _search_time > 12.0:
 				state = State.PATROL
-			move = move.normalized() * walk_speed
+			move = _steer_to(_last_seen, walk_speed)
 
 	if move.length() > 0.1:
 		_face(global_position + move)
 	velocity.x = move.x
 	velocity.z = move.z
 	move_and_slide()
+
+
+## Velocity that follows the navigation path towards `point`.
+func _steer_to(point: Vector3, speed: float) -> Vector3:
+	if _agent.target_position.distance_to(point) > 0.5:
+		_agent.target_position = point
+	var next := _agent.get_next_path_position()
+	var dir := _flat(next - global_position)
+	if dir.length() < 0.05:
+		# No path yet (navigation map still syncing): head straight for the point.
+		dir = _flat(point - global_position)
+	return dir.normalized() * speed
+
+
+func _start_search() -> void:
+	state = State.SEARCH
+	_search_time = 0.0
 
 
 func _look_for_targets() -> void:
@@ -142,20 +188,23 @@ func _look_for_targets() -> void:
 		var heard := dist < (drone_hearing_range if is_drone else hearing_range)
 		var to := (t.global_position - global_position).normalized()
 		var in_view := (-global_basis.z).dot(to) > cos(deg_to_rad(60.0))
-		if (in_view or heard or state == State.COMBAT) and _can_see(t):
+		var alert := state == State.COMBAT or state == State.SEARCH
+		if (in_view or heard or alert) and _can_see(t):
 			best = t
 			best_dist = dist
 	if best:
 		_target = best
 		_last_seen = best.global_position
+		_threat_pos = best.global_position
 		_lost_time = 0.0
-		if state != State.COMBAT:
+		if state == State.PATROL or state == State.SEARCH:
 			state = State.COMBAT
 			_shot_timer = randf_range(0.4, 0.9)   # reaction time
 
 
 func _can_see(t: Node3D) -> bool:
-	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * EYE, _aim_point(t))
+	var eye := global_position + Vector3.UP * (1.0 if crouching else EYE)
+	var query := PhysicsRayQueryParameters3D.create(eye, _aim_point(t))
 	query.exclude = [get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	return not hit.is_empty() and hit["collider"] == t
@@ -170,6 +219,7 @@ func _aim_point(t: Node3D) -> Vector3:
 func _shoot() -> void:
 	_shot_timer = randf_range(0.45, 1.1)
 	_muzzle.light_energy = 3.0
+	Sounds.play_3d(get_parent() as Node3D, Sounds.ENEMY_SHOT, _muzzle.global_position, 0.0, 0.08)
 	if not _can_see(_target):
 		return
 	var dist := global_position.distance_to(_target.global_position)
@@ -180,6 +230,43 @@ func _shoot() -> void:
 		chance *= 0.35
 	if randf() < chance:
 		_target.call("damage", shot_damage, self)
+
+
+## Nearest reachable point within `cover_search_radius` that the threat can't see.
+## Returns false when there is nowhere to hide.
+func _find_cover(threat: Vector3) -> bool:
+	var space := get_world_3d().direct_space_state
+	var nav_map := get_world_3d().navigation_map
+	var threat_eye := threat + Vector3.UP * 1.3
+	var best_dist := INF
+	var found := false
+	for ring: float in [3.0, 6.0, 9.0, cover_search_radius]:
+		for i in 12:
+			var angle := TAU * i / 12.0
+			var candidate := global_position + Vector3(cos(angle), 0.0, sin(angle)) * ring
+			candidate = NavigationServer3D.map_get_closest_point(nav_map, candidate)
+			if candidate.distance_to(global_position) > cover_search_radius + 1.0:
+				continue
+			var query := PhysicsRayQueryParameters3D.create(candidate + Vector3.UP * 1.0, threat_eye)
+			query.exclude = [get_rid()]
+			var hit := space.intersect_ray(query)
+			if hit.is_empty() or not (hit["collider"] is StaticBody3D):
+				continue   # threat can see this spot
+			var d := candidate.distance_to(global_position)
+			if d < best_dist:
+				best_dist = d
+				_cover_point = candidate
+				found = true
+		if found:
+			return true
+	return false
+
+
+func _set_crouch(value: bool) -> void:
+	if value == crouching:
+		return
+	crouching = value
+	_visual.scale.y = 0.6 if crouching else 1.0
 
 
 func _target_valid() -> bool:
@@ -203,12 +290,16 @@ func damage(amount: float, source: Node = null) -> void:
 	if health <= 0.0:
 		_die()
 		return
-	# Getting hit reveals roughly where the shooter is.
 	if source is Node3D and is_instance_valid(source):
-		_last_seen = (source as Node3D).global_position
-		if state == State.PATROL:
-			state = State.SEARCH
-			_search_time = 0.0
+		_threat_pos = (source as Node3D).global_position
+		_last_seen = _threat_pos
+	# Under fire: break for cover if there is any, otherwise go looking for the shooter.
+	if state != State.COVER and _cover_cooldown <= 0.0 and _find_cover(_threat_pos):
+		state = State.COVER
+		_cover_wait = randf_range(2.0, 4.0)
+		_cover_cooldown = 8.0
+	elif state == State.PATROL:
+		_start_search()
 
 
 func _die() -> void:
@@ -217,6 +308,7 @@ func _die() -> void:
 	remove_from_group("enemy")
 	_collider.set_deferred("disabled", true)
 	velocity = Vector3.ZERO
+	_visual.scale.y = 1.0
 	var tw := create_tween()
 	tw.tween_property(_visual, "rotation:x", deg_to_rad(-88.0), 0.5)
 	tw.parallel().tween_property(_visual, "position:y", -0.6, 0.5)

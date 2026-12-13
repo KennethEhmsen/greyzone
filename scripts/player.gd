@@ -35,6 +35,7 @@ var weapon: Weapon
 var _shape: CapsuleShape3D
 var _collider: CollisionShape3D
 var _recoil_to_recover := 0.0
+var _stride := 0.0
 
 
 func _ready() -> void:
@@ -131,9 +132,23 @@ func _physics_process(delta: float) -> void:
 	velocity.x = lerpf(velocity.x, dir.x * speed, t)
 	velocity.z = lerpf(velocity.z, dir.z * speed, t)
 	move_and_slide()
+	_footsteps(delta)
 
 	var eye := CROUCH_EYE if crouching else STAND_EYE
 	head.position.y = lerpf(head.position.y, eye, clampf(10.0 * delta, 0.0, 1.0))
+
+
+## One footstep per stride; quieter when crouching.
+func _footsteps(delta: float) -> void:
+	var horizontal := Vector2(velocity.x, velocity.z).length()
+	if not is_on_floor() or horizontal < 0.5:
+		_stride = 0.0
+		return
+	_stride += horizontal * delta
+	var stride_length := 1.6 if horizontal > walk_speed + 0.5 else 1.2
+	if _stride >= stride_length:
+		_stride = 0.0
+		Sounds.play_2d(self, Sounds.FOOTSTEPS.pick_random(), -18.0 if crouching else -10.0, 0.08)
 
 
 func _set_crouch(value: bool) -> void:
