@@ -37,6 +37,27 @@ expected until you build the Rust library.
 | F | launch FPV drone (3 per round) | | |
 | Esc | pause menu (settings, restart, quit) | | |
 
+### Controller
+
+Any XInput, PlayStation or Switch Pro controller works (Godot maps them all to the same layout). Names below are Xbox, with PlayStation in brackets.
+
+| Soldier | | FPV drone | |
+| --- | --- | --- | --- |
+| Left stick | move | Right stick | pitch / yaw |
+| Right stick | look | Left stick left/right | roll |
+| L3 | sprint | Left stick up/down | throttle |
+| RT [R2] | fire | RT [R2] | detonate |
+| LT [L2] | aim | Y [Triangle] | abandon |
+| A [Cross] | jump | | |
+| B [Circle] | crouch | | |
+| X [Square] | reload | | |
+| Y [Triangle] | launch FPV drone | | |
+| RB [R1] | throw grenade | | |
+| LB [L1] | switch rifle / launcher (Q on keyboard) | | |
+| Start | pause menu | | |
+
+Menus work with the D-pad or left stick and A. Settings has a controller look speed and an invert option.
+
 ## Mission 1: Tree Line
 
 The game opens on a main menu (Start mission, Settings, Quit). The mission has four objectives, shown top right:
@@ -108,6 +129,7 @@ tests/mission_test.gd   menus, settings and the mission flow
 tests/map_test.gd       map, props and navigation
 tests/audio_test.gd     sounds and radio
 tests/weapons_test.gd   grenades, launcher and destruction
+tests/controller_test.gd gamepad controls
 ```
 
 The soldier, rifle, enemies and drones are scenes: open them in the editor to
@@ -147,6 +169,7 @@ godot --headless --path . -s tests/mission_test.gd   # 10 menu, settings and mis
 godot --headless --path . -s tests/map_test.gd       # 10 map, prop and navigation checks
 godot --headless --path . -s tests/audio_test.gd     # 6 sound and radio checks
 godot --headless --path . -s tests/weapons_test.gd   # 16 grenade, launcher and destruction checks
+godot --headless --path . -s tests/controller_test.gd # 12 gamepad checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -175,7 +198,7 @@ It exits with code 0 when all pass. Rust unit tests: `cargo test` in `rust/`.
 - [ ] Swap props for detailed CC0 or Blender models (Kenney, Quaternius, Poly Haven)
 - [x] Richer sound effects and voiced radio chatter
 - [x] Hand grenades and a shoulder-fired launcher with destructible walls
-- [ ] Controller support
+- [x] Controller support
 - [ ] Steam "Coming soon" page and a free itch.io demo
 
 Setting rules: fictional places, units and factions only, and no real people.

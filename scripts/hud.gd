@@ -42,6 +42,7 @@ var _end: Control
 var _end_title: Label
 var _end_stats: Label
 var _radio: Label
+var _end_buttons: VBoxContainer
 
 
 func _ready() -> void:
@@ -196,19 +197,27 @@ func _build_pause_menu() -> void:
 	_menu_button(_pause_buttons, "Quit to menu", func() -> void: menu_pressed.emit())
 	_settings = SettingsPanel.new()
 	_settings.visible = false
-	_settings.closed.connect(func() -> void: _pause_buttons.visible = true)
+	_settings.closed.connect(_on_settings_closed)
 	column.add_child(_settings)
 
 
 func _open_settings() -> void:
 	_pause_buttons.visible = false
 	_settings.visible = true
+	_settings.focus_first()
+
+
+func _on_settings_closed() -> void:
+	_pause_buttons.visible = true
+	(_pause_buttons.get_child(0) as Button).grab_focus()
 
 
 func show_pause(on: bool) -> void:
 	_pause.visible = on
 	_pause_buttons.visible = true
 	_settings.visible = false
+	if on:
+		(_pause_buttons.get_child(0) as Button).grab_focus()
 
 
 func is_paused_menu_open() -> bool:
@@ -231,6 +240,7 @@ func _build_end_screen() -> void:
 	var buttons := VBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 10)
 	column.add_child(buttons)
+	_end_buttons = buttons
 	_menu_button(buttons, "Play again", func() -> void: restart_pressed.emit())
 	_menu_button(buttons, "Main menu", func() -> void: menu_pressed.emit())
 
@@ -240,6 +250,7 @@ func show_end_screen(title: String, stats: String) -> void:
 	_end_stats.text = stats
 	_end.visible = true
 	_pause.visible = false
+	_end_buttons.get_child(0).grab_focus()
 
 
 func is_end_screen_open() -> bool:

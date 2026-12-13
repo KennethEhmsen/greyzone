@@ -38,14 +38,15 @@ func _ready() -> void:
 	_buttons = VBoxContainer.new()
 	_buttons.add_theme_constant_override("separation", 10)
 	column.add_child(_buttons)
-	_button("Start mission", start_game)
+	var start := _button("Start mission", start_game)
 	_button("Settings", _open_settings)
 	_button("Quit", func() -> void: get_tree().quit())
 
 	_settings = SettingsPanel.new()
 	_settings.visible = false
-	_settings.closed.connect(func() -> void: _buttons.visible = true)
+	_settings.closed.connect(_on_settings_closed)
 	column.add_child(_settings)
+	start.grab_focus.call_deferred()   # so a controller can start right away
 
 
 func _button(text: String, action: Callable) -> Button:
@@ -61,6 +62,12 @@ func _button(text: String, action: Callable) -> Button:
 func _open_settings() -> void:
 	_buttons.visible = false
 	_settings.visible = true
+	_settings.focus_first()
+
+
+func _on_settings_closed() -> void:
+	_buttons.visible = true
+	(_buttons.get_child(1) as Button).grab_focus()
 
 
 func start_game() -> void:

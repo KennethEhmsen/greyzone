@@ -7,6 +7,8 @@ extends RefCounted
 const PATH := "user://settings.cfg"
 
 static var mouse_sensitivity := 0.0022
+static var stick_sensitivity := 160.0   ## degrees per second at full right-stick tilt
+static var invert_y := false
 static var fov := 75.0
 static var master_volume := 0.8   ## 0 to 1
 static var fullscreen := false
@@ -27,6 +29,8 @@ static func load_settings() -> void:
 	if cfg.load(PATH) != OK:
 		return
 	mouse_sensitivity = cfg.get_value("controls", "mouse_sensitivity", mouse_sensitivity)
+	stick_sensitivity = cfg.get_value("controls", "stick_sensitivity", stick_sensitivity)
+	invert_y = cfg.get_value("controls", "invert_y", invert_y)
 	fov = cfg.get_value("video", "fov", fov)
 	fullscreen = cfg.get_value("video", "fullscreen", fullscreen)
 	master_volume = cfg.get_value("audio", "master_volume", master_volume)
@@ -35,6 +39,8 @@ static func load_settings() -> void:
 static func save_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
+	cfg.set_value("controls", "stick_sensitivity", stick_sensitivity)
+	cfg.set_value("controls", "invert_y", invert_y)
 	cfg.set_value("video", "fov", fov)
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("audio", "master_volume", master_volume)
@@ -48,3 +54,15 @@ static func apply() -> void:
 		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != mode:
 			DisplayServer.window_set_mode(mode)
+
+
+## Right-stick look for this frame, in radians: x is yaw, y is pitch.
+## A squared response curve gives fine control near the centre.
+static func stick_look(delta: float) -> Vector2:
+	var v := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	if v == Vector2.ZERO:
+		return v
+	v = v.normalized() * v.length() * v.length()
+	if invert_y:
+		v.y = -v.y
+	return v * deg_to_rad(stick_sensitivity) * delta
