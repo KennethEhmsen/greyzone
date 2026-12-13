@@ -84,6 +84,7 @@ func try_fire() -> bool:
 		return false
 	ammo -= 1
 	shots_fired += 1
+	Civilian.alarm_near(get_tree(), cam.global_position, 70.0)
 	_cooldown = 60.0 / rpm
 	_flash.light_energy = 3.0
 	_kick = 0.05

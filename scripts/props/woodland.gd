@@ -32,6 +32,7 @@ const JUNIPER_HEIGHT := 7.6
 const CLEARINGS := [
 	[0.0, 0.0, 16.0],
 	[-4.0, -86.0, 30.0],
+	[0.0, 14.0, 13.0],   # aid post behind the trench (main.gd CIVILIAN_SPAWNS)
 ]
 ## Open ground in the middle of no man's land gets only the odd tree.
 const NO_MANS_LAND := Rect2(-60, -75, 120, 70)

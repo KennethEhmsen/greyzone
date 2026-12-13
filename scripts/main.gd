@@ -12,6 +12,20 @@ const HudScript := preload("res://scripts/hud.gd")
 const MENU_SCENE := "res://scenes/menu.tscn"
 
 const PLAYER_SPAWN := Vector3(0, 0.1, 0)
+## [position, role, how far they stroll]. Villagers in the village the enemy
+## holds; medics and firefighters at an aid post behind our trench.
+const CIVILIAN_SPAWNS := [
+	[Vector3(-20, 0.1, -105), Civilian.Role.VILLAGER, 5.0],
+	[Vector3(12, 0.1, -108), Civilian.Role.VILLAGER, 5.0],
+	[Vector3(-8, 0.1, -101), Civilian.Role.VILLAGER, 4.0],
+	[Vector3(31, 0.1, -103), Civilian.Role.VILLAGER, 4.0],
+	[Vector3(-31, 0.1, -92), Civilian.Role.VILLAGER, 4.0],
+	[Vector3(26, 0.1, -76), Civilian.Role.VILLAGER, 4.0],
+	[Vector3(7, 0.1, 13), Civilian.Role.MEDIC, 0.0],
+	[Vector3(9, 0.1, 14.5), Civilian.Role.MEDIC, 0.0],
+	[Vector3(-7, 0.1, 13), Civilian.Role.FIREFIGHTER, 0.0],
+	[Vector3(-9, 0.1, 14.5), Civilian.Role.FIREFIGHTER, 0.0],
+]
 const ENEMY_SPAWNS := [
 	Vector3(-12, 0.1, -76), Vector3(6, 0.1, -80), Vector3(20, 0.1, -74),
 	Vector3(-24, 0.1, -92), Vector3(2, 0.1, -98),
@@ -27,6 +41,7 @@ var enemies_alive := 0
 
 var mission: Mission
 var kills := 0
+var civilians_harmed := 0
 var elapsed := 0.0
 var truck: SupplyTruck
 var _drones_at_start := 0
@@ -63,6 +78,15 @@ func _ready() -> void:
 		enemy.killed.connect(_on_enemy_killed)
 		enemies_alive += 1
 
+	for c: Array in CIVILIAN_SPAWNS:
+		var civ := Civilian.new()
+		civ.position = c[0]
+		civ.role = c[1]
+		civ.wander_radius = c[2]
+		civ.rotation.y = randf() * TAU
+		add_child(civ)
+		civ.harmed.connect(_on_civilian_harmed)
+
 	truck = get_tree().get_first_node_in_group("objective_truck") as SupplyTruck
 	_drones_at_start = drones_left
 
@@ -92,6 +116,8 @@ func _ready() -> void:
 	_enemy_drone_timer = first_enemy_drone_delay
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	hud.show_message("RMB aim   R reload   1/2 rifle/launcher   G grenade   F FPV drone   Esc pause", 7.0)
+	get_tree().create_timer(8.0, false).timeout.connect(func() -> void:
+		hud.show_message("Civilians are still in the village. Check your target: hitting one fails the mission.", 6.0))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -252,6 +278,13 @@ func _on_mission_completed() -> void:
 func _on_enemy_killed() -> void:
 	enemies_alive -= 1
 	kills += 1
+
+
+## Civilians are never targets: if the player hurts one, the mission fails.
+func _on_civilian_harmed(by_player: bool) -> void:
+	civilians_harmed += 1
+	if by_player:
+		_end_round("MISSION FAILED: CIVILIAN HIT")
 
 
 func _on_player_died() -> void:
