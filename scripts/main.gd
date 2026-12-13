@@ -132,7 +132,7 @@ func _ready() -> void:
 
 	_enemy_drone_timer = first_enemy_drone_delay
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	hud.show_message("RMB scope   B binoculars   R reload   1/2 rifle/launcher   G grenade   F FPV drone   Esc pause", 7.0)
+	hud.show_message("RMB scope   B binoculars   R reload   1/2/3 rifle/launcher/sniper   G grenade   F FPV drone   Esc pause", 7.0)
 	get_tree().create_timer(8.0, false).timeout.connect(func() -> void:
 		hud.show_message("Civilians are still in the village. Check your target: hitting one fails the mission.", 6.0))
 
@@ -170,13 +170,17 @@ func _process(delta: float) -> void:
 	else:
 		var w := player.weapon
 		var line := ""
+		var ammo := "RELOADING" if w.reloading else "%d / %d" % [w.ammo, w.reserve_ammo]
 		if player.slot == Player.Slot.RIFLE:
-			line = "[1] RIFLE  %s   [2] launcher x%d" % ["RELOADING" if w.reloading else "%d / %d" % [w.ammo, w.reserve_ammo], player.launcher.total()]
+			line = "[1] RIFLE  %s   [3] sniper   [2] launcher x%d" % [ammo, player.launcher.total()]
+		elif player.slot == Player.Slot.SNIPER:
+			line = "[3] SNIPER  %s   [1] rifle   [2] launcher x%d" % [ammo, player.launcher.total()]
 		else:
 			var l := player.launcher
-			line = "[2] LAUNCHER  %s   rockets %d   [1] rifle" % ["RELOADING" if l.reloading else ("READY" if l.loaded and l.total() > 0 else "EMPTY"), l.total()]
+			line = "[2] LAUNCHER  %s   rockets %d   [1] rifle   [3] sniper" % ["RELOADING" if l.reloading else ("READY" if l.loaded and l.total() > 0 else "EMPTY"), l.total()]
 		hud.update_soldier(player.health, w.ammo, w.reserve_ammo, w.reloading, drones_left, line, player.grenades)
-		hud.set_optic(player.optic)
+		var sniper_scope := player.optic == Player.Optic.SCOPE and player.slot == Player.Slot.SNIPER
+		hud.set_optic(OpticsOverlay.Mode.SNIPER if sniper_scope else player.optic)
 
 	if not _round_over:
 		elapsed += delta
@@ -323,8 +327,12 @@ func _end_round(title: String) -> void:
 
 
 func stats_text() -> String:
-	var w := player.weapon
-	var accuracy := 0.0 if w.shots_fired == 0 else 100.0 * w.hits / w.shots_fired
+	var shots := 0
+	var hits := 0
+	for w in player.guns():
+		shots += w.shots_fired
+		hits += w.hits
+	var accuracy := 0.0 if shots == 0 else 100.0 * hits / shots
 	return "Time %d:%02d    Kills %d/%d    Armour %d/%d    Accuracy %d%%    Drones used %d\nObjectives %d/%d" % [
 		int(elapsed) / 60, int(elapsed) % 60, kills, ENEMY_SPAWNS.size(), armour_destroyed, ARMOUR_SPAWNS.size(), roundi(accuracy),
 		_drones_at_start - drones_left, mission.index if not mission.done else Mission.ORDER.size(), Mission.ORDER.size()]

@@ -68,10 +68,11 @@ func _physics_process(delta: float) -> void:
 ## Tops the player up. Returns false when there was nothing to give.
 func restock(player: Player) -> bool:
 	var got: PackedStringArray = []
-	var w := player.weapon
-	if w.reserve_ammo < w.start_reserve:
-		w.reserve_ammo = w.start_reserve
-		got.append("rifle ammo")
+	for w in player.guns():
+		if w.reserve_ammo < w.start_reserve:
+			w.reserve_ammo = w.start_reserve
+			if not got.has("rifle ammo"):
+				got.append("rifle ammo")
 	if player.grenades < player.start_grenades:
 		player.grenades = player.start_grenades
 		got.append("grenades")

@@ -23,6 +23,7 @@ const KEY_ACTIONS := {
 	"grenade": [KEY_G],
 	"weapon_rifle": [KEY_1],
 	"weapon_launcher": [KEY_2],
+	"weapon_sniper": [KEY_3],
 	"switch_weapon": [KEY_Q],
 	"pause": [KEY_ESCAPE],
 	"binoculars": [KEY_B],

@@ -68,6 +68,10 @@ func _initialize() -> void:
 		_cole()
 		quit()
 		return
+	if OS.get_cmdline_user_args().has("guns"):
+		_quaternius()
+		quit()
+		return
 	if OS.get_cmdline_user_args().has("psx"):
 		_psx()
 		quit()
@@ -95,6 +99,7 @@ func _initialize() -> void:
 const QUATERNIUS := {
 	"guns/AssaultRifle_5.fbx": ["ak_rifle", 0.88, true, true],
 	"guns/AssaultRifle_2.fbx": ["ak_rifle_wood", 0.88, true, true],
+	"guns/SniperRifle_1.fbx": ["sniper_rifle", 1.15, true, true],
 	"tanks/Tank.fbx": ["tank_green", 7.2, false, false],
 	"tanks/Tank2.fbx": ["tank_tan", 7.0, false, false],
 }
