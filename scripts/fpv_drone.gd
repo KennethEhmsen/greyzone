@@ -1,6 +1,7 @@
 class_name FpvDrone
 extends CharacterBody3D
 ## Player-controlled strike FPV drone, flown in a simplified angle mode.
+## Scene: scenes/fpv_drone.tscn (the camera there has a 20 degree uptilt).
 ##   Mouse X / Y : yaw / pitch (nose down to fly forward)
 ##   A / D       : roll
 ##   W / S       : throttle up / down (about 0.41 hovers)
@@ -21,7 +22,7 @@ var throttle := 0.42
 var battery := 120.0
 var signal_quality := 1.0
 var home := Vector3.ZERO
-var camera: Camera3D
+@onready var camera: Camera3D = $Camera
 
 var _pitch := 0.0
 var _yaw := 0.0
@@ -38,26 +39,6 @@ func _ready() -> void:
 	battery = battery_seconds
 	home = global_position
 	_yaw = rotation.y
-
-	var shape := SphereShape3D.new()
-	shape.radius = 0.22
-	var col := CollisionShape3D.new()
-	col.shape = shape
-	add_child(col)
-
-	var frame := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.32, 0.06, 0.32)
-	frame.mesh = box
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.15, 0.15, 0.15)
-	frame.material_override = mat
-	add_child(frame)
-
-	camera = Camera3D.new()
-	camera.fov = 100.0
-	camera.rotation.x = deg_to_rad(20.0)   # FPV camera uptilt
-	add_child(camera)
 	camera.current = true
 
 

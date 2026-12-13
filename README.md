@@ -49,6 +49,10 @@ expected until you build the Rust library.
 
 ```
 scenes/main.tscn        entry scene (just runs main.gd)
+scenes/player.tscn      soldier + camera + rifle (edit meshes, camera, muzzle here)
+scenes/enemy.tscn       rifleman: collision, model, muzzle flash, NavigationAgent3D
+scenes/fpv_drone.tscn   player drone and its 20 degree uptilt camera
+scenes/enemy_drone.tscn hostile drone and its 3D buzz player
 scripts/main.gd         spawns everything, switches soldier <-> drone, restart
 scripts/player.gd       soldier controller and health
 scripts/weapon.gd       rifle
@@ -68,9 +72,11 @@ scripts/input_setup.gd  input actions (autoload)
 tests/smoke_test.gd     headless test of the core systems
 ```
 
-Everything is built in code, so there are no hand-made scenes to break yet.
-Once the feel is right, turn the player, enemies and drones into `.tscn`
-scenes in the editor so you can tune them visually.
+The soldier, rifle, enemies and drones are scenes: open them in the editor to
+swap placeholder meshes for real models, move the camera or muzzle, or tune
+the exported numbers (speeds, damage, battery, sight range) in the Inspector.
+The map and HUD are still built in code (`level.gd`, `hud.gd`), which is fine
+for grey-boxing; the map becomes a hand-built scene in the vertical slice.
 
 ## Test
 
@@ -93,7 +99,7 @@ It exits with code 0 when all pass. Rust unit tests: `cargo test` in `rust/`.
 - [x] Cover-seeking enemy AI
 - [x] Bullet travel time, tracers and suppression
 - [x] Enemies call out to each other and flank
-- [ ] Turn player, enemies and drones into editable .tscn scenes
+- [x] Turn player, enemies and drones into editable .tscn scenes
 - [ ] Phase 1 gate: 10 minutes of play with friends, then start the vertical slice
 
 Setting rules: fictional places, units and factions only, and no real people.

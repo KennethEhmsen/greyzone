@@ -1,13 +1,13 @@
 class_name Player
 extends CharacterBody3D
 ## First-person soldier: movement, mouse look, crouch, health and the rifle.
+## Scene: scenes/player.tscn. The body mesh is on render layer 2, which the
+## first-person camera hides, so you only see yourself from the drone.
 ## While the FPV drone is flown, `controls_enabled` is false and the body
 ## stays where it is, still exposed to enemies.
 
 signal died
 signal damaged(amount: float)
-
-const WeaponScript := preload("res://scripts/weapon.gd")
 
 @export var walk_speed := 4.0
 @export var sprint_speed := 7.0
@@ -21,19 +21,17 @@ const CROUCH_HEIGHT := 1.1
 const STAND_EYE := 1.6
 const CROUCH_EYE := 0.95
 const GRAVITY := 9.8
-const BODY_LAYER := 2   ## render layer of the body mesh, hidden from the first-person camera
 
 var health := 100.0
 var controls_enabled := true
 var is_dead := false
 var crouching := false
 
-var head: Node3D
-var camera: Camera3D
-var weapon: Weapon
-
+@onready var head: Node3D = $Head
+@onready var camera: Camera3D = $Head/Camera
+@onready var weapon: Weapon = $Head/Camera/Weapon
+@onready var _collider: CollisionShape3D = $Collision
 var _shape: CapsuleShape3D
-var _collider: CollisionShape3D
 var _recoil_to_recover := 0.0
 var _stride := 0.0
 
@@ -42,41 +40,9 @@ func _ready() -> void:
 	add_to_group("player")
 	add_to_group("damageable")
 	health = max_health
-
-	_shape = CapsuleShape3D.new()
-	_shape.radius = 0.35
-	_shape.height = STAND_HEIGHT
-	_collider = CollisionShape3D.new()
-	_collider.shape = _shape
-	_collider.position.y = STAND_HEIGHT / 2.0
-	add_child(_collider)
-
-	# Body mesh: visible from the drone camera, hidden from our own camera.
-	var body := MeshInstance3D.new()
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.35
-	capsule.height = STAND_HEIGHT
-	body.mesh = capsule
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.32, 0.38, 0.27)
-	body.material_override = mat
-	body.position.y = STAND_HEIGHT / 2.0
-	body.layers = 1 << (BODY_LAYER - 1)
-	add_child(body)
-
-	head = Node3D.new()
-	head.position.y = STAND_EYE
-	add_child(head)
-
-	camera = Camera3D.new()
-	camera.fov = 75.0
-	camera.cull_mask &= ~(1 << (BODY_LAYER - 1))
-	head.add_child(camera)
-	camera.current = true
-
-	weapon = WeaponScript.new()
+	_shape = _collider.shape as CapsuleShape3D
 	weapon.owner_body = self
-	camera.add_child(weapon)
+	camera.current = true
 
 
 func _unhandled_input(event: InputEvent) -> void:

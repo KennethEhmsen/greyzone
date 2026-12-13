@@ -9,7 +9,7 @@ extends CharacterBody3D
 ##            others keep shooting from the front
 ## When a rifleman spots you it calls out, and squad mates within
 ## `callout_range` come looking. Near misses (see weapon.gd) also send it to cover.
-## Movement follows the navigation mesh baked in level.gd, so it paths around
+## Scene: scenes/enemy.tscn. Movement follows the navigation mesh baked in level.gd, so it paths around
 ## houses, trench berms and trees.
 
 signal killed
@@ -42,10 +42,10 @@ var _scan_timer := 0.0
 var _cover_point := Vector3.ZERO
 var _cover_wait := 0.0
 var _cover_cooldown := 0.0
-var _visual: Node3D
-var _collider: CollisionShape3D
-var _muzzle: OmniLight3D
-var _agent: NavigationAgent3D
+@onready var _visual: Node3D = $Visual
+@onready var _collider: CollisionShape3D = $Collision
+@onready var _muzzle: OmniLight3D = $MuzzleFlash
+@onready var _agent: NavigationAgent3D = $NavAgent
 var _flank_point := Vector3.ZERO
 var _flank_time := 0.0
 var _flank_timer := 0.0
@@ -57,48 +57,6 @@ const GRAVITY := 9.8
 func _ready() -> void:
 	add_to_group("enemy")
 	add_to_group("damageable")
-
-	var shape := CapsuleShape3D.new()
-	shape.radius = 0.35
-	shape.height = 1.8
-	_collider = CollisionShape3D.new()
-	_collider.shape = shape
-	_collider.position.y = 0.9
-	add_child(_collider)
-
-	_visual = Node3D.new()
-	add_child(_visual)
-	var body := MeshInstance3D.new()
-	var capsule := CapsuleMesh.new()
-	capsule.radius = 0.35
-	capsule.height = 1.8
-	body.mesh = capsule
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.45, 0.4, 0.33)
-	body.material_override = mat
-	body.position.y = 0.9
-	_visual.add_child(body)
-	var rifle := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.06, 0.08, 0.7)
-	rifle.mesh = box
-	rifle.position = Vector3(0.25, 1.3, -0.4)
-	_visual.add_child(rifle)
-
-	_muzzle = OmniLight3D.new()
-	_muzzle.light_color = Color(1.0, 0.8, 0.5)
-	_muzzle.omni_range = 4.0
-	_muzzle.light_energy = 0.0
-	_muzzle.position = Vector3(0.25, 1.3, -0.9)
-	add_child(_muzzle)
-
-	_agent = NavigationAgent3D.new()
-	_agent.path_desired_distance = 0.6
-	_agent.target_desired_distance = 0.8
-	_agent.radius = 0.45
-	_agent.height = 1.8
-	add_child(_agent)
-
 	if patrol_points.is_empty():
 		var origin := global_position
 		for offset: Vector3 in [Vector3(6, 0, 0), Vector3(6, 0, 6), Vector3(-6, 0, 6), Vector3(-6, 0, 0)]:

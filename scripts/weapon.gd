@@ -41,8 +41,8 @@ var owner_body: CollisionObject3D
 var _cooldown := 0.0
 var _reload_left := 0.0
 var _kick := 0.0
-var _mesh: MeshInstance3D
-var _flash: OmniLight3D
+@onready var _mesh: MeshInstance3D = $Model
+@onready var _flash: OmniLight3D = $MuzzleFlash
 var _bullets: Array[Bullet] = []
 var _rounds_fired := 0
 var _tracer_mat: StandardMaterial3D
@@ -53,22 +53,7 @@ const AIM_POS := Vector3(0.0, -0.12, -0.38)
 
 func _ready() -> void:
 	ammo = mag_size
-	_mesh = MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.05, 0.08, 0.5)
-	_mesh.mesh = box
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.12, 0.13, 0.11)
-	_mesh.material_override = mat
 	_mesh.position = HIP_POS
-	add_child(_mesh)
-
-	_flash = OmniLight3D.new()
-	_flash.light_color = Color(1.0, 0.8, 0.5)
-	_flash.omni_range = 5.0
-	_flash.light_energy = 0.0
-	_flash.position = Vector3(0.18, -0.12, -0.85)
-	add_child(_flash)
 
 
 func _process(delta: float) -> void:

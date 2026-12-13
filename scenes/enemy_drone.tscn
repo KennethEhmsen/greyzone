@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_drone.gd" id="1_drone"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_drone"]
+radius = 0.3
+
+[sub_resource type="BoxMesh" id="BoxMesh_frame"]
+size = Vector3(0.4, 0.1, 0.4)
+
+[sub_resource type="StandardMaterial3D" id="Material_frame"]
+albedo_color = Color(0.1, 0.1, 0.1, 1)
+
+[sub_resource type="AudioStreamGenerator" id="AudioStreamGenerator_buzz"]
+resource_local_to_scene = true
+mix_rate = 22050.0
+buffer_length = 0.2
+
+[node name="EnemyDrone" type="CharacterBody3D"]
+script = ExtResource("1_drone")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_drone")
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_frame")
+surface_material_override/0 = SubResource("Material_frame")
+
+[node name="Buzz" type="AudioStreamPlayer3D" parent="."]
+stream = SubResource("AudioStreamGenerator_buzz")
+unit_size = 14.0
+max_distance = 160.0

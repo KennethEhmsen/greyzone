@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/fpv_drone.gd" id="1_drone"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_drone"]
+radius = 0.22
+
+[sub_resource type="BoxMesh" id="BoxMesh_frame"]
+size = Vector3(0.32, 0.06, 0.32)
+
+[sub_resource type="StandardMaterial3D" id="Material_frame"]
+albedo_color = Color(0.15, 0.15, 0.15, 1)
+
+[node name="FpvDrone" type="CharacterBody3D"]
+script = ExtResource("1_drone")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("SphereShape3D_drone")
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_frame")
+surface_material_override/0 = SubResource("Material_frame")
+
+[node name="Camera" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.9396926, 0.34202015, 0, -0.34202015, 0.9396926, 0, 0, 0)
+fov = 100.0

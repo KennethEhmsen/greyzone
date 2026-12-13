@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
+[ext_resource type="Script" path="res://scripts/weapon.gd" id="2_weapon"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
+resource_local_to_scene = true
+radius = 0.35
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_body"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="StandardMaterial3D" id="Material_uniform"]
+albedo_color = Color(0.32, 0.38, 0.27, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rifle"]
+size = Vector3(0.05, 0.08, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="Material_rifle"]
+albedo_color = Color(0.12, 0.13, 0.11, 1)
+
+[node name="Player" type="CharacterBody3D"]
+script = ExtResource("1_player")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_body")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+layers = 2
+mesh = SubResource("CapsuleMesh_body")
+surface_material_override/0 = SubResource("Material_uniform")
+
+[node name="Head" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="Camera" type="Camera3D" parent="Head"]
+cull_mask = 1048573
+current = true
+fov = 75.0
+
+[node name="Weapon" type="Node3D" parent="Head/Camera"]
+script = ExtResource("2_weapon")
+
+[node name="Model" type="MeshInstance3D" parent="Head/Camera/Weapon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, -0.2, -0.5)
+mesh = SubResource("BoxMesh_rifle")
+surface_material_override/0 = SubResource("Material_rifle")
+
+[node name="MuzzleFlash" type="OmniLight3D" parent="Head/Camera/Weapon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, -0.12, -0.85)
+light_color = Color(1, 0.8, 0.5, 1)
+light_energy = 0.0
+omni_range = 5.0

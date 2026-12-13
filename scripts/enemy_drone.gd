@@ -1,6 +1,6 @@
 class_name EnemyDrone
 extends CharacterBody3D
-## Hostile FPV drone. Loiters at altitude, dives at the soldier once it spots
+## Hostile FPV drone (scene: scenes/enemy_drone.tscn). Loiters at altitude, dives at the soldier once it spots
 ## them, and explodes on contact. One hit brings it down. It plays a
 ## procedural motor buzz in 3D, so you hear it before you see it.
 
@@ -18,7 +18,7 @@ var _life := 0.0
 var _orbit_center := Vector3.ZERO
 var _orbit_angle := 0.0
 
-var _audio: AudioStreamPlayer3D
+@onready var _audio: AudioStreamPlayer3D = $Buzz
 var _playback: AudioStreamGeneratorPlayback
 var _phase := 0.0
 const MIX_RATE := 22050.0
@@ -29,30 +29,7 @@ func _ready() -> void:
 	add_to_group("damageable")
 	_orbit_center = global_position
 	_orbit_angle = randf() * TAU
-
-	var shape := SphereShape3D.new()
-	shape.radius = 0.3
-	var col := CollisionShape3D.new()
-	col.shape = shape
-	add_child(col)
-
-	var mesh := MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.4, 0.1, 0.4)
-	mesh.mesh = box
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.1, 0.1, 0.1)
-	mesh.material_override = mat
-	add_child(mesh)
-
-	var gen := AudioStreamGenerator.new()
-	gen.mix_rate = MIX_RATE
-	gen.buffer_length = 0.2
-	_audio = AudioStreamPlayer3D.new()
-	_audio.stream = gen
-	_audio.unit_size = 14.0
-	_audio.max_distance = 160.0
-	add_child(_audio)
+	(_audio.stream as AudioStreamGenerator).mix_rate = MIX_RATE
 	_audio.play()
 	_playback = _audio.get_stream_playback() as AudioStreamGeneratorPlayback
 
