@@ -18,6 +18,13 @@ extends SceneTree
 ## to Godot's humanoid profile, so Blake's animations play on them. Each one
 ## is baked to assets/psx_characters/<name>.scn: skeleton, skinned mesh and a
 ## pixel-crisp material, no FBX needed at runtime.
+##
+## Soldier Cole (Grigory Petrov, royalty-free for games, assets/cole/LICENSE.txt):
+## the GLB files go in assets/cole/source (not in git: 28 MB each). Their
+## .import files map the bones to the humanoid profile (cole_bone_map.tres).
+## The mesh and skeleton are baked to assets/cole/cole.scn with the textures
+## scaled down (assets/cole/cole_*), and each file's animation is saved to
+## assets/cole/anims/<name>.res. Run with `-- cole` to do only this step.
 
 const SRC := "res://assets/foliage/models/"
 const OUT := "res://assets/foliage/meshes/"
@@ -57,6 +64,10 @@ var _materials := {}
 
 func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	if OS.get_cmdline_user_args().has("cole"):
+		_cole()
+		quit()
+		return
 	if OS.get_cmdline_user_args().has("psx"):
 		_psx()
 		quit()
@@ -72,6 +83,7 @@ func _initialize() -> void:
 	_blake()
 	_quaternius()
 	_psx()
+	_cole()
 	quit()
 
 
@@ -281,3 +293,64 @@ func _psx() -> void:
 		print("%s -> %s" % [file, path])
 		root.free()
 		src.free()
+
+
+const COLE_SRC := "res://assets/cole/source/"
+const COLE_OUT := "res://assets/cole/"
+const COLE_LOOPS := ["idle", "walk", "run"]
+
+
+func _cole() -> void:
+	if not FileAccess.file_exists(COLE_SRC + "cole_idle.glb"):
+		return
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(COLE_OUT + "anims"))
+	for file in DirAccess.get_files_at(COLE_SRC):
+		if not file.ends_with(".glb"):
+			continue
+		var anim_name := file.get_basename().trim_prefix("cole_")
+		var src: Node = load(COLE_SRC + file).instantiate()
+		var ap: AnimationPlayer = src.find_children("*", "AnimationPlayer", true, false)[0]
+		var anim: Animation = ap.get_animation(ap.get_animation_list()[0]).duplicate(true)
+		anim.loop_mode = Animation.LOOP_LINEAR if anim_name in COLE_LOOPS else Animation.LOOP_NONE
+		ResourceSaver.save(anim, COLE_OUT + "anims/" + anim_name + ".res")
+		print("%s -> anims/%s.res (%.2f s)" % [file, anim_name, anim.length])
+		if anim_name == "idle":
+			_cole_body(src)
+		src.free()
+
+
+func _cole_body(src: Node) -> void:
+	var src_skel: Skeleton3D = src.find_children("*", "Skeleton3D", true, false)[0]
+	var src_mesh: MeshInstance3D = src_skel.find_children("*", "MeshInstance3D", true, false)[0]
+	var root := Node3D.new()
+	root.name = "Cole"
+	var skel := src_skel.duplicate() as Skeleton3D
+	for child in skel.get_children():
+		skel.remove_child(child)
+		child.free()
+	skel.name = "GeneralSkeleton"
+	root.add_child(skel)
+	skel.owner = root
+	skel.unique_name_in_owner = true
+	var mi := MeshInstance3D.new()
+	mi.name = "Body"
+	mi.mesh = src_mesh.mesh
+	mi.skin = src_mesh.skin
+	mi.transform = src_mesh.transform
+	skel.add_child(mi)
+	mi.owner = root
+	mi.skeleton = NodePath("..")
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = load(COLE_OUT + "cole_albedo.jpg")
+	mat.normal_enabled = true
+	mat.normal_texture = load(COLE_OUT + "cole_normal.png")
+	mat.roughness_texture = load(COLE_OUT + "cole_roughness.png")
+	mat.metallic_texture = load(COLE_OUT + "cole_metallic.png")
+	mat.metallic = 1.0
+	ResourceSaver.save(mat, COLE_OUT + "cole.tres")
+	mi.material_override = load(COLE_OUT + "cole.tres")
+	var packed := PackedScene.new()
+	packed.pack(root)
+	ResourceSaver.save(packed, COLE_OUT + "cole.scn")
+	print("Cole body -> %scole.scn, %s tall" % [COLE_OUT, src_mesh.get_aabb().size.y])
+	root.free()

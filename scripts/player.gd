@@ -16,6 +16,7 @@ signal damaged(amount: float)
 @export var jump_velocity := 4.5
 @export var max_health := 100.0
 @export var grenades := 4
+var start_grenades := 4   ## what an ammo crate tops you up to
 @export var throw_speed := 15.0
 
 enum Slot { RIFLE, LAUNCHER }
@@ -47,6 +48,7 @@ var _throw_cooldown := 0.0
 
 func _ready() -> void:
 	add_to_group("player")
+	start_grenades = grenades
 	add_to_group("damageable")
 	health = max_health
 	_shape = _collider.shape as CapsuleShape3D

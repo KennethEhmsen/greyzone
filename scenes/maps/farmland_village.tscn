@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/sandbag_wall.tscn" id="16_xmlqe"]
 [ext_resource type="Script" path="res://scripts/props/vegetation.gd" id="veg_script"]
 [ext_resource type="Script" path="res://scripts/props/woodland.gd" id="wood_script"]
+[ext_resource type="PackedScene" path="res://scenes/props/ammo_crate.tscn" id="ammo_crate"]
 [ext_resource type="PackedScene" path="res://scenes/props/tank_wreck.tscn" id="tank_wreck"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_pwc4u"]
@@ -938,3 +939,15 @@ script = ExtResource("veg_script")
 
 [node name="Woodland" type="Node3D" parent="."]
 script = ExtResource("wood_script")
+
+[node name="AmmoCrates" type="Node3D" parent="."]
+
+[node name="TrenchCrate" type="Node3D" parent="AmmoCrates" instance=ExtResource("ammo_crate")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 4)
+
+[node name="TreeLineCrate" type="Node3D" parent="AmmoCrates" instance=ExtResource("ammo_crate")]
+transform = Transform3D(0.8660254, 0, 0.5, 0, 1, 0, -0.5, 0, 0.8660254, -18, 0, -40)
+stacked = true
+
+[node name="VillageCrate" type="Node3D" parent="AmmoCrates" instance=ExtResource("ammo_crate")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8, 0, -95)

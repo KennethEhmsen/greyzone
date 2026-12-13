@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/cole/cole_albedo.jpg" id="1_0t4p4"]
+[ext_resource type="Texture2D" path="res://assets/cole/cole_metallic.png" id="2_uxh24"]
+[ext_resource type="Texture2D" path="res://assets/cole/cole_normal.png" id="3_6k85b"]
+[ext_resource type="Texture2D" path="res://assets/cole/cole_roughness.png" id="4_fxqcl"]
+
+[resource]
+albedo_texture = ExtResource("1_0t4p4")
+metallic = 1.0
+metallic_texture = ExtResource("2_uxh24")
+roughness_texture = ExtResource("4_fxqcl")
+normal_enabled = true
+normal_texture = ExtResource("3_6k85b")
