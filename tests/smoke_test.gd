@@ -55,6 +55,7 @@ func _run() -> void:
 	player.weapon.hip_spread = 0.0
 	player.weapon._cooldown = 0.0
 	player.weapon.try_fire()
+	await _frames(3)
 	_check(enemy.health < hp, "bullet damages an enemy in the crosshair")
 
 	# Killing enemies
@@ -104,6 +105,56 @@ func _run() -> void:
 	if BallisticsHelper.using_rust():
 		var rs_path := BallisticsHelper.trajectory(Vector3.ZERO, Vector3(0, 0, -880), 0.0011, 9.8, 1.0 / 240.0, 400.0)
 		_check(rs_path.size() == gd_path.size() and rs_path[-1].distance_to(gd_path[-1]) < 0.05, "Rust and GDScript ballistics match")
+
+	# Bullets take time to reach distant targets
+	var shooter_pos := Vector3(40, 0.1, 30)   # open ground east of the trench
+	player.global_position = shooter_pos
+	player.rotation.y = -PI / 2.0              # face +X
+	player.head.rotation.x = 0.0
+	await _frames(5)
+	var far_enemy: Enemy = get_nodes_in_group("enemy")[0]
+	var aim_dir := -player.camera.global_basis.z
+	far_enemy.global_position = player.camera.global_position + aim_dir * 150.0 - Vector3.UP * 1.3
+	far_enemy.set_physics_process(false)
+	await _frames(2)
+	var far_hp := far_enemy.health
+	player.weapon._cooldown = 0.0
+	player.weapon.reloading = false
+	player.weapon.ammo = 30
+	player.weapon.try_fire()
+	await _frames(1)
+	_check(far_enemy.health == far_hp and player.weapon.bullets_in_flight() == 1, "bullet is still in flight after one frame at 150 m")
+	await _frames(20)
+	_check(far_enemy.health < far_hp, "bullet reaches the target at 150 m a moment later")
+
+	# Near misses suppress
+	far_enemy._threat_pos = Vector3.ZERO
+	far_enemy.global_position += Vector3(0, 0, 1.0)   # 1 m to the side of the line of fire
+	await _frames(2)
+	var hp_before_miss := far_enemy.health
+	player.weapon._cooldown = 0.0
+	player.weapon.try_fire()
+	await _frames(25)
+	_check(far_enemy.health == hp_before_miss and far_enemy._threat_pos.distance_to(player.global_position) < 0.1, "a near miss suppresses the enemy without hurting it")
+	far_enemy.set_physics_process(true)
+	player.global_position = PLAYER_START
+	player.rotation.y = 0.0
+	await _frames(5)
+
+	# Squad: call-outs and flanking
+	var squad: Array[Node] = get_nodes_in_group("enemy")
+	var a: Enemy = squad[0]
+	var b: Enemy = squad[1]
+	b.global_position = a.global_position + Vector3(10, 0, 0)
+	b.state = Enemy.State.PATROL
+	a._call_out(Vector3(0, 0, -20))
+	_check(b.state == Enemy.State.SEARCH and b._last_seen.distance_to(Vector3(0, 0, -20)) < 0.1, "a call-out sends nearby squad mates to look")
+	for e: Enemy in [a, b]:
+		e.state = Enemy.State.COMBAT
+		e._target = player
+	a._try_flank()
+	b._try_flank()
+	_check(a.state == Enemy.State.FLANK and b.state == Enemy.State.COMBAT, "one enemy flanks while the other keeps fighting")
 
 	# Enemy drone hunts the soldier
 	var health_before := player.health

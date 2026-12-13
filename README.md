@@ -37,9 +37,9 @@ expected until you build the Rust library.
 ## What's in it
 
 - **Soldier:** walk, sprint, crouch and jump, plus mouse look and aim-down-sights zoom.
-- **Rifle:** 30-round magazine, 2.2 s reload, spread and climbing recoil. Bullets follow a real path with drop and air drag (880 m/s, zeroed at about 100 m). The path is computed in Rust when the library is built.
+- **Rifle:** 30-round magazine, 2.2 s reload, spread and climbing recoil. Bullets follow a real path with drop and air drag (880 m/s, zeroed at about 100 m) and take time to arrive, so you lead moving targets at range. Every 4th round is a tracer. The path is computed in Rust when the library is built.
 - **FPV drone:** simplified angle-mode flight, 120 s battery and a 300 m range. The video link degrades with distance and when terrain blocks it. It explodes on impact or on command. Your soldier stays exposed while you fly.
-- **Enemy riflemen:** they patrol and path around houses and trenches on a navigation mesh. They spot you in a 120° view cone with line of sight, hear you up close and hear drones at 30 m. When you hit them, they run to the nearest spot you can't see, crouch for a few seconds, then push toward where they last saw you. They shoot with accuracy that drops with distance, crouching and fast drones.
+- **Enemy riflemen:** they patrol and path around houses and trenches on a navigation mesh. They spot you in a 120° view cone with line of sight, hear you up close and hear drones at 30 m. When you hit them, they run to the nearest spot you can't see, crouch for a few seconds, then push toward where they last saw you. When one spots you, it calls out and squad mates within 45 m come looking. In a firefight, one rifleman at a time circles round to your flank while the others keep shooting. Bullets that pass within 1.5 m of them send them to cover too. They shoot with accuracy that drops with distance, crouching and fast drones.
 - **Sound:** rifle shots, distant enemy shots, explosions, footsteps and reload, all synthesized by `tools/gen_sounds.py` (original, no licence issues). Rerun it to tweak them.
 - **Enemy drones:** one arrives every 45 to 75 s from the north. It loiters, then dives at you. Its motor whine is generated in code and plays in 3D audio. One bullet brings it down.
 - **Explosions:** damage falls off with distance, and anything behind cover takes only 25%, so the trench matters.
@@ -78,8 +78,8 @@ scenes in the editor so you can tune them visually.
 godot --headless --path . -s tests/smoke_test.gd
 ```
 
-The test checks 21 things, including movement, firing, reload, bullet damage,
-drone flight and detonation, navigation, cover seeking, ballistics (and that the
+The test checks 26 things, including movement, firing, reload, bullet damage,
+drone flight and detonation, navigation, cover seeking, bullet travel time, suppression, call-outs, flanking, ballistics (and that the
 Rust and GDScript versions match), enemy drone attacks and rifleman engagement.
 It exits with code 0 when all pass. Rust unit tests: `cargo test` in `rust/`.
 
@@ -91,8 +91,10 @@ It exits with code 0 when all pass. Rust unit tests: `cargo test` in `rust/`.
 - [x] Port the ballistics to Rust with godot-rust (gdext)
 - [x] Placeholder sounds for gunfire, explosions, footsteps and reload
 - [x] Cover-seeking enemy AI
-- [ ] Bullet time of flight (bullets currently arrive instantly along their path)
-- [ ] Enemies that flank together and call out to each other
+- [x] Bullet travel time, tracers and suppression
+- [x] Enemies call out to each other and flank
+- [ ] Turn player, enemies and drones into editable .tscn scenes
+- [ ] Phase 1 gate: 10 minutes of play with friends, then start the vertical slice
 
 Setting rules: fictional places, units and factions only, and no real people.
 See the project plan for the reasons.

@@ -4,13 +4,17 @@ extends CharacterBody3D
 ##   PATROL : walks a loop of points around its post
 ##   COMBAT : holds position and shoots at a visible soldier or drone
 ##   COVER  : under fire, runs to the nearest spot the shooter can't see, crouches
-##   SEARCH : advances on the last known position, which also makes it flank
+##   SEARCH : advances on the last known position
+##   FLANK  : one squad member at a time circles round to the side while the
+##            others keep shooting from the front
+## When a rifleman spots you it calls out, and squad mates within
+## `callout_range` come looking. Near misses (see weapon.gd) also send it to cover.
 ## Movement follows the navigation mesh baked in level.gd, so it paths around
 ## houses, trench berms and trees.
 
 signal killed
 
-enum State { PATROL, COMBAT, COVER, SEARCH, DEAD }
+enum State { PATROL, COMBAT, COVER, SEARCH, FLANK, DEAD }
 
 @export var health := 100.0
 @export var sight_range := 55.0
@@ -20,6 +24,8 @@ enum State { PATROL, COMBAT, COVER, SEARCH, DEAD }
 @export var run_speed := 4.5
 @export var shot_damage := 9.0
 @export var cover_search_radius := 12.0
+@export var callout_range := 45.0
+@export var flank_distance := 14.0
 
 var state := State.PATROL
 var patrol_points: Array[Vector3] = []
@@ -40,6 +46,9 @@ var _visual: Node3D
 var _collider: CollisionShape3D
 var _muzzle: OmniLight3D
 var _agent: NavigationAgent3D
+var _flank_point := Vector3.ZERO
+var _flank_time := 0.0
+var _flank_timer := 0.0
 
 const EYE := 1.6
 const GRAVITY := 9.8
@@ -95,6 +104,7 @@ func _ready() -> void:
 		for offset: Vector3 in [Vector3(6, 0, 0), Vector3(6, 0, 6), Vector3(-6, 0, 6), Vector3(-6, 0, 0)]:
 			patrol_points.append(origin + offset)
 	_shot_timer = randf_range(0.5, 1.5)
+	_flank_timer = randf_range(5.0, 9.0)
 
 
 func _physics_process(delta: float) -> void:
@@ -129,6 +139,11 @@ func _physics_process(delta: float) -> void:
 				_lost_time += delta
 				if _lost_time > 1.5:
 					_start_search()
+				else:
+					_flank_timer -= delta
+					if _flank_timer <= 0.0:
+						_flank_timer = randf_range(6.0, 10.0)
+						_try_flank()
 		State.COVER:
 			if _flat(_cover_point - global_position).length() > 0.9:
 				_set_crouch(false)
@@ -140,6 +155,14 @@ func _physics_process(delta: float) -> void:
 				if _cover_wait <= 0.0:
 					_set_crouch(false)
 					_start_search()   # pop out and push towards the threat
+		State.FLANK:
+			_set_crouch(false)
+			_flank_time += delta
+			if _flat(_flank_point - global_position).length() < 1.2 or _flank_time > 12.0:
+				state = State.COMBAT
+				_lost_time = 0.0
+			else:
+				move = _steer_to(_flank_point, run_speed)
 		State.SEARCH:
 			_set_crouch(false)
 			_search_time += delta
@@ -200,6 +223,59 @@ func _look_for_targets() -> void:
 		if state == State.PATROL or state == State.SEARCH:
 			state = State.COMBAT
 			_shot_timer = randf_range(0.4, 0.9)   # reaction time
+			_call_out(best.global_position)
+
+
+## Tells nearby squad mates where the threat is.
+func _call_out(pos: Vector3) -> void:
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if node != self and global_position.distance_to((node as Node3D).global_position) < callout_range:
+			node.call("hear_callout", pos)
+
+
+## A squad mate spotted something: come and look unless already busy.
+func hear_callout(pos: Vector3) -> void:
+	if state == State.PATROL or state == State.SEARCH:
+		_last_seen = pos
+		_threat_pos = pos
+		_start_search()
+
+
+## Goes round the side of the target, but only if another squad mate is
+## already fighting from the front and nobody else is flanking.
+func _try_flank() -> void:
+	var others_fighting := 0
+	for node in get_tree().get_nodes_in_group("enemy"):
+		if node == self:
+			continue
+		var other_state: int = node.get("state")
+		if other_state == State.FLANK:
+			return
+		if other_state == State.COMBAT or other_state == State.COVER:
+			others_fighting += 1
+	if others_fighting == 0 or not _target_valid():
+		return
+	var target_pos := _target.global_position
+	var away := _flat(global_position - target_pos).normalized()
+	var side := away.cross(Vector3.UP) * (1.0 if randf() < 0.5 else -1.0)
+	var point := target_pos + away * flank_distance * 0.6 + side * flank_distance
+	_flank_point = NavigationServer3D.map_get_closest_point(get_world_3d().navigation_map, point)
+	_flank_time = 0.0
+	state = State.FLANK
+
+
+## A bullet passed close by: get into cover if possible.
+func suppress(from: Vector3) -> void:
+	if state == State.DEAD:
+		return
+	_threat_pos = from
+	_last_seen = from
+	if state != State.COVER and state != State.FLANK and _cover_cooldown <= 0.0 and _find_cover(from):
+		state = State.COVER
+		_cover_wait = randf_range(1.5, 3.0)
+		_cover_cooldown = 8.0
+	elif state == State.PATROL:
+		_start_search()
 
 
 func _can_see(t: Node3D) -> bool:
@@ -294,7 +370,7 @@ func damage(amount: float, source: Node = null) -> void:
 		_threat_pos = (source as Node3D).global_position
 		_last_seen = _threat_pos
 	# Under fire: break for cover if there is any, otherwise go looking for the shooter.
-	if state != State.COVER and _cover_cooldown <= 0.0 and _find_cover(_threat_pos):
+	if state != State.COVER and state != State.FLANK and _cover_cooldown <= 0.0 and _find_cover(_threat_pos):
 		state = State.COVER
 		_cover_wait = randf_range(2.0, 4.0)
 		_cover_cooldown = 8.0
