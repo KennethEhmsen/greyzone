@@ -59,7 +59,91 @@ func _initialize() -> void:
 		print("%s: %d surfaces, %.2f m tall -> %s" % [file, mesh.get_surface_count(), mesh.get_aabb().size.y, path])
 		scene.free()
 	_blake()
+	_quaternius()
 	quit()
+
+
+## Quaternius guns and tanks (CC0). Each model's meshes are merged into one
+## mesh, turned so its length (the model's X axis) runs along -Z with the
+## muzzle or gun barrel forward, and scaled to a real-world length.
+## [output name, length in metres, origin in the middle (else on the ground),
+##  front is the model's +X end]
+const QUATERNIUS := {
+	"guns/AssaultRifle_5.fbx": ["ak_rifle", 0.88, true, true],
+	"guns/AssaultRifle_2.fbx": ["ak_rifle_wood", 0.88, true, true],
+	"tanks/Tank.fbx": ["tank_green", 7.2, false, false],
+	"tanks/Tank2.fbx": ["tank_tan", 7.0, false, false],
+}
+
+
+func _quaternius() -> void:
+	for file: String in QUATERNIUS:
+		var def: Array = QUATERNIUS[file]
+		var scene: Node3D = load("res://assets/quaternius/" + file).instantiate()
+		var mesh := _merge(scene, def[1], def[2], def[3])
+		scene.free()
+		var path := "res://assets/quaternius/meshes/%s.res" % def[0]
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://assets/quaternius/meshes"))
+		ResourceSaver.save(mesh, path)
+		print("%s -> %s, %s" % [file, path, mesh.get_aabb().size])
+
+
+func _relative(node: Node3D, top: Node3D) -> Transform3D:
+	var xf := Transform3D()
+	var n: Node = node
+	while n and n != top:
+		if n is Node3D:
+			xf = (n as Node3D).transform * xf
+		n = n.get_parent()
+	return xf
+
+
+## `centred`: origin at the middle (guns, held in the hand); otherwise the
+## origin is on the ground under the middle (vehicles).
+func _merge(scene: Node3D, length: float, centred: bool, front_plus_x: bool) -> ArrayMesh:
+	var turn := Basis(Vector3.UP, PI / 2.0 if front_plus_x else -PI / 2.0)
+	var parts := []
+	var box := AABB()
+	var first := true
+	for mi: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		var xf := Transform3D(turn, Vector3.ZERO) * _relative(mi, scene)
+		parts.append([mi, xf])
+		var b := xf * mi.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	var k := length / maxf(box.size.z, 0.0001)
+	var shift := -box.get_center()
+	if not centred:
+		shift.y = -box.position.y
+	var out := ArrayMesh.new()
+	for part in parts:
+		var mi: MeshInstance3D = part[0]
+		var xf: Transform3D = Transform3D(Basis.from_scale(Vector3.ONE * k), Vector3.ZERO) * Transform3D(Basis(), shift) * part[1]
+		var nb := xf.basis.inverse().transposed()
+		for i in mi.mesh.get_surface_count():
+			var arrays := mi.mesh.surface_get_arrays(i)
+			var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			for v in verts.size():
+				verts[v] = xf * verts[v]
+			arrays[Mesh.ARRAY_VERTEX] = verts
+			if arrays[Mesh.ARRAY_NORMAL]:
+				var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+				for n in normals.size():
+					normals[n] = (nb * normals[n]).normalized()
+				arrays[Mesh.ARRAY_NORMAL] = normals
+			arrays[Mesh.ARRAY_TANGENT] = null
+			for extra in [Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+				arrays[extra] = null
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+			var mat := mi.get_active_material(i)
+			if mat:
+				var copy := mat.duplicate()
+				if centred and copy is BaseMaterial3D:
+					# The pack's flat colours read too pale up close in the hand.
+					(copy as BaseMaterial3D).albedo_color = (copy as BaseMaterial3D).albedo_color.darkened(0.65)
+					(copy as BaseMaterial3D).roughness = 0.6
+				out.surface_set_material(out.get_surface_count() - 1, copy)
+	return out
 
 
 ## Bakes the node transform (scale 100, Z-up) into the vertices and sits the
@@ -116,6 +200,8 @@ func _material(texture: String) -> StandardMaterial3D:
 
 
 func _blake() -> void:
+	if not ResourceLoader.exists("res://assets/Blake/Materials/blake.material"):
+		return   # already converted
 	var body: BaseMaterial3D = load("res://assets/Blake/Materials/blake.material").duplicate()
 	ResourceSaver.save(body, "res://assets/Blake/Materials/blake.tres")
 	var gun := StandardMaterial3D.new()

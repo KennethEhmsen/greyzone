@@ -188,7 +188,7 @@ static func _free_later(node: Node, seconds: float) -> void:
 ## Picks an impact sound from what the bullet hit: metal for the truck and
 ## wrecks, hard for walls, roofs and wood, dirt for everything else.
 static func impact_for(collider: Object) -> AudioStream:
-	if collider is SupplyTruck:
+	if collider is SupplyTruck or (collider is Node and (collider as Node).has_meta("metal")):
 		return IMPACT_METAL
 	if collider is Node:
 		for child in (collider as Node).get_children():

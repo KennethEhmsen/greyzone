@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/supply_truck.gd" id="15_kx1of"]
 [ext_resource type="PackedScene" path="res://scenes/props/sandbag_wall.tscn" id="16_xmlqe"]
 [ext_resource type="Script" path="res://scripts/props/vegetation.gd" id="veg_script"]
+[ext_resource type="PackedScene" path="res://scenes/props/tank_wreck.tscn" id="tank_wreck"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_pwc4u"]
 sky_top_color = Color(0.42, 0.47, 0.53, 1)
@@ -922,6 +923,14 @@ transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.82533
 
 [node name="Node3D20" type="Node3D" parent="Village" unique_id=1488733845 instance=ExtResource("7_s3512")]
 transform = Transform3D(0.4535961, 0, 0.8912074, 0, 1, 0, -0.8912074, 0, 0.4535961, 17.2, 0, -93.2)
+
+[node name="TankWreckWest" parent="Field" instance=ExtResource("tank_wreck")]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, -52, 0, -44)
+tilt = 4.0
+
+[node name="TankWreckEast" parent="Field" instance=ExtResource("tank_wreck")]
+transform = Transform3D(-0.34202, 0, 0.939693, 0, 1, 0, -0.939693, 0, -0.34202, 46, 0, -58)
+kind = 1
 
 [node name="Vegetation" type="Node3D" parent="."]
 script = ExtResource("veg_script")
