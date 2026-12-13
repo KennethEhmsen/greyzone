@@ -28,10 +28,10 @@ expected until you build the Rust library.
 | WASD | move | Mouse | pitch / yaw (nose down = forward) |
 | Shift | sprint | A / D | roll |
 | Ctrl or C | crouch (drop below the parapet) | W / S | throttle up / down (about 41% hovers) |
-| Z | go prone / get up (stays down) |
+| Z | go prone / get up (stays down) | | |
 | Space | jump | Left mouse | detonate |
 | Left mouse | fire | F | abandon, back to the soldier |
-| Right mouse | rifle scope (4x) | | |
+| Right mouse | scope (rifle 4x, sniper 8x) | | |
 | B (hold) | binoculars (8x, can't fire) | | |
 | V or mouse wheel | sniper scope 8x / 12x | | |
 | R | reload | | |
