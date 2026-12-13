@@ -1,0 +1,127 @@
+class_name Hud
+extends CanvasLayer
+## On-screen info: soldier status, drone telemetry, messages, damage flash and
+## the noisy FPV video overlay.
+
+const FEED_SHADER := """
+shader_type canvas_item;
+uniform float noise_amount : hint_range(0.0, 1.0) = 0.1;
+
+float rand(vec2 co) {
+	return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453);
+}
+
+void fragment() {
+	vec2 uv = SCREEN_UV;
+	float n = rand(floor(uv * vec2(480.0, 270.0)) + vec2(TIME * 37.0, TIME * 91.0));
+	float lines = step(0.5, fract(uv.y * 160.0 + TIME * 3.0)) * 0.06;
+	float vignette = smoothstep(0.45, 1.0, length(uv - 0.5) * 1.5);
+	float a = noise_amount * 0.9 * n + lines * (0.4 + noise_amount) + vignette * 0.7;
+	COLOR = vec4(mix(vec3(n), vec3(0.0), vignette), clamp(a, 0.0, 1.0));
+}
+"""
+
+var _status: Label
+var _drone_info: Label
+var _message: Label
+var _crosshair: Label
+var _feed: ColorRect
+var _feed_mat: ShaderMaterial
+var _damage: ColorRect
+var _message_time := 0.0
+
+
+func _ready() -> void:
+	_feed = ColorRect.new()
+	_feed.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_feed.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var shader := Shader.new()
+	shader.code = FEED_SHADER
+	_feed_mat = ShaderMaterial.new()
+	_feed_mat.shader = shader
+	_feed.material = _feed_mat
+	_feed.visible = false
+	add_child(_feed)
+
+	_damage = ColorRect.new()
+	_damage.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_damage.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_damage.color = Color(0.6, 0.0, 0.0, 0.0)
+	add_child(_damage)
+
+	_crosshair = _label("+", 28)
+	_crosshair.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_crosshair.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_crosshair.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
+	_status = _label("", 20)
+	_status.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	_status.offset_left = 24
+	_status.offset_right = 600
+	_status.offset_top = -110
+	_status.offset_bottom = -16
+	_status.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+
+	_drone_info = _label("", 20)
+	_drone_info.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	_drone_info.offset_left = 24
+	_drone_info.offset_top = 24
+	_drone_info.offset_right = 700
+	_drone_info.offset_bottom = 120
+	_drone_info.visible = false
+
+	_message = _label("", 26)
+	_message.set_anchors_preset(Control.PRESET_TOP_WIDE)
+	_message.offset_left = 0
+	_message.offset_right = 0
+	_message.offset_top = 140
+	_message.offset_bottom = 260
+	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
+func _label(text: String, font_size: int) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.8))
+	l.add_theme_constant_override("shadow_offset_x", 2)
+	l.add_theme_constant_override("shadow_offset_y", 2)
+	add_child(l)
+	return l
+
+
+func _process(delta: float) -> void:
+	if _message_time > 0.0:
+		_message_time -= delta
+		if _message_time <= 0.0:
+			_message.text = ""
+	_damage.color.a = move_toward(_damage.color.a, 0.0, delta * 1.2)
+
+
+func show_message(text: String, seconds := 3.0) -> void:
+	_message.text = text
+	_message_time = seconds
+
+
+func flash_damage() -> void:
+	_damage.color.a = 0.35
+
+
+func set_drone_mode(on: bool) -> void:
+	_feed.visible = on
+	_drone_info.visible = on
+	_status.visible = not on
+	_crosshair.text = "[  ]" if on else "+"
+
+
+func update_soldier(health: float, ammo: int, reserve: int, reloading: bool, drones_left: int) -> void:
+	var ammo_text := "RELOADING" if reloading else "%d / %d" % [ammo, reserve]
+	_status.text = "HEALTH %d\nAMMO %s\nDRONES %d   [F] launch" % [roundi(health), ammo_text, drones_left]
+
+
+func update_drone(throttle: float, battery: float, signal_quality: float, speed: float, altitude: float) -> void:
+	_feed_mat.set_shader_parameter("noise_amount", 1.0 - signal_quality)
+	_drone_info.text = "THR %3d%%   BAT %3ds   LINK %3d%%\nSPD %3d km/h   ALT %3d m\n[LMB] detonate   [F] abandon" % [
+		roundi(throttle * 100.0), roundi(battery), roundi(signal_quality * 100.0),
+		roundi(speed * 3.6), roundi(altitude)]
