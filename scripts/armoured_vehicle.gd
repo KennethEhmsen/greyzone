@@ -168,6 +168,7 @@ func damage(amount: float, source: Node = null) -> void:
 	var world := get_parent() as Node3D
 	Effects.explode(world, global_position + Vector3.UP * 1.5, 7.0, 80.0, self, 0.0)
 	_build(FILES[kind][1])
+	Effects.burn(self, Vector3(0, 2.0, 0), 2.2, 120.0)
 	destroyed.emit()
 
 

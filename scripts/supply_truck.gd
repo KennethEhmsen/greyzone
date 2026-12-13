@@ -77,4 +77,5 @@ func damage(_amount: float, source: Node = null) -> void:
 	_charred.roughness = 1.0
 	for mi in _meshes:
 		mi.material_override = _charred
+	Effects.burn(self, Vector3(0, 1.4, 0), 1.6, 90.0)
 	destroyed.emit()

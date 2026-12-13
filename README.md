@@ -82,6 +82,7 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Hand grenades (G):** four per round, a 3.2 s fuse, they bounce, and riflemen who see one land nearby dive for cover. They break fences and hay bales and hurt everything within 9 m.
 - **Shoulder-fired launcher (2):** three rockets that fly fast and nearly flat with a smoke trail, 3.5 s to reload, and a backblast that hurts you if a wall is right behind you. A rocket goes through any wall it hits and also destroys the supply truck.
 - **Destruction:** house walls, roofs, chimneys, trees, fences, hay bales and sandbags break into chunks that tumble away and settle as rubble. Knock out two wall sections and the roof caves in. FPV drone hits break walls too. The navigation mesh rebakes in the background, so enemies use the new holes. Make any `StaticBody3D` breakable with `Destruction.make_breakable(body, hp)`.
+- **Explosion effects:** blasts use PYROLUX Lite (`addons/pyrolux_fx`): a fireball that cools into smoke, dust, a shock ring, sparks, debris, a light flash and a scorch mark, sized to the weapon (rockets and drones are bigger than grenades). A drone shot down in mid-air makes an air burst. A knocked-out tank, IFV or supply truck burns with flames and a column of black smoke for a minute or two. All of it is in `scripts/effects.gd`; without the addon, a simple fireball stands in.
 - **Explosions:** damage falls off with distance, and anything behind cover takes only 25%, so the trench matters.
 - **Vegetation:** junipers from the forest pack stand in the tree lines (a blast that snaps the trunk topples the whole tree), and about 71,000 grass clumps, clovers and 4,000 bushes cover the fields and hills, but not the mud of the trenches, village and road. They're drawn as MultiMesh tiles that fade out with distance (`scripts/props/vegetation.gd`; change density or seed on the map's `Vegetation` node).
 - **Woods:** `scripts/props/woodland.gd` (the map's `Woodland` node) adds about 170 junipers in copses across the battlefield, each one solid cover that a blast can topple, and a forest of 2,600 trees with undergrowth on the hills around it, about 7,000 more bushes in all. Nothing grows on the mud, at the player's start or at the enemy position in front of the village. The forest is drawn as MultiMesh tiles with solid trunks, and the trees and bushes switch to simpler meshes (LODs, made by `tools/import_assets.gd`) with distance. Change the counts, depth or seed in the Inspector; if the game runs slowly, lower `forest_trees` or `forest_range` first.
@@ -140,6 +141,7 @@ tests/audio_test.gd     sounds and radio
 tests/weapons_test.gd   grenades, launcher and destruction
 tests/controller_test.gd gamepad controls
 tests/armour_test.gd    tanks, wrecks, scope and binoculars
+tests/fx_test.gd        explosion and fire effects
 ```
 
 The soldier, rifle, enemies and drones are scenes: open them in the editor to
@@ -190,6 +192,7 @@ trenches, village and road come from `tools/build_terrain.gd`.
 
 ## Credits and asset licences
 
+- **PYROLUX Lite** by gennai (free for commercial use, no credit required, no redistribution of the pack on its own), `addons/pyrolux_fx`: explosions and fires.
 - **Steelfront Tanks & Armour** by Bluefrost (licensed for use in games; no redistribution of the files, no NFTs, no AI training), `assets/steelfront`: the enemy tank and IFV and the burnt-out wrecks. See `assets/steelfront/LICENSE.txt`.
 - **Terrain3D** by Cory Petkovsek, Roope Palmroos and contributors (MIT), `addons/terrain_3d`.
 - **Sounds** from the Soundza Game Sound Pack (Soundza Standard License: free for commercial use, no redistribution of the files on their own), `addons/soundza_game_sfx_starter`.
@@ -199,7 +202,7 @@ trenches, village and road come from `tools/build_terrain.gd`.
 - **Guns and tanks** by Quaternius (CC0), `assets/quaternius`: the AK you carry and the enemies' AKs, and the two burned-out tank wrecks in the field (`scenes/props/tank_wreck.tscn`; pick green or tan, burned or not, in the Inspector). `tools/import_assets.gd` bakes them into `assets/quaternius/meshes`; add more guns or tanks from the packs to its `QUATERNIUS` list.
 - **"Blake" model and animations** by Manoel da Rocha de Oliveira (Manneko). Free in games, no resale or redistribution of the model on its own; credit is optional but appreciated. `assets/Blake`.
 
-Keep the GitHub repository private: the Soundza, Blake and Steelfront licences don't allow sharing those files outside the game.
+Keep the GitHub repository private: the Soundza, Blake, Steelfront and PYROLUX licences don't allow sharing those files outside the game.
 
 ## Test
 
@@ -212,7 +215,8 @@ godot --headless --path . -s tests/weapons_test.gd   # 16 grenade, launcher and 
 godot --headless --path . -s tests/controller_test.gd # 12 gamepad checks
 godot --headless --path . -s tests/ammo_test.gd  # 8 ammo crate checks
 godot --headless --path . -s tests/civilian_test.gd  # 15 civilian checks
-godot --headless --path . -s tests/armour_test.gd    # 15 armour, scope and binocular checks
+godot --headless --path . -s tests/armour_test.gd    # 14 armour, scope and binocular checks
+godot --headless --path . -s tests/fx_test.gd        # 9 explosion and fire checks
 godot --headless --path . -s tests/content_test.gd   # 18 vegetation, woods, soldier, gun and tank checks
 ```
 
