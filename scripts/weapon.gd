@@ -43,6 +43,7 @@ var shots_fired := 0
 var hits := 0   ## rounds that hit an enemy
 var reloading := false
 var aiming := false
+var steady := 1.0   ## spread and recoil multiplier: lower crouched or prone (set by Player)
 var owner_body: CollisionObject3D
 
 var _cooldown := 0.0
@@ -132,14 +133,14 @@ func try_fire() -> bool:
 	_flash.light_energy = 3.0
 	_kick = 0.05 * recoil
 
-	var spread := aim_spread if aiming else hip_spread
+	var spread := (aim_spread if aiming else hip_spread) * steady
 	var basis := cam.global_basis
 	var dir := (-basis.z + basis.x * randf_range(-spread, spread) + basis.y * randf_range(-spread, spread)).normalized()
 	dir = dir.rotated(basis.x, zero_angle)
 	_spawn_bullet(cam.global_position, dir * muzzle_velocity)
 
 	if owner_body and owner_body.has_method("add_recoil"):
-		var scale := (0.5 if aiming else 1.0) * recoil
+		var scale := (0.5 if aiming else 1.0) * recoil * steady
 		owner_body.call("add_recoil", randf_range(0.012, 0.02) * scale, randf_range(-0.006, 0.006) * scale)
 	Sounds.play_2d(self, Sounds.RIFLE_SHOTS.pick_random(), shot_volume_db, 0.03, shot_pitch)
 	fired.emit()

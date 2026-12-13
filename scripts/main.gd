@@ -132,7 +132,7 @@ func _ready() -> void:
 
 	_enemy_drone_timer = first_enemy_drone_delay
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	hud.show_message("RMB scope   B binoculars   R reload   1/2/3 rifle/launcher/sniper   G grenade   F FPV drone   Esc pause", 7.0)
+	hud.show_message("RMB scope   B binoculars   Z prone   R reload   1/2/3 rifle/launcher/sniper   G grenade   F FPV drone   Esc pause", 7.0)
 	get_tree().create_timer(8.0, false).timeout.connect(func() -> void:
 		hud.show_message("Civilians are still in the village. Check your target: hitting one fails the mission.", 6.0))
 
@@ -180,7 +180,7 @@ func _process(delta: float) -> void:
 			line = "[2] LAUNCHER  %s   rockets %d   [1] rifle   [3] sniper" % ["RELOADING" if l.reloading else ("READY" if l.loaded and l.total() > 0 else "EMPTY"), l.total()]
 		hud.update_soldier(player.health, w.ammo, w.reserve_ammo, w.reloading, drones_left, line, player.grenades)
 		var sniper_scope := player.optic == Player.Optic.SCOPE and player.slot == Player.Slot.SNIPER
-		hud.set_optic(OpticsOverlay.Mode.SNIPER if sniper_scope else player.optic)
+		hud.set_optic(OpticsOverlay.Mode.SNIPER if sniper_scope else player.optic, player.zoom_level() if sniper_scope else 0.0)
 
 	if not _round_over:
 		elapsed += delta

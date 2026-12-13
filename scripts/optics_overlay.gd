@@ -15,6 +15,14 @@ var mode := Mode.NONE:
 			queue_redraw()
 
 
+## Magnification shown in the sniper scope (8x / 12x).
+var zoom := 0.0:
+	set(v):
+		if v != zoom:
+			zoom = v
+			queue_redraw()
+
+
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -54,6 +62,10 @@ func _draw() -> void:
 				draw_line(c + dir * r * 0.55, c, ink, 1.0)
 				for i in range(1, 5):
 					draw_circle(c + dir * r * 0.1 * i, 2.5, ink)
+			if zoom > 0.0:
+				var font := get_theme_default_font()
+				var label := "%dx   [V / wheel]" % roundi(zoom)
+				draw_string(font, Vector2(c.x + r * 0.62, c.y + r * 0.62), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.85, 0.85, 0.8))
 		Mode.BINOCULARS:
 			var r := s.y * 0.42
 			var off := Vector2(r * 0.62, 0)

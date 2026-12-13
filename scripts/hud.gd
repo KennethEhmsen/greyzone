@@ -294,6 +294,7 @@ func _menu_button(parent: Container, text: String, action: Callable) -> void:
 
 ## Scope or binoculars view: 0 none, 1 scope, 2 binoculars (Player.Optic),
 ## 3 sniper scope.
-func set_optic(mode: int) -> void:
+func set_optic(mode: int, zoom := 0.0) -> void:
 	_optics.mode = mode as OpticsOverlay.Mode
+	_optics.zoom = zoom
 	_crosshair.visible = mode == 0
