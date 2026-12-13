@@ -111,6 +111,11 @@ func _village() -> void:
 	_house(Vector3(-26, 0, -98), 7.0, 6.0, true, 0.2)
 	_house(Vector3(2, 0, -104), 10.0, 7.0, false, 0.0)
 	_house(Vector3(24, 0, -100), 6.0, 6.0, true, 0.0)
+	# Mission target, parked between the houses.
+	var truck := SupplyTruck.new()
+	truck.position = Vector3(-6, 0, -93)
+	truck.rotation.y = 0.3
+	add_child(truck)
 	# Garden fences.
 	_box(Vector3(-4, 0.6, -76), Vector3(10, 1.2, 0.1), WOOD)
 	_box(Vector3(12, 0.6, -92), Vector3(0.1, 1.2, 10), WOOD)

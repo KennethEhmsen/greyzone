@@ -13,7 +13,6 @@ signal damaged(amount: float)
 @export var sprint_speed := 7.0
 @export var crouch_speed := 2.0
 @export var jump_velocity := 4.5
-@export var mouse_sensitivity := 0.0022
 @export var max_health := 100.0
 
 const STAND_HEIGHT := 1.8
@@ -50,8 +49,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion := event as InputEventMouseMotion
-		rotate_y(-motion.relative.x * mouse_sensitivity)
-		head.rotate_x(-motion.relative.y * mouse_sensitivity)
+		rotate_y(-motion.relative.x * GameSettings.mouse_sensitivity)
+		head.rotate_x(-motion.relative.y * GameSettings.mouse_sensitivity)
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))
 
 
@@ -59,7 +58,7 @@ func _process(delta: float) -> void:
 	var active := controls_enabled and not is_dead
 	var aiming := active and Input.is_action_pressed("aim")
 	weapon.aiming = aiming
-	camera.fov = lerpf(camera.fov, 50.0 if aiming else 75.0, clampf(10.0 * delta, 0.0, 1.0))
+	camera.fov = lerpf(camera.fov, GameSettings.fov * 0.66 if aiming else GameSettings.fov, clampf(10.0 * delta, 0.0, 1.0))
 	if active:
 		if Input.is_action_pressed("fire"):
 			weapon.try_fire()

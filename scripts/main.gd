@@ -1,7 +1,7 @@
 extends Node3D
-## Wires the prototype together: builds the level, spawns the soldier,
-## enemies and enemy drones from their scenes in scenes/, and switches control
-## between soldier and drone.
+## Runs a mission: builds the level, spawns the soldier, enemies and enemy
+## drones from their scenes in scenes/, switches control between soldier and
+## drone, tracks the objectives and shows the pause menu and results screen.
 
 const LevelScript := preload("res://scripts/level.gd")
 const PlayerScene := preload("res://scenes/player.tscn")
@@ -9,6 +9,7 @@ const EnemyScene := preload("res://scenes/enemy.tscn")
 const EnemyDroneScene := preload("res://scenes/enemy_drone.tscn")
 const FpvDroneScene := preload("res://scenes/fpv_drone.tscn")
 const HudScript := preload("res://scripts/hud.gd")
+const MENU_SCENE := "res://scenes/menu.tscn"
 
 const PLAYER_SPAWN := Vector3(0, 0.1, 0)
 const ENEMY_SPAWNS := [
@@ -24,11 +25,18 @@ var hud: Hud
 var drone: FpvDrone = null
 var enemies_alive := 0
 
+var mission: Mission
+var kills := 0
+var elapsed := 0.0
+var truck: SupplyTruck
+var _drones_at_start := 0
+
 var _enemy_drone_timer := 0.0
 var _round_over := false
 
 
 func _ready() -> void:
+	GameSettings.ensure_loaded()
 	add_child(LevelScript.new())
 
 	hud = HudScript.new()
@@ -48,19 +56,49 @@ func _ready() -> void:
 		enemy.killed.connect(_on_enemy_killed)
 		enemies_alive += 1
 
+	truck = get_tree().get_first_node_in_group("objective_truck") as SupplyTruck
+	_drones_at_start = drones_left
+
+	mission = Mission.new()
+	add_child(mission)
+	mission.objective_changed.connect(_on_objective_changed)
+	mission.completed.connect(_on_mission_completed)
+	hud.set_objective(mission.current_text())
+
+	hud.resume_pressed.connect(func() -> void: set_paused(false))
+	hud.restart_pressed.connect(restart)
+	hud.menu_pressed.connect(quit_to_menu)
+
 	_enemy_drone_timer = first_enemy_drone_delay
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	hud.show_message("Clear the village to the north.\nRMB aim   R reload   Ctrl crouch   F launch FPV drone   Esc release mouse", 7.0)
+	hud.show_message("RMB aim   R reload   Ctrl crouch   F launch FPV drone   Esc pause", 7.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	elif event is InputEventMouseButton and event.is_pressed() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if event.is_action_pressed("pause") and not hud.is_end_screen_open():
+		set_paused(not get_tree().paused)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.is_pressed() and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED and not get_tree().paused:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("toggle_drone") and drone == null:
 		launch_drone()
+
+
+func set_paused(on: bool) -> void:
+	get_tree().paused = on
+	hud.show_pause(on)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if on else Input.MOUSE_MODE_CAPTURED
+
+
+func restart() -> void:
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+func quit_to_menu() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file(MENU_SCENE)
 
 
 func _process(delta: float) -> void:
@@ -71,6 +109,8 @@ func _process(delta: float) -> void:
 		hud.update_soldier(player.health, w.ammo, w.reserve_ammo, w.reloading, drones_left)
 
 	if not _round_over:
+		elapsed += delta
+		_check_objective()
 		_enemy_drone_timer -= delta
 		if _enemy_drone_timer <= 0.0:
 			_enemy_drone_timer = randf_range(45.0, 75.0)
@@ -114,23 +154,58 @@ func _on_drone_ended(reason: String) -> void:
 	hud.show_message("Drone: %s" % reason, 2.5)
 
 
+## Advances the mission while the current objective's condition holds.
+func _check_objective() -> void:
+	while not mission.done and _objective_met(mission.current()):
+		mission.advance()
+
+
+func _objective_met(goal: Mission.Goal) -> bool:
+	match goal:
+		Mission.Goal.REACH_TREE_LINE:
+			return player.global_position.z < -36.0
+		Mission.Goal.DESTROY_TRUCK:
+			return truck == null or truck.is_destroyed
+		Mission.Goal.CLEAR_VILLAGE:
+			return enemies_alive <= 0
+		Mission.Goal.RETURN_TO_TRENCH:
+			return player.global_position.z > -3.0 and player.global_position.z < 4.0 and absf(player.global_position.x) < 45.0
+	return false
+
+
+func _on_objective_changed(text: String) -> void:
+	hud.set_objective(text)
+	hud.show_message("New objective", 2.0)
+
+
+func _on_mission_completed() -> void:
+	_end_round("MISSION COMPLETE")
+
+
 func _on_enemy_killed() -> void:
 	enemies_alive -= 1
-	if enemies_alive <= 0 and not player.is_dead:
-		_round_over = true
-		hud.show_message("Area clear. Restarting in 8 seconds.", 8.0)
-		_restart_after(8.0)
+	kills += 1
 
 
 func _on_player_died() -> void:
 	if drone:
 		drone.abandon("operator down")
+	_end_round("KILLED IN ACTION")
+
+
+func _end_round(title: String) -> void:
+	if _round_over:
+		return
 	_round_over = true
-	hud.show_message("You were killed. Restarting...", 4.0)
-	_restart_after(4.0)
+	hud.set_objective(mission.current_text())
+	hud.show_end_screen(title, stats_text())
+	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-func _restart_after(seconds: float) -> void:
-	await get_tree().create_timer(seconds).timeout
-	if is_inside_tree() and get_tree().current_scene == self:
-		get_tree().reload_current_scene()
+func stats_text() -> String:
+	var w := player.weapon
+	var accuracy := 0.0 if w.shots_fired == 0 else 100.0 * w.hits / w.shots_fired
+	return "Time %d:%02d    Kills %d/%d    Accuracy %d%%    Drones used %d\nObjectives %d/%d" % [
+		int(elapsed) / 60, int(elapsed) % 60, kills, ENEMY_SPAWNS.size(), roundi(accuracy),
+		_drones_at_start - drones_left, mission.index if not mission.done else Mission.ORDER.size(), Mission.ORDER.size()]

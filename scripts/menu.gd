@@ -1,0 +1,67 @@
+extends Control
+## Main menu: start the mission, change settings, or quit.
+
+const GAME_SCENE := "res://scenes/main.tscn"
+
+var _buttons: VBoxContainer
+var _settings: SettingsPanel
+
+
+func _ready() -> void:
+	GameSettings.ensure_loaded()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+
+	var bg := ColorRect.new()
+	bg.color = Color(0.11, 0.12, 0.11)
+	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(bg)
+
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(center)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 18)
+	center.add_child(column)
+
+	var title := Label.new()
+	title.text = "GREY ZONE"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 72)
+	column.add_child(title)
+	var sub := Label.new()
+	sub.text = "Prototype · Mission 1: Tree Line"
+	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	sub.add_theme_color_override("font_color", Color(0.7, 0.7, 0.65))
+	column.add_child(sub)
+
+	_buttons = VBoxContainer.new()
+	_buttons.add_theme_constant_override("separation", 10)
+	column.add_child(_buttons)
+	_button("Start mission", start_game)
+	_button("Settings", _open_settings)
+	_button("Quit", func() -> void: get_tree().quit())
+
+	_settings = SettingsPanel.new()
+	_settings.visible = false
+	_settings.closed.connect(func() -> void: _buttons.visible = true)
+	column.add_child(_settings)
+
+
+func _button(text: String, action: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(320, 52)
+	b.add_theme_font_size_override("font_size", 22)
+	b.pressed.connect(action)
+	_buttons.add_child(b)
+	return b
+
+
+func _open_settings() -> void:
+	_buttons.visible = false
+	_settings.visible = true
+
+
+func start_game() -> void:
+	get_tree().change_scene_to_file(GAME_SCENE)
