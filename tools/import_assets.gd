@@ -53,7 +53,7 @@ func _initialize() -> void:
 	for file: String in MODELS:
 		var scene: Node = load(SRC + file).instantiate()
 		var mi: MeshInstance3D = scene.find_children("*", "MeshInstance3D", true, false)[0]
-		var mesh := _bake(mi.mesh, mi.transform)
+		var mesh := _bake(mi.mesh, mi.transform, not MODELS[file] in ["grass", "clovers", "mouse_ears"])
 		var path: String = OUT + MODELS[file] + ".res"
 		ResourceSaver.save(mesh, path)
 		print("%s: %d surfaces, %.2f m tall -> %s" % [file, mesh.get_surface_count(), mesh.get_aabb().size.y, path])
@@ -148,7 +148,7 @@ func _merge(scene: Node3D, length: float, centred: bool, front_plus_x: bool) -> 
 
 ## Bakes the node transform (scale 100, Z-up) into the vertices and sits the
 ## model on y = 0.
-func _bake(src: Mesh, xform: Transform3D) -> ArrayMesh:
+func _bake(src: Mesh, xform: Transform3D, lods := false) -> ArrayMesh:
 	var out := ArrayMesh.new()
 	var normal_basis := xform.basis.inverse().transposed()
 	var min_y := INF
@@ -167,16 +167,21 @@ func _bake(src: Mesh, xform: Transform3D) -> ArrayMesh:
 			arrays[Mesh.ARRAY_NORMAL] = normals
 		arrays[Mesh.ARRAY_TANGENT] = null
 		surfaces.append(arrays)
+	# Through an ImporterMesh so the trees and bushes get simpler versions
+	# (LODs) that Godot swaps in with distance; a forest of full-detail
+	# junipers would be millions of triangles.
+	var im := ImporterMesh.new()
 	for i in surfaces.size():
 		var arrays: Array = surfaces[i]
 		var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		for v in verts.size():
 			verts[v].y -= min_y
 		arrays[Mesh.ARRAY_VERTEX] = verts
-		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		var name: String = (src as ArrayMesh).surface_get_name(i) if src is ArrayMesh else ""
-		out.surface_set_name(i, name)
-		out.surface_set_material(i, _material(SURFACE_TEXTURES.get(name, "Plant1.png")))
+		im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, _material(SURFACE_TEXTURES.get(name, "Plant1.png")), name)
+	if lods:
+		im.generate_lods(25.0, 60.0, [])
+	out = im.get_mesh()
 	return out
 
 

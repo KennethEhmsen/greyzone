@@ -18,6 +18,7 @@
 [ext_resource type="Script" path="res://scripts/supply_truck.gd" id="15_kx1of"]
 [ext_resource type="PackedScene" path="res://scenes/props/sandbag_wall.tscn" id="16_xmlqe"]
 [ext_resource type="Script" path="res://scripts/props/vegetation.gd" id="veg_script"]
+[ext_resource type="Script" path="res://scripts/props/woodland.gd" id="wood_script"]
 [ext_resource type="PackedScene" path="res://scenes/props/tank_wreck.tscn" id="tank_wreck"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_pwc4u"]
@@ -934,3 +935,6 @@ kind = 1
 
 [node name="Vegetation" type="Node3D" parent="."]
 script = ExtResource("veg_script")
+
+[node name="Woodland" type="Node3D" parent="."]
+script = ExtResource("wood_script")

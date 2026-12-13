@@ -26,7 +26,7 @@ func _run() -> void:
 	root.add_child(map)
 	await _frames(3)
 
-	var junipers := map.find_children("*", "TreeProp", true, false).filter(func(t: TreeProp) -> bool: return TreeProp.JUNIPER_MESHES.has(t.kind))
+	var junipers := map.find_children("*", "TreeProp", true, false).filter(func(t: TreeProp) -> bool: return TreeProp.JUNIPER_MESHES.has(t.kind) and not t.get_parent().name == "Copses")
 	_check(junipers.size() == 30, "30 juniper trees from the forest pack in the tree lines (%d)" % junipers.size())
 
 	var veg: Vegetation = map.find_child("Vegetation", true, false)
@@ -39,6 +39,21 @@ func _run() -> void:
 		if veg._is_mud(terrain.get("data"), p):
 			on_mud += 1
 	_check(sampled > 0 and on_mud == 0, "nothing grows on the mud of the trenches, village and road (%d of %d on mud)" % [on_mud, sampled])
+
+	# Woods: copses on the battlefield, forest on the hills, bushes under both.
+	var woods: Woodland = map.find_child("Woodland", true, false)
+	_check(woods.copse_count >= 150, "copses of junipers on the battlefield (%d trees)" % woods.copse_count)
+	_check(woods.forest_count >= 2000, "forest on the hills around it (%d trees)" % woods.forest_count)
+	_check(woods.bush_count >= 4000, "bushes under the trees (%d)" % woods.bush_count)
+	var bad := 0
+	for p in woods.sample:
+		if veg._is_mud(terrain.get("data"), p) or woods._in_clearing(Vector2(p.x, p.z)):
+			bad += 1
+	_check(not woods.sample.is_empty() and bad == 0, "no trees on the mud, at the player's start or the enemy position (%d of %d)" % [bad, woods.sample.size()])
+	var copse: TreeProp = woods.get_node("Copses").get_child(0)
+	var trunk_at := copse.global_position + Vector3(0, 1.2, 0)
+	var trunk_hit := map.get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(trunk_at + Vector3(6, 0, 0), trunk_at))
+	_check(not trunk_hit.is_empty() and copse.is_ancestor_of(trunk_hit.collider), "a copse tree's trunk stops bullets")
 
 	# A juniper whose trunk is blown topples over and keeps lying there.
 	var tree: TreeProp = junipers[0]
