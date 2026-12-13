@@ -334,8 +334,13 @@ func _cole_body(src: Node) -> void:
 	skel.unique_name_in_owner = true
 	var mi := MeshInstance3D.new()
 	mi.name = "Body"
-	mi.mesh = src_mesh.mesh
-	mi.skin = src_mesh.skin
+	# A copy without the GLB's own material, so the baked scene doesn't point
+	# at the source folder (which isn't shipped).
+	var mesh := src_mesh.mesh.duplicate() as ArrayMesh
+	for i in mesh.get_surface_count():
+		mesh.surface_set_material(i, null)
+	mi.mesh = mesh
+	mi.skin = src_mesh.skin.duplicate()
 	mi.transform = src_mesh.transform
 	skel.add_child(mi)
 	mi.owner = root
