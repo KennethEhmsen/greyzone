@@ -1,8 +1,8 @@
 @tool
 class_name SupplyTruck
 extends StaticBody3D
-## Mission target: a canvas-covered cargo truck. Rifle fire doesn't hurt it;
-## it has to be hit by the player's FPV drone. Placed in the map scene, and
+## Mission target: a canvas-covered cargo truck. Rifle fire and grenades
+## don't stop it; it takes an FPV drone or a launcher rocket. Placed in the map scene, and
 ## its model is built in code so it shows in the editor too.
 
 signal destroyed
@@ -68,7 +68,7 @@ func _add_mesh(mesh: Mesh, pos: Vector3, mat: String, rot: Vector3) -> void:
 
 
 func damage(_amount: float, source: Node = null) -> void:
-	if is_destroyed or source == null or not source.is_in_group("player_drone"):
+	if is_destroyed or source == null or not (source.is_in_group("player_drone") or source.is_in_group("player_rocket")):
 		return
 	is_destroyed = true
 	remove_from_group("damageable")

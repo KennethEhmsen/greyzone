@@ -112,7 +112,7 @@ func detonate() -> void:
 	if _done:
 		return
 	_done = true
-	Effects.explode(get_parent() as Node3D, global_position, blast_radius, blast_damage, self)
+	Effects.explode(get_parent() as Node3D, global_position, blast_radius, blast_damage, self, 260.0)
 	ended.emit("detonated")
 	queue_free()
 

@@ -170,6 +170,16 @@ def radio_static(rng: np.random.Generator) -> np.ndarray:
     return loop_crossfade(hiss + crackle, 0.3)
 
 
+def rocket_launch(rng: np.random.Generator) -> np.ndarray:
+    """Launcher firing: a hard pop, the backblast roar and the motor hiss trailing away."""
+    tt = t(2.2)
+    noise = rng.uniform(-1, 1, len(tt))
+    pop = lowpass(noise, 1500) * env(tt, 0.001, 0.03) * 3.0 + np.sin(2 * np.pi * 70 * tt) * env(tt, 0.001, 0.08)
+    roar = lowpass(noise, 600) * env(tt, 0.01, 0.35) * 2.0
+    hiss = highpass(lowpass(noise, 6000), 1500) * env(tt, 0.05, 0.9) * 0.6 * np.clip(1.6 - tt, 0, 1)
+    return pop + roar + hiss
+
+
 def main() -> None:
     rng = np.random.default_rng(2026)
     save("rifle_shot", with_slapback(gunshot(rng, 0.7, 2500, 0.18, 0.5), [(0.11, 0.25), (0.27, 0.12)], 1800))
@@ -188,6 +198,12 @@ def main() -> None:
     save("radio_on", radio_burst(rng, 0.12, False))
     save("radio_off", radio_burst(rng, 0.25, True))
     save("radio_static", radio_static(rng))
+    # Added later; kept last so the sounds above stay the same.
+    save("rocket_launch", rocket_launch(rng))
+    pin = np.zeros(int(RATE * 0.5))
+    click(rng, 0.02, pin, 0.6)
+    click(rng, 0.3, pin, 0.9)
+    save("grenade_pin", pin)
     save("explosion", explosion(rng))
     save("reload", reload(rng))
     for i in range(4):

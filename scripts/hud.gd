@@ -72,7 +72,7 @@ func _ready() -> void:
 	_status.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_status.offset_left = 24
 	_status.offset_right = 600
-	_status.offset_top = -110
+	_status.offset_top = -140
 	_status.offset_bottom = -16
 	_status.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 
@@ -105,8 +105,8 @@ func _ready() -> void:
 	_radio.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	_radio.offset_left = 0
 	_radio.offset_right = 0
-	_radio.offset_top = -190
-	_radio.offset_bottom = -130
+	_radio.offset_top = -230
+	_radio.offset_bottom = -170
 	_radio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_radio.add_theme_color_override("font_color", Color(0.7, 0.95, 0.7))
 
@@ -159,9 +159,11 @@ func set_drone_mode(on: bool) -> void:
 	_crosshair.text = "[  ]" if on else "+"
 
 
-func update_soldier(health: float, ammo: int, reserve: int, reloading: bool, drones_left: int) -> void:
+func update_soldier(health: float, ammo: int, reserve: int, reloading: bool, drones_left: int, weapon_line := "", grenades := 0) -> void:
 	var ammo_text := "RELOADING" if reloading else "%d / %d" % [ammo, reserve]
-	_status.text = "HEALTH %d\nAMMO %s\nDRONES %d   [F] launch" % [roundi(health), ammo_text, drones_left]
+	if weapon_line == "":
+		weapon_line = "RIFLE  " + ammo_text
+	_status.text = "HEALTH %d\n%s\nGRENADES %d   [G] throw\nDRONES %d   [F] launch" % [roundi(health), weapon_line, grenades, drones_left]
 
 
 func update_drone(throttle: float, battery: float, signal_quality: float, speed: float, altitude: float) -> void:

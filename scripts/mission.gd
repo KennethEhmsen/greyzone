@@ -10,7 +10,7 @@ enum Goal { REACH_TREE_LINE, DESTROY_TRUCK, CLEAR_VILLAGE, RETURN_TO_TRENCH }
 
 const TEXT := {
 	Goal.REACH_TREE_LINE: "Move up to the tree line",
-	Goal.DESTROY_TRUCK: "Destroy the supply truck in the village with an FPV drone [F]",
+	Goal.DESTROY_TRUCK: "Destroy the supply truck in the village: FPV drone [F] or launcher [2]",
 	Goal.CLEAR_VILLAGE: "Clear the village",
 	Goal.RETURN_TO_TRENCH: "Fall back to your trench",
 }
