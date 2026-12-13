@@ -30,6 +30,7 @@ var _status: Label
 var _drone_info: Label
 var _message: Label
 var _crosshair: Label
+var _optics: OpticsOverlay
 var _feed: ColorRect
 var _feed_mat: ShaderMaterial
 var _damage: ColorRect
@@ -65,6 +66,8 @@ func _ready() -> void:
 	_damage.color = Color(0.6, 0.0, 0.0, 0.0)
 	add_child(_damage)
 
+	_optics = OpticsOverlay.new()
+	add_child(_optics)
 	_crosshair = _label("+", 28)
 	_crosshair.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_crosshair.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -287,3 +290,9 @@ func _menu_button(parent: Container, text: String, action: Callable) -> void:
 	b.pressed.connect(action)
 	parent.add_child(b)
 	Sounds.hook_button(b)
+
+
+## Scope or binoculars view: 0 none, 1 scope, 2 binoculars (Player.Optic).
+func set_optic(mode: int) -> void:
+	_optics.mode = mode as OpticsOverlay.Mode
+	_crosshair.visible = mode == 0

@@ -16,6 +16,11 @@ signal damaged(amount: float)
 @export var jump_velocity := 4.5
 @export var max_health := 100.0
 @export var grenades := 4
+## Rifle scope (aim with the rifle) and binoculars (hold B / D-pad up).
+enum Optic { NONE, SCOPE, BINOCULARS }
+const SCOPE_ZOOM := 4.0
+const BINOCULAR_ZOOM := 8.0
+var optic := Optic.NONE
 var start_grenades := 4   ## what an ammo crate tops you up to
 @export var throw_speed := 15.0
 
@@ -65,21 +70,40 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		var motion := event as InputEventMouseMotion
-		rotate_y(-motion.relative.x * GameSettings.mouse_sensitivity)
-		head.rotate_x(-motion.relative.y * GameSettings.mouse_sensitivity)
+		rotate_y(-motion.relative.x * GameSettings.mouse_sensitivity * look_scale())
+		head.rotate_x(-motion.relative.y * GameSettings.mouse_sensitivity * look_scale())
 		head.rotation.x = clampf(head.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))
 
 
 func _process(delta: float) -> void:
 	var active := controls_enabled and not is_dead
-	var aiming := active and Input.is_action_pressed("aim")
+	var binoculars := active and Input.is_action_pressed("binoculars")
+	var aiming := active and not binoculars and Input.is_action_pressed("aim")
 	weapon.aiming = aiming and slot == Slot.RIFLE
 	launcher.aiming = aiming and slot == Slot.LAUNCHER
-	var zoom := 0.66 if slot == Slot.RIFLE else 0.8
-	camera.fov = lerpf(camera.fov, GameSettings.fov * zoom if aiming else GameSettings.fov, clampf(10.0 * delta, 0.0, 1.0))
+	if binoculars:
+		optic = Optic.BINOCULARS
+	elif aiming and slot == Slot.RIFLE:
+		optic = Optic.SCOPE
+	else:
+		optic = Optic.NONE
+	var zoom := 1.0
+	match optic:
+		Optic.SCOPE:
+			zoom = 1.0 / SCOPE_ZOOM
+		Optic.BINOCULARS:
+			zoom = 1.0 / BINOCULAR_ZOOM
+	if aiming and slot == Slot.LAUNCHER:
+		zoom = 0.8
+	# Snap into the optic (a scope doesn't slide in), ease back out.
+	var want := GameSettings.fov * zoom
+	camera.fov = want if optic != Optic.NONE else lerpf(camera.fov, want, clampf(10.0 * delta, 0.0, 1.0))
+	# Through glass you see the view, not your gun.
+	weapon.get_node("Model").visible = optic == Optic.NONE
+	launcher.visible = slot == Slot.LAUNCHER and optic == Optic.NONE
 	_throw_cooldown -= delta
 	if active:
-		var look := GameSettings.stick_look(delta) * (0.5 if aiming else 1.0)
+		var look := GameSettings.stick_look(delta) * look_scale()
 		if look != Vector2.ZERO:
 			rotate_y(-look.x)
 			head.rotation.x = clampf(head.rotation.x - look.y, deg_to_rad(-85.0), deg_to_rad(85.0))
@@ -89,7 +113,9 @@ func _process(delta: float) -> void:
 			select(Slot.RIFLE)
 		elif Input.is_action_just_pressed("weapon_launcher"):
 			select(Slot.LAUNCHER)
-		if slot == Slot.RIFLE:
+		if optic == Optic.BINOCULARS:
+			pass   # hands full: no firing through binoculars
+		elif slot == Slot.RIFLE:
 			if Input.is_action_pressed("fire"):
 				weapon.try_fire()
 			if Input.is_action_just_pressed("reload"):
@@ -219,3 +245,13 @@ func damage(amount: float, _source: Node = null) -> void:
 		is_dead = true
 		controls_enabled = false
 		died.emit()
+
+
+## Slower turning while zoomed, so the view moves the same on screen.
+func look_scale() -> float:
+	match optic:
+		Optic.SCOPE:
+			return 1.0 / SCOPE_ZOOM
+		Optic.BINOCULARS:
+			return 1.0 / BINOCULAR_ZOOM
+	return 0.5 if Input.is_action_pressed("aim") else 1.0

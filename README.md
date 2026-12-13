@@ -30,7 +30,8 @@ expected until you build the Rust library.
 | Ctrl or C | crouch (drop below the parapet) | W / S | throttle up / down (about 41% hovers) |
 | Space | jump | Left mouse | detonate |
 | Left mouse | fire | F | abandon, back to the soldier |
-| Right mouse | aim | | |
+| Right mouse | rifle scope (4x) | | |
+| B (hold) | binoculars (8x, can't fire) | | |
 | R | reload | | |
 | 1 / 2 | rifle / launcher | | |
 | G | throw grenade (4) | | |
@@ -86,6 +87,8 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Woods:** `scripts/props/woodland.gd` (the map's `Woodland` node) adds about 170 junipers in copses across the battlefield, each one solid cover that a blast can topple, and a forest of 2,600 trees with undergrowth on the hills around it, about 7,000 more bushes in all. Nothing grows on the mud, at the player's start or at the enemy position in front of the village. The forest is drawn as MultiMesh tiles with solid trunks, and the trees and bushes switch to simpler meshes (LODs, made by `tools/import_assets.gd`) with distance. Change the counts, depth or seed in the Inspector; if the game runs slowly, lower `forest_trees` or `forest_range` first.
 - **Civilians:** six villagers live in the village the enemy holds, and two medics and two firefighters man an aid post behind our trench (`scripts/civilian.gd`, spawned from `CIVILIAN_SPAWNS` in `main.gd`). They never fight and the enemy never targets them. Gunfire or a blast within about 70 to 90 m sends them running for a spot the shooting can't see, where they crouch until it has been quiet for 25 s. If the player's bullets, grenades, rockets or drone hurt one, the mission fails. Their bodies are PSX characters animated with Blake's animations through Godot's humanoid bone map (`assets/psx_characters/mixamo_bone_map.tres`).
 - **Ammo crates:** walk up to one and you're restocked to what you started with: rifle reserve, grenades and rockets (`scripts/props/ammo_crate.gd`, `scenes/props/ammo_crate.tscn`). No button needed. Each crate can restock you again after 10 s. There's one in the trench by the start, one at the tree line and one in the village; drop more into the map from the scene.
+- **Enemy armour:** a heavy tank and an IFV sit dug in north of the village (`scripts/armoured_vehicle.gd`, spawned from `ARMOUR_SPAWNS` in `main.gd`). Their turrets track you when they can see you within 150 m, fire machine-gun bursts and, every 11 s or so, the main gun. Bullets and grenades can't hurt them; two rockets or a drone hit knock one out, and it turns into the burnt-out model. Burnt-out wrecks from the same pack stand in the field as cover (`scripts/props/steelfront_wreck.gd`; pick the model in the Inspector).
+- **Optics:** right mouse brings up the rifle scope (4x, mil-dot style holdover marks for bullet drop), and holding B (D-pad up on a controller) raises binoculars (8x, with a ranging scale). Mouse look slows down to match the zoom. You can't fire through the binoculars.
 - **Map:** your sandbagged trench line in the south, then farmland with shell craters, hay bales and a burned-out wreck, two tree lines, and a six-house village (three of them shelled). It's a hand-built scene, `scenes/maps/farmland_village.tscn`, assembled from the prop scenes in `scenes/props/`. See "Editing the map" below.
 
 ## Project layout
@@ -136,6 +139,7 @@ tests/map_test.gd       map, props and navigation
 tests/audio_test.gd     sounds and radio
 tests/weapons_test.gd   grenades, launcher and destruction
 tests/controller_test.gd gamepad controls
+tests/armour_test.gd    tanks, wrecks, scope and binoculars
 ```
 
 The soldier, rifle, enemies and drones are scenes: open them in the editor to
@@ -186,6 +190,7 @@ trenches, village and road come from `tools/build_terrain.gd`.
 
 ## Credits and asset licences
 
+- **Steelfront Tanks & Armour** by Bluefrost (licensed for use in games; no redistribution of the files, no NFTs, no AI training), `assets/steelfront`: the enemy tank and IFV and the burnt-out wrecks. See `assets/steelfront/LICENSE.txt`.
 - **Terrain3D** by Cory Petkovsek, Roope Palmroos and contributors (MIT), `addons/terrain_3d`.
 - **Sounds** from the Soundza Game Sound Pack (Soundza Standard License: free for commercial use, no redistribution of the files on their own), `addons/soundza_game_sfx_starter`.
 - **Soldier Cole** by Grigory Petrov (royalty-free for games, credit appreciated), `assets/cole`: the enemy soldiers. Cole's idle, walk, run and death animations, plus Blake's firing pose. See `assets/cole/LICENSE.txt` for rebaking.
@@ -194,7 +199,7 @@ trenches, village and road come from `tools/build_terrain.gd`.
 - **Guns and tanks** by Quaternius (CC0), `assets/quaternius`: the AK you carry and the enemies' AKs, and the two burned-out tank wrecks in the field (`scenes/props/tank_wreck.tscn`; pick green or tan, burned or not, in the Inspector). `tools/import_assets.gd` bakes them into `assets/quaternius/meshes`; add more guns or tanks from the packs to its `QUATERNIUS` list.
 - **"Blake" model and animations** by Manoel da Rocha de Oliveira (Manneko). Free in games, no resale or redistribution of the model on its own; credit is optional but appreciated. `assets/Blake`.
 
-Keep the GitHub repository private: the Soundza and Blake licences don't allow sharing those files outside the game.
+Keep the GitHub repository private: the Soundza, Blake and Steelfront licences don't allow sharing those files outside the game.
 
 ## Test
 
@@ -207,6 +212,7 @@ godot --headless --path . -s tests/weapons_test.gd   # 16 grenade, launcher and 
 godot --headless --path . -s tests/controller_test.gd # 12 gamepad checks
 godot --headless --path . -s tests/ammo_test.gd  # 8 ammo crate checks
 godot --headless --path . -s tests/civilian_test.gd  # 15 civilian checks
+godot --headless --path . -s tests/armour_test.gd    # 15 armour, scope and binocular checks
 godot --headless --path . -s tests/content_test.gd   # 18 vegetation, woods, soldier, gun and tank checks
 ```
 

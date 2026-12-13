@@ -20,6 +20,7 @@
 [ext_resource type="Script" path="res://scripts/props/vegetation.gd" id="veg_script"]
 [ext_resource type="Script" path="res://scripts/props/woodland.gd" id="wood_script"]
 [ext_resource type="PackedScene" path="res://scenes/props/ammo_crate.tscn" id="ammo_crate"]
+[ext_resource type="Script" path="res://scripts/props/steelfront_wreck.gd" id="sf_wreck"]
 [ext_resource type="PackedScene" path="res://scenes/props/tank_wreck.tscn" id="tank_wreck"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_pwc4u"]
@@ -951,3 +952,20 @@ stacked = true
 
 [node name="VillageCrate" type="Node3D" parent="AmmoCrates" instance=ExtResource("ammo_crate")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8, 0, -95)
+
+[node name="ArmourWrecks" type="Node3D" parent="."]
+
+[node name="WreckIFV" type="Node3D" parent="ArmourWrecks"]
+transform = Transform3D(0.5, 0, 0.8660254, 0, 1, 0, -0.8660254, 0, 0.5, 26, 0, -30)
+script = ExtResource("sf_wreck")
+kind = 4
+
+[node name="WreckTankEast" type="Node3D" parent="ArmourWrecks"]
+transform = Transform3D(0.9396926, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.9396926, -36, 0, -62)
+script = ExtResource("sf_wreck")
+kind = 1
+
+[node name="WreckAPC" type="Node3D" parent="ArmourWrecks"]
+transform = Transform3D(-0.17364818, 0, 0.98480775, 0, 1, 0, -0.98480775, 0, -0.17364818, 9, 0, -52)
+script = ExtResource("sf_wreck")
+kind = 7

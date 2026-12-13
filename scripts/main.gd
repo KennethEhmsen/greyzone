@@ -26,6 +26,12 @@ const CIVILIAN_SPAWNS := [
 	[Vector3(-7, 0.1, 13), Civilian.Role.FIREFIGHTER, 0.0],
 	[Vector3(-9, 0.1, 14.5), Civilian.Role.FIREFIGHTER, 0.0],
 ]
+## Enemy armour dug in on the village edge: [kind, position, yaw]. Rifle
+## fire won't stop them; use rockets or the FPV drone.
+const ARMOUR_SPAWNS := [
+	[ArmouredVehicle.Kind.TANK_HEAVY, Vector3(-22, 0, -116), PI + 0.15],
+	[ArmouredVehicle.Kind.IFV, Vector3(24, 0, -114), PI - 0.2],
+]
 const ENEMY_SPAWNS := [
 	Vector3(-12, 0.1, -76), Vector3(6, 0.1, -80), Vector3(20, 0.1, -74),
 	Vector3(-24, 0.1, -92), Vector3(2, 0.1, -98),
@@ -42,6 +48,7 @@ var enemies_alive := 0
 var mission: Mission
 var kills := 0
 var civilians_harmed := 0
+var armour_destroyed := 0
 var elapsed := 0.0
 var truck: SupplyTruck
 var _drones_at_start := 0
@@ -87,6 +94,16 @@ func _ready() -> void:
 		add_child(civ)
 		civ.harmed.connect(_on_civilian_harmed)
 
+	for v: Array in ARMOUR_SPAWNS:
+		var vehicle := ArmouredVehicle.new()
+		vehicle.kind = v[0]
+		vehicle.position = v[1]
+		vehicle.rotation.y = v[2]
+		add_child(vehicle)
+		vehicle.destroyed.connect(func() -> void:
+			armour_destroyed += 1
+			hud.show_message("Enemy armour destroyed", 2.5))
+
 	truck = get_tree().get_first_node_in_group("objective_truck") as SupplyTruck
 	_drones_at_start = drones_left
 
@@ -115,7 +132,7 @@ func _ready() -> void:
 
 	_enemy_drone_timer = first_enemy_drone_delay
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	hud.show_message("RMB aim   R reload   1/2 rifle/launcher   G grenade   F FPV drone   Esc pause", 7.0)
+	hud.show_message("RMB scope   B binoculars   R reload   1/2 rifle/launcher   G grenade   F FPV drone   Esc pause", 7.0)
 	get_tree().create_timer(8.0, false).timeout.connect(func() -> void:
 		hud.show_message("Civilians are still in the village. Check your target: hitting one fails the mission.", 6.0))
 
@@ -159,6 +176,7 @@ func _process(delta: float) -> void:
 			var l := player.launcher
 			line = "[2] LAUNCHER  %s   rockets %d   [1] rifle" % ["RELOADING" if l.reloading else ("READY" if l.loaded and l.total() > 0 else "EMPTY"), l.total()]
 		hud.update_soldier(player.health, w.ammo, w.reserve_ammo, w.reloading, drones_left, line, player.grenades)
+		hud.set_optic(player.optic)
 
 	if not _round_over:
 		elapsed += delta
@@ -193,6 +211,7 @@ func launch_drone() -> void:
 	drone.add_collision_exception_with(player)
 	drone.ended.connect(_on_drone_ended)
 	player.controls_enabled = false
+	hud.set_optic(0)
 	hud.set_drone_mode(true)
 
 
@@ -306,6 +325,6 @@ func _end_round(title: String) -> void:
 func stats_text() -> String:
 	var w := player.weapon
 	var accuracy := 0.0 if w.shots_fired == 0 else 100.0 * w.hits / w.shots_fired
-	return "Time %d:%02d    Kills %d/%d    Accuracy %d%%    Drones used %d\nObjectives %d/%d" % [
-		int(elapsed) / 60, int(elapsed) % 60, kills, ENEMY_SPAWNS.size(), roundi(accuracy),
+	return "Time %d:%02d    Kills %d/%d    Armour %d/%d    Accuracy %d%%    Drones used %d\nObjectives %d/%d" % [
+		int(elapsed) / 60, int(elapsed) % 60, kills, ENEMY_SPAWNS.size(), armour_destroyed, ARMOUR_SPAWNS.size(), roundi(accuracy),
 		_drones_at_start - drones_left, mission.index if not mission.done else Mission.ORDER.size(), Mission.ORDER.size()]
