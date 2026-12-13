@@ -45,6 +45,11 @@ func _ready() -> void:
 	sight.material_override = paint
 	sight.position = Vector3(0.17, -0.05, -0.45)
 	add_child(sight)
+	# Hands: right on the trigger grip under the tube, left steadying the
+	# front (camera-space points, converted into the rotated tube's space).
+	var rest := _tube.transform
+	var inv := rest.affine_inverse()
+	FPHands.attach(_tube, rest, inv * Vector3(0.22, -0.2, -0.12), inv * Vector3(0.2, -0.19, -0.45))
 
 
 func _process(_delta: float) -> void:
