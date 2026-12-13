@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/trench_segment.gd" id="1_okbo8"]
+
+[node name="TrenchSegment" type="Node3D" unique_id=196040033]
+script = ExtResource("1_okbo8")

@@ -1,9 +1,9 @@
 extends Node3D
-## Runs a mission: builds the level, spawns the soldier, enemies and enemy
+## Runs a mission: loads the map scene, spawns the soldier, enemies and enemy
 ## drones from their scenes in scenes/, switches control between soldier and
 ## drone, tracks the objectives and shows the pause menu and results screen.
 
-const LevelScript := preload("res://scripts/level.gd")
+const MapScene := preload("res://scenes/maps/farmland_village.tscn")
 const PlayerScene := preload("res://scenes/player.tscn")
 const EnemyScene := preload("res://scenes/enemy.tscn")
 const EnemyDroneScene := preload("res://scenes/enemy_drone.tscn")
@@ -37,7 +37,7 @@ var _round_over := false
 
 func _ready() -> void:
 	GameSettings.ensure_loaded()
-	add_child(LevelScript.new())
+	add_child(MapScene.instantiate())
 
 	hud = HudScript.new()
 	add_child(hud)

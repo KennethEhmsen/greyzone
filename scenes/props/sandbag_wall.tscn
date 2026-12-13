@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/sandbag.tres" id="1_urhrn"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_8nnks"]
+size = Vector3(3, 0.9, 0.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xs3ls"]
+size = Vector3(3, 0.9, 0.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ik5vp"]
+size = Vector3(2.6, 0.2, 0.55)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l2v0p"]
+size = Vector3(2.6, 0.2, 0.55)
+
+[node name="SandbagWall" type="Node3D" unique_id=7366499]
+
+[node name="Solid1" type="StaticBody3D" parent="." unique_id=385116778]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+
+[node name="Mesh1" type="MeshInstance3D" parent="Solid1" unique_id=2046648509]
+material_override = ExtResource("1_urhrn")
+mesh = SubResource("BoxMesh_8nnks")
+
+[node name="Collision2" type="CollisionShape3D" parent="Solid1" unique_id=12989438]
+shape = SubResource("BoxShape3D_xs3ls")
+
+[node name="Solid2" type="StaticBody3D" parent="." unique_id=258825261]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.05)
+
+[node name="Mesh1" type="MeshInstance3D" parent="Solid2" unique_id=979413099]
+material_override = ExtResource("1_urhrn")
+mesh = SubResource("BoxMesh_ik5vp")
+
+[node name="Collision2" type="CollisionShape3D" parent="Solid2" unique_id=975419800]
+shape = SubResource("BoxShape3D_l2v0p")

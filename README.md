@@ -9,6 +9,7 @@ and surviving enemy drones you hear before you see.
 
 ![Soldier view](docs/soldier.jpg)
 ![FPV drone view](docs/drone.jpg)
+![The village](docs/map_village.jpg)
 
 ## Run it
 
@@ -54,7 +55,7 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Sound:** rifle shots, distant enemy shots, explosions, footsteps and reload, all synthesized by `tools/gen_sounds.py` (original, no licence issues). Rerun it to tweak them.
 - **Enemy drones:** one arrives every 45 to 75 s from the north. It loiters, then dives at you. Its motor whine is generated in code and plays in 3D audio. One bullet brings it down.
 - **Explosions:** damage falls off with distance, and anything behind cover takes only 25%, so the trench matters.
-- **Map:** your trench line in the south, then farmland with cover, two tree lines, and a six-house village. All of it is built from boxes in `scripts/level.gd`.
+- **Map:** your sandbagged trench line in the south, then farmland with shell craters, hay bales and a burned-out wreck, two tree lines, and a six-house village (three of them shelled). It's a hand-built scene, `scenes/maps/farmland_village.tscn`, assembled from the prop scenes in `scenes/props/`. See "Editing the map" below.
 
 ## Project layout
 
@@ -83,23 +84,54 @@ rust/                   godot-rust (gdext) extension: Ballistics class
 greyzone.gdextension    tells Godot where the Rust library is
 assets/audio/           generated placeholder sounds
 tools/gen_sounds.py     sound generator (Python + numpy)
-scripts/level.gd        grey-box map
+scenes/maps/            map scenes (farmland_village.tscn is Mission 1)
+scenes/props/           house, tree, trench, sandbag wall, fence, crater, hay bale, wreck, truck
+scripts/props/          @tool scripts that build the house, tree and trench models
+scripts/level.gd        map root: bakes the navigation mesh from whatever is placed
+assets/textures/        tiling textures, made by tools/gen_textures.py
+assets/materials/       materials using those textures (world-space triplanar)
 scripts/hud.gd          HUD and FPV video-noise shader
 scripts/input_setup.gd  input actions (autoload)
 tests/smoke_test.gd     headless test of the core systems
+tests/mission_test.gd   menus, settings and the mission flow
+tests/map_test.gd       map, props and navigation
 ```
 
 The soldier, rifle, enemies and drones are scenes: open them in the editor to
 swap placeholder meshes for real models, move the camera or muzzle, or tune
 the exported numbers (speeds, damage, battery, sight range) in the Inspector.
-The map and HUD are still built in code (`level.gd`, `hud.gd`), which is fine
-for grey-boxing; the map becomes a hand-built scene in the vertical slice.
+The HUD is still built in code (`hud.gd`).
+
+## Editing the map
+
+Open `scenes/maps/farmland_village.tscn`. Everything is grouped (Ground,
+Trenches, Field, TreeLine40, TreeLine125, Village), so you can:
+
+- **Move, copy or delete** any prop with the normal editor tools.
+- **Add props** by dragging a scene from `scenes/props/` into the viewport.
+- **Change a house, tree or trench in the Inspector:** houses have width,
+  depth, damaged and brick or plaster walls; trees have kind (broadleaf, pine,
+  dead), height and a shape seed; trench segments have length, sandbags and a
+  rear opening. The model rebuilds in the editor as you change them.
+
+Enemies keep working wherever you put things, because `level.gd` bakes the
+navigation mesh from the placed props when the map loads. Keep the five enemy
+spawn points in `main.gd` clear of new props (the map test checks this).
+
+**Swapping in real models.** Any `.glb` or `.gltf` model you drop into the
+project (for example CC0 packs from Kenney, Quaternius or Poly Haven, or your
+own from Blender) can replace a prop: open the prop scene, add the model as a
+child, and delete or hide the generated mesh. Add a `StaticBody3D` with a
+collision shape so bullets and the navigation mesh see it. The textures in
+`assets/textures/` can be swapped the same way for photo-scanned CC0 ones
+(ambientCG, Poly Haven); keep the file names and every material picks them up.
 
 ## Test
 
 ```
 godot --headless --path . -s tests/smoke_test.gd     # 26 gameplay checks
 godot --headless --path . -s tests/mission_test.gd   # 10 menu, settings and mission checks
+godot --headless --path . -s tests/map_test.gd       # 10 map, prop and navigation checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -124,7 +156,8 @@ It exits with code 0 when all pass. Rust unit tests: `cargo test` in `rust/`.
 
 - [x] Main menu, pause menu and saved settings
 - [x] One mission with objectives and a results screen
-- [ ] Hand-built map scene with real models (Megascans, Kenney, Blender)
+- [x] Hand-built map scene with textured prop models
+- [ ] Swap props for detailed CC0 or Blender models (Kenney, Quaternius, Poly Haven)
 - [ ] Recorded sounds and radio chatter for the story
 - [ ] Controller support
 - [ ] Steam "Coming soon" page and a free itch.io demo

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/props/tree_prop.gd" id="1_d888c"]
+
+[node name="Tree" type="Node3D" unique_id=265586973]
+script = ExtResource("1_d888c")

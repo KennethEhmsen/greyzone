@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/hay.tres" id="1_ycum3"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_gvvcl"]
+top_radius = 0.7
+bottom_radius = 0.7
+height = 1.2
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_0ijd2"]
+height = 1.2
+radius = 0.7
+
+[node name="HayBale" type="Node3D" unique_id=459311749]
+
+[node name="Solid1" type="StaticBody3D" parent="." unique_id=1942236426]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0, 0.7, 0)
+
+[node name="Mesh1" type="MeshInstance3D" parent="Solid1" unique_id=1692185666]
+material_override = ExtResource("1_ycum3")
+mesh = SubResource("CylinderMesh_gvvcl")
+
+[node name="Collision2" type="CollisionShape3D" parent="Solid1" unique_id=1470634031]
+shape = SubResource("CylinderShape3D_0ijd2")
