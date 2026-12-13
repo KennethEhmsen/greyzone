@@ -165,6 +165,8 @@ static func steps_for(ground: Ground) -> Array[AudioStream]:
 ## The sound of scenery giving way: wood cracks, walls thump, metal clatters,
 ## sandbags and hay thud.
 static func break_for(body: Node) -> AudioStream:
+	if body.has_meta("break_sound"):
+		return body.get_meta("break_sound")
 	for mi in body.find_children("*", "MeshInstance3D", true, false):
 		var mat := (mi as MeshInstance3D).material_override
 		if mat == null:

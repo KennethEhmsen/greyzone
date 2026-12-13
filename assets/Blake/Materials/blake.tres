@@ -1,0 +1,12 @@
+[gd_resource type="ORMMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/Blake/Textures/Blake_ALBEDO.png" id="1_7wjht"]
+[ext_resource type="Texture2D" path="res://assets/Blake/Textures/Blake_normal.png" id="2_01lc2"]
+[ext_resource type="Texture2D" path="res://assets/Blake/Textures/Blake_AO-Roughness-Metalness.png" id="3_1cw7i"]
+
+[resource]
+albedo_texture = ExtResource("1_7wjht")
+orm_texture = ExtResource("3_1cw7i")
+normal_enabled = true
+normal_scale = 0.5
+normal_texture = ExtResource("2_01lc2")

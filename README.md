@@ -74,7 +74,7 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Soldier:** walk, sprint, crouch and jump, plus mouse look and aim-down-sights zoom.
 - **Rifle:** 30-round magazine, 2.2 s reload, spread and climbing recoil. Bullets follow a real path with drop and air drag (880 m/s, zeroed at about 100 m) and take time to arrive, so you lead moving targets at range. Every 4th round is a tracer. The path is computed in Rust when the library is built.
 - **FPV drone:** simplified angle-mode flight, 120 s battery and a 300 m range. The video link degrades with distance and when terrain blocks it. It explodes on impact or on command. Your soldier stays exposed while you fly.
-- **Enemy riflemen:** they patrol and path around houses and trenches on a navigation mesh. They spot you in a 120° view cone with line of sight, hear you up close and hear drones at 30 m. When you hit them, they run to the nearest spot you can't see, crouch for a few seconds, then push toward where they last saw you. When one spots you, it calls out and squad mates within 45 m come looking. In a firefight, one rifleman at a time circles round to your flank while the others keep shooting. Bullets that pass within 1.5 m of them send them to cover too. They shoot with accuracy that drops with distance, crouching and fast drones.
+- **Enemy riflemen:** animated soldiers ("Blake" by Manneko) that walk, run, aim, fire and fall when killed, with the shirt dyed olive by `assets/shaders/soldier_uniform.gdshader` and a rifle in the hand (`scripts/soldier_model.gd`). They patrol and path around houses and trenches on a navigation mesh. They spot you in a 120° view cone with line of sight, hear you up close and hear drones at 30 m. When you hit them, they run to the nearest spot you can't see, crouch for a few seconds, then push toward where they last saw you. When one spots you, it calls out and squad mates within 45 m come looking. In a firefight, one rifleman at a time circles round to your flank while the others keep shooting. Bullets that pass within 1.5 m of them send them to cover too. They shoot with accuracy that drops with distance, crouching and fast drones.
 - **Sound:** rifle and enemy shots (three variants each, with echoes off the tree lines), the crack of near misses snapping past you, bullet impacts that sound different on dirt, walls and metal, reload, wind and a distant artillery barrage are synthesized by `tools/gen_sounds.py` (original, no licence issues). Explosions (small for grenades, big for rockets and drones), footsteps that change with the ground (grass, mud and trenches, wooden house floors), landing thuds, enemies falling, the grenade throw, scenery breaking (wood cracks, walls thump, metal clatters, hay and sandbags thud), extra distant shelling and menu clicks come from the [Soundza](https://soundza.com) Game Sound Pack in `addons/soundza_game_sfx_starter` (free for commercial use, no attribution needed; don't redistribute the files on their own, so keep this repo private or ship them only inside the game). Single footsteps are cut from its walking clips by `tools/cut_steps.py` into `assets/audio/steps/`. Pick other sounds from the pack in `scripts/sounds.gd`.
 - **Radio chatter:** command ("Anvil") talks to you ("Wolf Two") at the start, at each objective, on first contact, when an enemy drone launches, when you're badly hit and at the end. Each message has a squelch, static and a subtitle, and the voice runs through a radio filter bus. The voice lines in `assets/audio/radio/` were generated with Suno speech on Kenneth's Premier plan; replace any of them with your own recording under the same name. Add new lines to `LINES` in `scripts/radio.gd`.
 - **Enemy drones:** one arrives every 45 to 75 s from the north. It loiters, then dives at you. Its motor whine is generated in code and plays in 3D audio. One bullet brings it down.
@@ -82,6 +82,7 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Shoulder-fired launcher (2):** three rockets that fly fast and nearly flat with a smoke trail, 3.5 s to reload, and a backblast that hurts you if a wall is right behind you. A rocket goes through any wall it hits and also destroys the supply truck.
 - **Destruction:** house walls, roofs, chimneys, trees, fences, hay bales and sandbags break into chunks that tumble away and settle as rubble. Knock out two wall sections and the roof caves in. FPV drone hits break walls too. The navigation mesh rebakes in the background, so enemies use the new holes. Make any `StaticBody3D` breakable with `Destruction.make_breakable(body, hp)`.
 - **Explosions:** damage falls off with distance, and anything behind cover takes only 25%, so the trench matters.
+- **Vegetation:** junipers from the forest pack stand in the tree lines (a blast that snaps the trunk topples the whole tree), and about 68,000 grass clumps, clovers and bushes cover the fields and hills, but not the mud of the trenches, village and road. They're drawn as MultiMesh tiles that fade out with distance (`scripts/props/vegetation.gd`; change density or seed on the map's `Vegetation` node).
 - **Map:** your sandbagged trench line in the south, then farmland with shell craters, hay bales and a burned-out wreck, two tree lines, and a six-house village (three of them shelled). It's a hand-built scene, `scenes/maps/farmland_village.tscn`, assembled from the prop scenes in `scenes/props/`. See "Editing the map" below.
 
 ## Project layout
@@ -180,6 +181,15 @@ trenches, village and road come from `tools/build_terrain.gd`.
 - The invisible `Ground/BattlefieldFloor` box under the flat area keeps the
   navigation mesh bake simple; keep it if you sculpt only outside the battlefield.
 
+## Credits and asset licences
+
+- **Terrain3D** by Cory Petkovsek, Roope Palmroos and contributors (MIT), `addons/terrain_3d`.
+- **Sounds** from the Soundza Game Sound Pack (Soundza Standard License: free for commercial use, no redistribution of the files on their own), `addons/soundza_game_sfx_starter`.
+- **Forest vegetation** by Renard Noir (MIT), `assets/foliage`. `tools/import_assets.gd` turns its FBX models into the meshes in `assets/foliage/meshes`.
+- **"Blake" model and animations** by Manoel da Rocha de Oliveira (Manneko). Free in games, no resale or redistribution of the model on its own; credit is optional but appreciated. `assets/Blake`.
+
+Keep the GitHub repository private: the Soundza and Blake licences don't allow sharing those files outside the game.
+
 ## Test
 
 ```
@@ -189,6 +199,7 @@ godot --headless --path . -s tests/map_test.gd       # 10 map, prop and navigati
 godot --headless --path . -s tests/audio_test.gd     # 11 sound and radio checks
 godot --headless --path . -s tests/weapons_test.gd   # 16 grenade, launcher and destruction checks
 godot --headless --path . -s tests/controller_test.gd # 12 gamepad checks
+godot --headless --path . -s tests/content_test.gd   # 10 vegetation and soldier model checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,

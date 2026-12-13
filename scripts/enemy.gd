@@ -43,6 +43,7 @@ var _cover_point := Vector3.ZERO
 var _cover_wait := 0.0
 var _cover_cooldown := 0.0
 @onready var _visual: Node3D = $Visual
+var _model: SoldierModel
 @onready var _collider: CollisionShape3D = $Collision
 @onready var _muzzle: OmniLight3D = $MuzzleFlash
 @onready var _agent: NavigationAgent3D = $NavAgent
@@ -63,6 +64,12 @@ func _ready() -> void:
 			patrol_points.append(origin + offset)
 	_shot_timer = randf_range(0.5, 1.5)
 	_flank_timer = randf_range(5.0, 9.0)
+	# The capsule and box rifle stay in the scene as a fallback; the animated
+	# soldier replaces them.
+	for child in _visual.get_children():
+		(child as Node3D).visible = false
+	_model = SoldierModel.new()
+	_visual.add_child(_model)
 
 
 func _physics_process(delta: float) -> void:
@@ -133,6 +140,11 @@ func _physics_process(delta: float) -> void:
 	velocity.x = move.x
 	velocity.z = move.z
 	move_and_slide()
+	var speed := _flat(get_real_velocity()).length()
+	if speed > 0.4:
+		_model.play_move(speed)
+	else:
+		_model.play_idle()
 
 
 ## Velocity that follows the navigation path towards `point`.
@@ -253,6 +265,7 @@ func _aim_point(t: Node3D) -> Vector3:
 func _shoot() -> void:
 	_shot_timer = randf_range(0.45, 1.1)
 	_muzzle.light_energy = 3.0
+	_model.play_shot()
 	Sounds.play_3d(get_parent() as Node3D, Sounds.ENEMY_SHOTS.pick_random(), _muzzle.global_position, 0.0, 0.08)
 	if not _can_see(_target):
 		return
@@ -304,7 +317,10 @@ func _set_crouch(value: bool) -> void:
 	if value == crouching:
 		return
 	crouching = value
-	_visual.scale.y = 0.6 if crouching else 1.0
+	# No crouch animation in the pack: sink and lean into cover instead.
+	var tw := create_tween().set_parallel()
+	tw.tween_property(_visual, "position:y", -0.45 if crouching else 0.0, 0.25)
+	tw.tween_property(_visual, "rotation:x", deg_to_rad(-14.0) if crouching else 0.0, 0.25)
 
 
 func _target_valid() -> bool:
@@ -346,9 +362,8 @@ func _die() -> void:
 	remove_from_group("enemy")
 	_collider.set_deferred("disabled", true)
 	velocity = Vector3.ZERO
-	_visual.scale.y = 1.0
-	var tw := create_tween()
-	tw.tween_property(_visual, "rotation:x", deg_to_rad(-88.0), 0.5)
-	tw.parallel().tween_property(_visual, "position:y", -0.6, 0.5)
+	_visual.position.y = 0.0
+	_visual.rotation.x = 0.0
+	_model.play_death()
 	Sounds.play_3d(get_parent() as Node3D, Sounds.BODY_FALL, global_position, 0.0, 0.1, 60.0)
 	killed.emit()

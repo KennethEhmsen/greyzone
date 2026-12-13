@@ -1,0 +1,86 @@
+extends SceneTree
+## Headless test for the store assets: forest pack plants and trees, and the
+## animated soldier model.
+## Run: godot --headless --path . -s tests/content_test.gd
+
+var _failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _check(ok: bool, what: String) -> void:
+	print(("PASS  " if ok else "FAIL  ") + what)
+	if not ok:
+		_failures += 1
+
+
+func _frames(n: int) -> void:
+	for i in n:
+		await process_frame
+
+
+func _run() -> void:
+	var map: Node3D = load("res://scenes/maps/farmland_village.tscn").instantiate()
+	root.add_child(map)
+	await _frames(3)
+
+	var junipers := map.find_children("*", "TreeProp", true, false).filter(func(t: TreeProp) -> bool: return TreeProp.JUNIPER_MESHES.has(t.kind))
+	_check(junipers.size() == 30, "30 juniper trees from the forest pack in the tree lines (%d)" % junipers.size())
+
+	var veg: Vegetation = map.find_child("Vegetation", true, false)
+	_check(veg.planted > 40000, "grass, clover and bushes planted (%d)" % veg.planted)
+	var terrain := map.find_child("Terrain3D", true, false)
+	var on_mud := 0
+	var sampled := 0
+	for p in veg.sample:
+		sampled += 1
+		if veg._is_mud(terrain.get("data"), p):
+			on_mud += 1
+	_check(sampled > 0 and on_mud == 0, "nothing grows on the mud of the trenches, village and road (%d of %d on mud)" % [on_mud, sampled])
+
+	# A juniper whose trunk is blown topples over and keeps lying there.
+	var tree: TreeProp = junipers[0]
+	var pivot: Node3D = tree.get_node("Model")
+	var trunk: StaticBody3D = tree.find_children("*", "StaticBody3D", true, false)[0]
+	Destruction.damage_body(trunk, 10000.0, tree.global_position + Vector3(3, 1, 0))
+	await _frames(1)
+	await create_timer(1.8).timeout
+	_check(not is_instance_valid(trunk) or trunk.is_queued_for_deletion(), "a blast snaps a juniper's trunk")
+	_check(is_instance_valid(pivot) and pivot.basis.y.angle_to(Vector3.UP) > deg_to_rad(70.0), "and the tree falls over")
+
+	# Soldier model: animations follow what the enemy does.
+	var enemy: Enemy = load("res://scenes/enemy.tscn").instantiate()
+	map.add_child(enemy)
+	enemy.global_position = Vector3(-60, 0.1, -130)
+	enemy.set_physics_process(false)
+	await _frames(2)
+	var model: SoldierModel = enemy._model
+	var skinned := model.find_children("*", "MeshInstance3D", true, false).filter(func(mi: MeshInstance3D) -> bool: return mi.skin != null)
+	_check(skinned.size() > 0 and skinned.all(func(mi: MeshInstance3D) -> bool: return mi.get_node_or_null(mi.skeleton) is Skeleton3D),
+			"the soldier mesh is bound to its skeleton (not stuck in the A-pose)")
+	model.play_move(5.0)
+	await _frames(2)
+	var running := model.current() == "run"
+	model.play_move(1.5)
+	await _frames(2)
+	_check(running and model.current() == "walk", "soldier runs and walks to match speed")
+	model.play_shot()
+	await _frames(2)
+	var shooting := model.current() == "gun_shot"
+	model.play_idle()
+	await _frames(1)
+	_check(shooting and model.current() == "gun_shot", "a shot plays through before the soldier goes back to idle")
+	await create_timer(0.6).timeout
+	model.play_idle()
+	await _frames(2)
+	_check(model.current() == "gun_idle", "then back to holding the rifle ready")
+	enemy.damage(1000.0)
+	await _frames(2)
+	_check(model.current().begins_with("dead"), "a killed soldier plays a death animation")
+
+	print("\n%s: %d failure(s)" % ["OK" if _failures == 0 else "FAILED", _failures])
+	map.queue_free()
+	await _frames(3)
+	quit(1 if _failures > 0 else 0)
