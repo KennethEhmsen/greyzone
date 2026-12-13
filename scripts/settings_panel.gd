@@ -39,12 +39,15 @@ func _ready() -> void:
 	_fullscreen.button_pressed = GameSettings.fullscreen
 	_fullscreen.toggled.connect(func(_on: bool) -> void: _apply())
 	box.add_child(_fullscreen)
+	Sounds.hook_button(_invert)
+	Sounds.hook_button(_fullscreen)
 
 	var back := Button.new()
 	back.text = "Back"
 	back.custom_minimum_size = Vector2(0, 44)
 	back.pressed.connect(close)
 	box.add_child(back)
+	Sounds.hook_button(back)
 
 
 func _slider(parent: Container, label: String, lo: float, hi: float, step: float, value: float) -> HSlider:

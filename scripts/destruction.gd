@@ -85,6 +85,7 @@ static func shatter(body: StaticBody3D, from: Vector3) -> void:
 				for iz in counts.z:
 					var local := aabb.position + piece * (Vector3(ix, iy, iz) + Vector3(0.5, 0.5, 0.5))
 					_chunk(world, xform * local, xform.basis, chunk_size, mesh_node.material_override, from)
+	Sounds.play_3d(world, Sounds.break_for(body), body.global_position, 2.0, 0.15, 120.0)
 	var on_break: Variant = body.get_meta("on_break") if body.has_meta("on_break") else null
 	body.queue_free()
 	if on_break is Callable and (on_break as Callable).is_valid():

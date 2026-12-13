@@ -56,6 +56,7 @@ func _button(text: String, action: Callable) -> Button:
 	b.add_theme_font_size_override("font_size", 22)
 	b.pressed.connect(action)
 	_buttons.add_child(b)
+	Sounds.hook_button(b)
 	return b
 
 

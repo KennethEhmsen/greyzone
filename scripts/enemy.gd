@@ -350,4 +350,5 @@ func _die() -> void:
 	var tw := create_tween()
 	tw.tween_property(_visual, "rotation:x", deg_to_rad(-88.0), 0.5)
 	tw.parallel().tween_property(_visual, "position:y", -0.6, 0.5)
+	Sounds.play_3d(get_parent() as Node3D, Sounds.BODY_FALL, global_position, 0.0, 0.1, 60.0)
 	killed.emit()

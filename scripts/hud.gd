@@ -285,3 +285,4 @@ func _menu_button(parent: Container, text: String, action: Callable) -> void:
 	b.add_theme_font_size_override("font_size", 22)
 	b.pressed.connect(action)
 	parent.add_child(b)
+	Sounds.hook_button(b)
