@@ -98,7 +98,10 @@ func _run() -> void:
 	_check(is_equal_approx(player.look_scale(), 1.0 / 12.0), "look speed follows the zoom")
 	await _tap("scope_zoom")
 	await _frames(2)
-	_check(player.sniper_zoom == 8.0 and is_equal_approx(player.camera.fov, GameSettings.fov / 8.0), "V again goes back to 8x")
+	_check(player.sniper_zoom == 18.0 and is_equal_approx(player.camera.fov, GameSettings.fov / 18.0), "V again goes to 18x (fov %.1f)" % player.camera.fov)
+	await _tap("scope_zoom")
+	await _frames(2)
+	_check(player.sniper_zoom == 8.0 and is_equal_approx(player.camera.fov, GameSettings.fov / 8.0), "and once more back to 8x")
 	Input.action_release("aim")
 	await _frames(3)
 

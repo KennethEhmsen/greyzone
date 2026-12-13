@@ -20,7 +20,7 @@ signal damaged(amount: float)
 ## Rifle scope (aim with a gun: 4x rifle, 8x sniper) and binoculars (hold B / D-pad up).
 enum Optic { NONE, SCOPE, BINOCULARS }
 const SCOPE_ZOOM := 4.0
-const SNIPER_ZOOMS: Array[float] = [8.0, 12.0]   ## V / mouse wheel / D-pad right switches
+const SNIPER_ZOOMS: Array[float] = [8.0, 12.0, 18.0]   ## V / mouse wheel / D-pad right switches
 var sniper_zoom := 8.0
 const BINOCULAR_ZOOM := 8.0
 var optic := Optic.NONE
@@ -244,7 +244,7 @@ func set_prone(value: bool) -> void:
 		_set_height(CROUCH_HEIGHT if crouching else STAND_HEIGHT)
 
 
-## Sniper scope: 8x, then 12x, then back.
+## Sniper scope: 8x, 12x, 18x, then back to 8x.
 func cycle_sniper_zoom() -> void:
 	var i := SNIPER_ZOOMS.find(sniper_zoom)
 	sniper_zoom = SNIPER_ZOOMS[(i + 1) % SNIPER_ZOOMS.size()]

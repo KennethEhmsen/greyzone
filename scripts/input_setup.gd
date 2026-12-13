@@ -7,7 +7,7 @@ extends Node
 ## brackets): left stick move, right stick look, RT [R2] fire, LT [L2] aim,
 ## A [Cross] jump, B [Circle] crouch, X [Square] reload, Y [Triangle] FPV
 ## drone, RB [R1] grenade, LB [L1] switch weapon, L3 sprint, D-pad up binoculars,
-## D-pad down prone, D-pad right sniper zoom (8x / 12x),
+## D-pad down prone, D-pad right sniper zoom (8x / 12x / 18x),
 ## Start pause.
 ## Menus use the D-pad or left stick and A to press.
 

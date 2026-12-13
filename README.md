@@ -33,7 +33,7 @@ expected until you build the Rust library.
 | Left mouse | fire | F | abandon, back to the soldier |
 | Right mouse | scope (rifle 4x, sniper 8x) | | |
 | B (hold) | binoculars (8x, can't fire) | | |
-| V or mouse wheel | sniper scope 8x / 12x | | |
+| V or mouse wheel | sniper scope 8x / 12x / 18x | | |
 | R | reload | | |
 | 1 / 2 / 3 | rifle / launcher / sniper rifle | | |
 | Q | next weapon | | |
@@ -92,7 +92,7 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Civilians:** six villagers live in the village the enemy holds, and two medics and two firefighters man an aid post behind our trench (`scripts/civilian.gd`, spawned from `CIVILIAN_SPAWNS` in `main.gd`). They never fight and the enemy never targets them. Gunfire or a blast within about 70 to 90 m sends them running for a spot the shooting can't see, where they crouch until it has been quiet for 25 s. If the player's bullets, grenades, rockets or drone hurt one, the mission fails. Their bodies are PSX characters animated with Blake's animations through Godot's humanoid bone map (`assets/psx_characters/mixamo_bone_map.tres`).
 - **Ammo crates:** walk up to one and you're restocked to what you started with: rifle reserve, grenades and rockets (`scripts/props/ammo_crate.gd`, `scenes/props/ammo_crate.tscn`). No button needed. Each crate can restock you again after 10 s. There's one in the trench by the start, one at the tree line and one in the village; drop more into the map from the scene.
 - **Enemy armour:** a heavy tank and an IFV sit dug in north of the village (`scripts/armoured_vehicle.gd`, spawned from `ARMOUR_SPAWNS` in `main.gd`). Their turrets track you when they can see you within 150 m, fire machine-gun bursts and, every 11 s or so, the main gun. Bullets and grenades can't hurt them; two rockets or a drone hit knock one out, and it turns into the burnt-out model. Burnt-out wrecks from the same pack stand in the field as cover (`scripts/props/steelfront_wreck.gd`; pick the model in the Inspector).
-- **Sniper rifle (3):** a bolt-action rifle with an 8x scope and a mil-dot reticle. Five rounds, 3.2 s reload, one hit kills a rifleman, and it's zeroed at about 300 m with a flatter, faster bullet than the AK. One shot per trigger pull, no tracers, and it's wild from the hip, so scope in. Ammo crates refill it too. Model: Quaternius `SniperRifle_1`, made by `tools/import_assets.gd -- guns`. Q or LB cycles rifle, sniper, launcher. V, the mouse wheel or D-pad right switches the scope between 8x and 12x (shown in the scope).
+- **Sniper rifle (3):** a bolt-action rifle with an 8x scope and a mil-dot reticle. Five rounds, 3.2 s reload, one hit kills a rifleman, and it's zeroed at about 300 m with a flatter, faster bullet than the AK. One shot per trigger pull, no tracers, and it's wild from the hip, so scope in. Ammo crates refill it too. Model: Quaternius `SniperRifle_1`, made by `tools/import_assets.gd -- guns`. Q or LB cycles rifle, sniper, launcher. V, the mouse wheel or D-pad right steps the scope through 8x, 12x and 18x (shown in the scope).
 - **Prone (Z / D-pad down):** lie down and stay down until you press Z, jump or crouch. You crawl slowly, can't sprint or jump, enemies aim at a much smaller target, and your shots are steadier (less spread and recoil; crouching helps a little too).
 - **Optics:** right mouse brings up the rifle scope (4x, mil-dot style holdover marks for bullet drop), and holding B (D-pad up on a controller) raises binoculars (8x, with a ranging scale). Mouse look slows down to match the zoom. You can't fire through the binoculars.
 - **Map:** your sandbagged trench line in the south, then farmland with shell craters, hay bales and a burned-out wreck, two tree lines, and a six-house village (three of them shelled). It's a hand-built scene, `scenes/maps/farmland_village.tscn`, assembled from the prop scenes in `scenes/props/`. See "Editing the map" below.
@@ -223,7 +223,7 @@ godot --headless --path . -s tests/ammo_test.gd  # 8 ammo crate checks
 godot --headless --path . -s tests/civilian_test.gd  # 15 civilian checks
 godot --headless --path . -s tests/armour_test.gd    # 14 armour, scope and binocular checks
 godot --headless --path . -s tests/fx_test.gd        # 9 explosion and fire checks
-godot --headless --path . -s tests/sniper_test.gd    # 24 sniper rifle, scope zoom and prone checks
+godot --headless --path . -s tests/sniper_test.gd    # 25 sniper rifle, scope zoom and prone checks
 godot --headless --path . -s tests/content_test.gd   # 18 vegetation, woods, soldier, gun and tank checks
 ```
 
