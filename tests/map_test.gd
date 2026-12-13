@@ -90,6 +90,16 @@ func _run() -> void:
 	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(top, roofed.global_position + Vector3(0, 1, 0)))
 	_check(not hit.is_empty() and hit.position.y > House.HEIGHT, "a shot from above hits the roof")
 
+	# Terrain3D: flat where you fight, hills around it, and you can stand on both.
+	var terrain := map.find_child("Terrain3D", true, false)
+	_check(terrain != null and terrain.data.get_region_count() > 0, "Terrain3D map loaded with its regions")
+	if terrain:
+		var flat: float = terrain.data.get_height(Vector3(0, 0, -40))
+		var far: float = terrain.data.get_height(Vector3(0, 0, -300))
+		_check(absf(flat) < 0.01 and far > 5.0, "battlefield is flat, hills rise beyond it")
+		var down := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(0, 100, -300), Vector3(0, -50, -300)))
+		_check(not down.is_empty() and absf(down.position.y - far) < 1.0, "hills have collision")
+
 	print("\n%s: %d failure(s)" % ["OK" if _failures == 0 else "FAILED", _failures])
 	map.queue_free()
 	await _frames(5)

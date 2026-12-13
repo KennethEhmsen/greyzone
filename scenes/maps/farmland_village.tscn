@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_cq8lj"]
-[ext_resource type="Material" path="res://assets/materials/grass.tres" id="2_0o53k"]
+[ext_resource type="Terrain3DMaterial" path="res://terrain/terrain_material.tres" id="2_0o53k"]
+[ext_resource type="Terrain3DAssets" path="res://terrain/terrain_assets.tres" id="3_1oyv4"]
 [ext_resource type="Material" path="res://assets/materials/mud.tres" id="3_mfj73"]
 [ext_resource type="PackedScene" path="res://scenes/props/trench_segment.tscn" id="4_1oyv4"]
 [ext_resource type="Script" path="res://scripts/props/trench_segment.gd" id="5_6b8ni"]
@@ -37,26 +38,8 @@ fog_enabled = true
 fog_light_color = Color(0.55, 0.56, 0.56, 1)
 fog_density = 0.0035
 
-[sub_resource type="BoxMesh" id="BoxMesh_ev21l"]
-size = Vector3(400, 1, 400)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_x7vx7"]
-size = Vector3(400, 1, 400)
-
-[sub_resource type="BoxMesh" id="BoxMesh_gw5eq"]
-size = Vector3(104, 0.02, 16)
-
-[sub_resource type="BoxMesh" id="BoxMesh_52r0l"]
-size = Vector3(64, 0.02, 40)
-
-[sub_resource type="BoxMesh" id="BoxMesh_hi1wg"]
-size = Vector3(4, 0.02, 32.149628)
-
-[sub_resource type="BoxMesh" id="BoxMesh_g2pvi"]
-size = Vector3(4, 0.02, 27.495098)
-
-[sub_resource type="BoxMesh" id="BoxMesh_7pro8"]
-size = Vector3(4, 0.02, 29.294687)
+[sub_resource type="BoxShape3D" id="BoxShape3D_6b8ni"]
+size = Vector3(180, 1, 195)
 
 [sub_resource type="BoxMesh" id="BoxMesh_27yhu"]
 size = Vector3(1.4, 1.3, 1.6)
@@ -126,40 +109,18 @@ directional_shadow_max_distance = 150.0
 
 [node name="Ground" type="Node3D" parent="." unique_id=1788202750]
 
-[node name="Solid1" type="StaticBody3D" parent="Ground" unique_id=1965679131]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -60)
+[node name="Terrain3D" type="Terrain3D" parent="Ground" unique_id=1632939933]
+data_directory = "res://terrain/data"
+material = ExtResource("2_0o53k")
+assets = ExtResource("3_1oyv4")
+collision_mode = 3
+displacement_sharpness = 0.5
 
-[node name="Mesh1" type="MeshInstance3D" parent="Ground/Solid1" unique_id=316143204]
-material_override = ExtResource("2_0o53k")
-mesh = SubResource("BoxMesh_ev21l")
+[node name="BattlefieldFloor" type="StaticBody3D" parent="Ground" unique_id=1965679131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -67.5)
 
-[node name="Collision2" type="CollisionShape3D" parent="Ground/Solid1" unique_id=1422728027]
-shape = SubResource("BoxShape3D_x7vx7")
-
-[node name="Mesh2" type="MeshInstance3D" parent="Ground" unique_id=1195068376]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 3)
-material_override = ExtResource("3_mfj73")
-mesh = SubResource("BoxMesh_gw5eq")
-
-[node name="Mesh3" type="MeshInstance3D" parent="Ground" unique_id=1901425456]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -92)
-material_override = ExtResource("3_mfj73")
-mesh = SubResource("BoxMesh_52r0l")
-
-[node name="Mesh4" type="MeshInstance3D" parent="Ground" unique_id=234090352]
-transform = Transform3D(-0.9950372, 0, -0.09950372, 0, 1, 0, 0.09950372, 0, -0.9950372, -1.5, 0, -5)
-material_override = ExtResource("3_mfj73")
-mesh = SubResource("BoxMesh_hi1wg")
-
-[node name="Mesh5" type="MeshInstance3D" parent="Ground" unique_id=1740792202]
-transform = Transform3D(-0.9805807, 0, 0.19611606, 0, 1, 0, -0.19611606, 0, -0.9805807, -0.5, 0, -32.5)
-material_override = ExtResource("3_mfj73")
-mesh = SubResource("BoxMesh_g2pvi")
-
-[node name="Mesh6" type="MeshInstance3D" parent="Ground" unique_id=1796018641]
-transform = Transform3D(-0.98920345, 0, -0.14654873, 0, 1, 0, 0.14654873, 0, -0.98920345, 0, 0, -58.5)
-material_override = ExtResource("3_mfj73")
-mesh = SubResource("BoxMesh_7pro8")
+[node name="Collision" type="CollisionShape3D" parent="Ground/BattlefieldFloor" unique_id=1422728027]
+shape = SubResource("BoxShape3D_6b8ni")
 
 [node name="Trenches" type="Node3D" parent="." unique_id=1341515967]
 

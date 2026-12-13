@@ -125,5 +125,40 @@ def main() -> None:
     save("canvas", colorize(np.clip(v, 0, 1), (40, 46, 30), (96, 104, 70)))
 
 
+def normal_rough(height: np.ndarray, strength: float, roughness: float) -> np.ndarray:
+    """Tangent-space normal map (OpenGL, +Y up) from a height field, roughness in alpha."""
+    dx = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)) * strength
+    dy = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)) * strength
+    n = np.stack([-dx, dy, np.ones_like(height)], axis=-1)
+    n /= np.linalg.norm(n, axis=-1, keepdims=True)
+    rgb = (n * 0.5 + 0.5) * 255
+    a = np.full(height.shape + (1,), roughness * 255)
+    return np.concatenate([rgb, a], axis=-1)
+
+
+def save_rgba(path: Path, rgba: np.ndarray) -> None:
+    Image.fromarray(np.clip(rgba, 0, 255).astype(np.uint8), "RGBA").save(path)
+    print("wrote", path.name)
+
+
+def terrain_textures() -> None:
+    """Packed textures for Terrain3D: albedo + height in alpha, normal + roughness in alpha.
+    All the same size and format, which Terrain3D's texture arrays require."""
+    out = OUT.parent / "terrain"
+    out.mkdir(parents=True, exist_ok=True)
+    layers = {
+        # name: (height field, dark colour, light colour)
+        "grass": (0.6 * fbm() + 0.4 * np.clip((noise(230) - 0.5) * 3 + 0.5, 0, 1), (56, 56, 30), (122, 114, 66)),
+        "mud": (fbm((3, 10, 50, 160), (0.4, 0.3, 0.2, 0.1)), (46, 38, 28), (104, 88, 66)),
+        "earth": (0.5 * fbm((6, 20, 80, 200)) + 0.5 * np.clip((noise(120) - 0.4) * 2.5, 0, 1), (70, 62, 50), (140, 126, 104)),
+    }
+    for name, (h, dark, light) in layers.items():
+        h = (h - h.min()) / (h.max() - h.min())
+        rgb = colorize(h, dark, light)
+        save_rgba(out / f"{name}_albedo_height.png", np.concatenate([rgb, h[..., None] * 255], axis=-1))
+        save_rgba(out / f"{name}_normal_rough.png", normal_rough(h, 3.0, 0.95))
+
+
 if __name__ == "__main__":
     main()
+    terrain_textures()
