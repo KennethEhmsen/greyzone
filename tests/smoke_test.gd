@@ -129,7 +129,7 @@ func _run() -> void:
 
 	# Near misses suppress
 	far_enemy._threat_pos = Vector3.ZERO
-	far_enemy.global_position += Vector3(0, 0, 1.0)   # 1 m to the side of the line of fire
+	far_enemy.global_position += aim_dir.cross(Vector3.UP).normalized() * 1.2   # just to the side of the line of fire
 	await _frames(2)
 	var hp_before_miss := far_enemy.health
 	player.weapon._cooldown = 0.0

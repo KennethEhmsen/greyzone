@@ -80,6 +80,7 @@ static func throw(world: Node3D, from: Vector3, velocity: Vector3, by: Node) -> 
 	if by is CollisionObject3D:
 		g.add_collision_exception_with(by)
 	Sounds.play_2d(world, PIN, -10.0, 0.0)
+	Sounds.play_3d(world, Sounds.THROW, from, -6.0, 0.1, 25.0)
 	return g
 
 

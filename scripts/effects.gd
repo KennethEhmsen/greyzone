@@ -31,7 +31,9 @@ static func explode(world: Node3D, pos: Vector3, radius: float, damage: float, s
 		Destruction.blast(world, pos, radius * 0.5, destruction)
 	_flash(world, pos, radius)
 	_scorch(world, pos, radius)
-	Sounds.play_3d(world, Sounds.EXPLOSION, pos, 4.0, 0.1, 800.0)
+	var big := destruction >= 250.0 or damage >= 300.0
+	var boom: AudioStream = (Sounds.EXPLOSIONS_BIG if big else Sounds.EXPLOSIONS_SMALL).pick_random()
+	Sounds.play_3d(world, boom, pos, (10.0 if big else 8.0) if radius > 3.0 else -4.0, 0.08, 900.0)
 
 
 ## A dark burn mark on the ground under the blast. Removed after a minute.

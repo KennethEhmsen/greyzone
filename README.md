@@ -75,7 +75,7 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Rifle:** 30-round magazine, 2.2 s reload, spread and climbing recoil. Bullets follow a real path with drop and air drag (880 m/s, zeroed at about 100 m) and take time to arrive, so you lead moving targets at range. Every 4th round is a tracer. The path is computed in Rust when the library is built.
 - **FPV drone:** simplified angle-mode flight, 120 s battery and a 300 m range. The video link degrades with distance and when terrain blocks it. It explodes on impact or on command. Your soldier stays exposed while you fly.
 - **Enemy riflemen:** they patrol and path around houses and trenches on a navigation mesh. They spot you in a 120° view cone with line of sight, hear you up close and hear drones at 30 m. When you hit them, they run to the nearest spot you can't see, crouch for a few seconds, then push toward where they last saw you. When one spots you, it calls out and squad mates within 45 m come looking. In a firefight, one rifleman at a time circles round to your flank while the others keep shooting. Bullets that pass within 1.5 m of them send them to cover too. They shoot with accuracy that drops with distance, crouching and fast drones.
-- **Sound:** rifle and enemy shots (three variants each, with echoes off the tree lines), the crack of near misses snapping past you, bullet impacts that sound different on dirt, walls and metal, explosions, footsteps, reload, wind and a distant artillery barrage. All are synthesized by `tools/gen_sounds.py` (original, no licence issues). Rerun it to tweak them.
+- **Sound:** rifle and enemy shots (three variants each, with echoes off the tree lines), the crack of near misses snapping past you, bullet impacts that sound different on dirt, walls and metal, reload, wind and a distant artillery barrage are synthesized by `tools/gen_sounds.py` (original, no licence issues). Explosions (small for grenades, big for rockets and drones), footsteps that change with the ground (grass, mud and trenches, wooden house floors), landing thuds, enemies falling, the grenade throw, scenery breaking (wood cracks, walls thump, metal clatters, hay and sandbags thud), extra distant shelling and menu clicks come from the [Soundza](https://soundza.com) Game Sound Pack in `addons/soundza_game_sfx_starter` (free for commercial use, no attribution needed; don't redistribute the files on their own, so keep this repo private or ship them only inside the game). Single footsteps are cut from its walking clips by `tools/cut_steps.py` into `assets/audio/steps/`. Pick other sounds from the pack in `scripts/sounds.gd`.
 - **Radio chatter:** command ("Anvil") talks to you ("Wolf Two") at the start, at each objective, on first contact, when an enemy drone launches, when you're badly hit and at the end. Each message has a squelch, static and a subtitle, and the voice runs through a radio filter bus. The voice lines in `assets/audio/radio/` were generated with Suno speech on Kenneth's Premier plan; replace any of them with your own recording under the same name. Add new lines to `LINES` in `scripts/radio.gd`.
 - **Enemy drones:** one arrives every 45 to 75 s from the north. It loiters, then dives at you. Its motor whine is generated in code and plays in 3D audio. One bullet brings it down.
 - **Hand grenades (G):** four per round, a 3.2 s fuse, they bounce, and riflemen who see one land nearby dive for cover. They break fences and hay bales and hurt everything within 9 m.
@@ -116,6 +116,8 @@ rust/                   godot-rust (gdext) extension: Ballistics class
 greyzone.gdextension    tells Godot where the Rust library is
 assets/audio/           generated placeholder sounds
 tools/gen_sounds.py     sound generator (Python + numpy)
+tools/cut_steps.py      cuts single footsteps out of the Soundza walking clips
+addons/soundza_game_sfx_starter/  Soundza sound pack (only the sounds in use are in git)
 scenes/maps/            map scenes (farmland_village.tscn is Mission 1)
 scenes/props/           house, tree, trench, sandbag wall, fence, crater, hay bale, wreck, truck
 scripts/props/          @tool scripts that build the house, tree and trench models
@@ -184,7 +186,7 @@ trenches, village and road come from `tools/build_terrain.gd`.
 godot --headless --path . -s tests/smoke_test.gd     # 26 gameplay checks
 godot --headless --path . -s tests/mission_test.gd   # 10 menu, settings and mission checks
 godot --headless --path . -s tests/map_test.gd       # 10 map, prop and navigation checks
-godot --headless --path . -s tests/audio_test.gd     # 6 sound and radio checks
+godot --headless --path . -s tests/audio_test.gd     # 11 sound and radio checks
 godot --headless --path . -s tests/weapons_test.gd   # 16 grenade, launcher and destruction checks
 godot --headless --path . -s tests/controller_test.gd # 12 gamepad checks
 ```

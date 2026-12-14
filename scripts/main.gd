@@ -240,7 +240,8 @@ func _check_contact() -> void:
 func _distant_artillery() -> void:
 	var angle := randf_range(-PI * 0.8, PI * 0.8)
 	var pos := Vector3(sin(angle), 0.0, -cos(angle)) * randf_range(300.0, 600.0) + Vector3(0, 20, 0)
-	Sounds.play_3d(self, Sounds.ARTILLERY.pick_random(), pos, 14.0, 0.15, 3000.0)
+	var shell: Array = Sounds.ARTILLERY.pick_random()
+	Sounds.play_3d(self, shell[0], pos, shell[1], 0.15, 3000.0)
 
 
 func _on_mission_completed() -> void:

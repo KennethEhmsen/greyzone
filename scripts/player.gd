@@ -38,6 +38,8 @@ var crouching := false
 var _shape: CapsuleShape3D
 var _recoil_to_recover := 0.0
 var _stride := 0.0
+var _fall_speed := 0.0
+var _terrain: Node
 var launcher: Launcher
 var slot := Slot.RIFLE
 var _throw_cooldown := 0.0
@@ -129,14 +131,19 @@ func _physics_process(delta: float) -> void:
 	var t := clampf(accel * delta, 0.0, 1.0)
 	velocity.x = lerpf(velocity.x, dir.x * speed, t)
 	velocity.z = lerpf(velocity.z, dir.z * speed, t)
+	var was_on_floor := is_on_floor()
+	_fall_speed = -velocity.y
 	move_and_slide()
+	if not was_on_floor and is_on_floor() and _fall_speed > 4.0:
+		Sounds.play_2d(self, Sounds.LAND, -14.0 + minf(_fall_speed - 4.0, 8.0), 0.08)
 	_footsteps(delta)
 
 	var eye := CROUCH_EYE if crouching else STAND_EYE
 	head.position.y = lerpf(head.position.y, eye, clampf(10.0 * delta, 0.0, 1.0))
 
 
-## One footstep per stride; quieter when crouching.
+## One footstep per stride, matched to the ground (grass, mud, wooden floors);
+## quieter when crouching.
 func _footsteps(delta: float) -> void:
 	var horizontal := Vector2(velocity.x, velocity.z).length()
 	if not is_on_floor() or horizontal < 0.5:
@@ -146,7 +153,17 @@ func _footsteps(delta: float) -> void:
 	var stride_length := 1.6 if horizontal > walk_speed + 0.5 else 1.2
 	if _stride >= stride_length:
 		_stride = 0.0
-		Sounds.play_2d(self, Sounds.FOOTSTEPS.pick_random(), -18.0 if crouching else -10.0, 0.08)
+		Sounds.play_2d(self, Sounds.steps_for(_ground()).pick_random(), -20.0 if crouching else -12.0, 0.08)
+
+
+func _ground() -> Sounds.Ground:
+	if _terrain == null and is_inside_tree():
+		_terrain = get_tree().current_scene.find_child("Terrain3D", true, false) if get_tree().current_scene else null
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.3, global_position + Vector3.DOWN * 0.6)
+	query.exclude = [get_rid()]
+	var hit := space.intersect_ray(query)
+	return Sounds.ground_at(hit.get("collider"), global_position, _terrain)
 
 
 func _set_crouch(value: bool) -> void:
