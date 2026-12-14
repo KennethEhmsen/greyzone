@@ -77,7 +77,7 @@ func _run() -> void:
 	for e in get_nodes_in_group("enemy"):
 		(e as Enemy).damage(500.0, player)
 	await _frames(5)
-	_check(mission.current() == Mission.Goal.RETURN_TO_TRENCH and main.kills == 5, "killing all five enemies advances to: fall back to the trench")
+	_check(mission.current() == Mission.Goal.RETURN_TO_TRENCH and main.kills == 7, "killing all seven enemies advances to: fall back to the trench")
 
 	player.global_position = Vector3(0, 0.1, 0)
 	await _frames(5)

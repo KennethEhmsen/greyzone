@@ -41,6 +41,17 @@ const ENEMY_SPAWNS := [
 	Vector3(-12, 0.1, -76), Vector3(6, 0.1, -80), Vector3(20, 0.1, -74),
 	Vector3(-24, 0.1, -92), Vector3(2, 0.1, -98),
 ]
+## Mission 1 specialists: [role, position]. A machine gunner covering the
+## village edge, and a sniper far back on the rise beyond it.
+const SPECIAL_SPAWNS := [
+	[Enemy.Role.MACHINE_GUNNER, Vector3(-4, 0.1, -70)],
+	[Enemy.Role.SNIPER, Vector3(30, 0.1, -150)],   # out of sight of the start trench
+]
+## First mortar barrage this long after first contact; then every MORTAR_REPEAT.
+const MORTAR_DELAY := 75.0
+const MORTAR_REPEAT := Vector2(70.0, 100.0)
+var _mortar_timer := -1.0   ## < 0: not armed yet
+var barrages := 0
 
 @export var drones_left := 3
 @export var first_enemy_drone_delay := 40.0
@@ -65,6 +76,7 @@ const WAVE_BREAK := 15.0
 var wave := 0               ## waves sent so far
 var _wave_timer := 12.0
 var ifv: ArmouredVehicle
+var weather: Weather
 var civilians_harmed := 0
 var armour_destroyed := 0
 var elapsed := 0.0
@@ -108,13 +120,9 @@ func _ready() -> void:
 
 	var mission_id := Mission.selected
 	for p: Vector3 in (ENEMY_SPAWNS if mission_id == 0 else []):
-		var enemy: Enemy = EnemyScene.instantiate()
-		enemy.position = p
-		enemy.rotation.y = randf_range(-0.6, 0.6)
-		add_child(enemy)
-		enemy.killed.connect(_on_enemy_killed)
-		enemies_alive += 1
-		enemies_total += 1
+		spawn_enemy(p, Enemy.Role.RIFLEMAN).rotation.y = randf_range(-0.6, 0.6)
+	for sp: Array in (SPECIAL_SPAWNS if mission_id == 0 else []):
+		spawn_enemy(sp[1], sp[0])
 
 	for c: Array in CIVILIAN_SPAWNS:
 		var civ := Civilian.new()
@@ -149,8 +157,9 @@ func _ready() -> void:
 	hud.menu_pressed.connect(quit_to_menu)
 	hud.continue_pressed.connect(continue_from_checkpoint)
 	_save_checkpoint.call_deferred()
-	if mission_id == 1:
-		_set_dusk()
+	weather = Weather.new()
+	add_child(weather)
+	weather.setup(self, Weather.resolve(GameSettings.weather), mission_id == 1)
 
 	radio = Radio.new()
 	radio.process_mode = Node.PROCESS_MODE_ALWAYS   # the sign-off plays over the results screen
@@ -231,6 +240,7 @@ func _process(delta: float) -> void:
 		hud.set_breath(player.breath / Player.BREATH_MAX)
 		hud.combat.stamina = player.stamina / Player.STAMINA_MAX
 		hud.combat.exhausted = player.exhausted
+		hud.combat.suppression = player.suppression
 		var tags := []
 		for f in squad:
 			if is_instance_valid(f) and f.state != Friendly.State.DEAD:
@@ -251,6 +261,7 @@ func _process(delta: float) -> void:
 		if _contact_check <= 0.0 and not _contact_reported:
 			_contact_check = 0.5
 			_check_contact()
+		_update_mortars(delta)
 		_artillery_timer -= delta
 		if _artillery_timer <= 0.0:
 			_artillery_timer = randf_range(15.0, 35.0)
@@ -407,20 +418,25 @@ func _update_waves(delta: float) -> void:
 ## third wave brings an IFV down the track.
 func send_wave() -> void:
 	var count: int = WAVE_SIZES[mini(wave, WAVE_SIZES.size() - 1)]
-	var nav := get_world_3d().navigation_map
 	for i in count:
-		var enemy: Enemy = EnemyScene.instantiate()
+		# Wave 2 brings a machine gunner, wave 3 a sniper; they hang back and
+		# shoot rather than charge.
+		var role := Enemy.Role.RIFLEMAN
+		if i == 0 and wave == 1:
+			role = Enemy.Role.MACHINE_GUNNER
+		elif i == 0 and wave == 2:
+			role = Enemy.Role.SNIPER
 		var at := Vector3(randf_range(-45.0, 45.0), 0.1, randf_range(-122.0, -100.0))
-		if NavigationServer3D.map_get_iteration_id(nav) > 0:
-			at = NavigationServer3D.map_get_closest_point(nav, at) + Vector3.UP * 0.1
-		enemy.position = at
-		enemy.rotation.y = PI
-		enemy.assault_point = Vector3(randf_range(-30.0, 30.0), 0.0, randf_range(-14.0, -7.0))
-		add_child(enemy)
-		enemy.killed.connect(_on_enemy_killed)
-		enemies_alive += 1
-		enemies_total += 1
+		var assault: Variant = null
+		if role == Enemy.Role.RIFLEMAN:
+			assault = Vector3(randf_range(-30.0, 30.0), 0.0, randf_range(-14.0, -7.0))
+		elif role == Enemy.Role.MACHINE_GUNNER:
+			at = Vector3(randf_range(-15.0, 15.0), 0.1, -72.0)
+		spawn_enemy(at, role, assault).rotation.y = PI
 	wave += 1
+	if wave >= 2:
+		# The enemy walks mortar fire onto the trench while the wave closes in.
+		_mortar_timer = 20.0
 	if wave == 3:
 		ifv = ArmouredVehicle.new()
 		ifv.kind = ArmouredVehicle.Kind.IFV
@@ -435,6 +451,49 @@ func send_wave() -> void:
 	else:
 		hud.show_message("Wave %d: enemy infantry advancing" % wave, 3.0)
 	radio.say("contact")
+
+
+## Puts an enemy on the nearest walkable spot to `at` and counts it.
+func spawn_enemy(at: Vector3, role: Enemy.Role = Enemy.Role.RIFLEMAN, assault: Variant = null) -> Enemy:
+	var nav := get_world_3d().navigation_map
+	if NavigationServer3D.map_get_iteration_id(nav) > 0:
+		at = NavigationServer3D.map_get_closest_point(nav, at) + Vector3.UP * 0.1
+	var enemy: Enemy = EnemyScene.instantiate()
+	enemy.role = role
+	enemy.position = at
+	if assault is Vector3:
+		enemy.assault_point = assault
+	add_child(enemy)
+	enemy.killed.connect(_on_enemy_killed)
+	enemies_alive += 1
+	enemies_total += 1
+	return enemy
+
+
+## Mortars: armed by first contact in mission 1, by the second wave in mission 2.
+func _update_mortars(delta: float) -> void:
+	if _mortar_timer < 0.0:
+		if mission.id == 0 and _contact_reported:
+			_mortar_timer = MORTAR_DELAY
+		return
+	_mortar_timer -= delta
+	if _mortar_timer > 0.0:
+		return
+	if mission.id == 1 and (wave < 2 or (wave >= WAVE_SIZES.size() and enemies_alive <= 0)):
+		_mortar_timer = -1.0
+		return
+	_mortar_timer = randf_range(MORTAR_REPEAT.x, MORTAR_REPEAT.y) * (0.6 if mission.id == 1 else 1.0)
+	fire_mortars()
+
+
+## A barrage walking in around the player: not dead on target, but close
+## enough that you want to be in a hole when it lands.
+func fire_mortars() -> MortarBarrage:
+	var target := player.global_position
+	var off := Vector2.from_angle(randf() * TAU) * randf_range(8.0, 16.0)
+	barrages += 1
+	hud.show_message("INCOMING! Mortars, get down!", 3.0)
+	return MortarBarrage.fire_on(self, target + Vector3(off.x, 0.0, off.y), 6, 16.0)
 
 
 func _save_checkpoint() -> void:
@@ -460,34 +519,6 @@ func continue_from_checkpoint() -> void:
 		if en.global_position.distance_to(player.global_position) < 15.0:
 			en.global_position += (en.global_position - player.global_position).normalized() * 15.0
 	hud.show_message("Back at the checkpoint (%d left)" % continues_left, 3.0)
-
-
-## Mission 2 is fought at dusk: a low orange sun, a darker sky and thicker haze.
-## Works on copies, so Mission 1 in the same session keeps its daylight.
-func _set_dusk() -> void:
-	for env_node in find_children("*", "WorldEnvironment", true, false):
-		var we := env_node as WorldEnvironment
-		var env := we.environment.duplicate() as Environment
-		env.sky = env.sky.duplicate() as Sky
-		var sky_mat := env.sky.sky_material.duplicate() as ShaderMaterial
-		sky_mat.set_shader_parameter("zenith_color", Color(0.13, 0.16, 0.3))
-		sky_mat.set_shader_parameter("horizon_color", Color(0.86, 0.52, 0.32))
-		sky_mat.set_shader_parameter("ground_color", Color(0.2, 0.16, 0.14))
-		sky_mat.set_shader_parameter("cloud_lit", Color(1.0, 0.62, 0.42))
-		sky_mat.set_shader_parameter("cloud_shade", Color(0.3, 0.26, 0.34))
-		sky_mat.set_shader_parameter("cloud_coverage", 0.55)
-		sky_mat.set_shader_parameter("sun_glow", 0.6)
-		env.sky.sky_material = sky_mat
-		env.ambient_light_energy = 0.45
-		env.fog_light_color = Color(0.55, 0.42, 0.38)
-		env.fog_density = 0.0045
-		env.fog_sun_scatter = 0.6
-		we.environment = env
-	for sun in find_children("*", "DirectionalLight3D", true, false):
-		var light := sun as DirectionalLight3D
-		light.rotation = Vector3(deg_to_rad(-7.0), deg_to_rad(-60.0), 0.0)   # low in the west-north-west
-		light.light_color = Color(1.0, 0.62, 0.38)
-		light.light_energy = 0.85
 
 
 func _on_player_damaged(_amount: float) -> void:

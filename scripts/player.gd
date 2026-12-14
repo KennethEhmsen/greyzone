@@ -54,6 +54,10 @@ const MELEE_DAMAGE := 120.0
 const MELEE_COOLDOWN := 0.9
 var _melee_cooldown := 0.0
 var _melee_anim := 0.0
+## Being suppressed: near misses (bullets cracking past) shake your aim and
+## darken the screen edges. 0..1, decays when the fire stops.
+const SUPPRESS_DECAY := 0.6
+var suppression := 0.0
 const LEAN_OFFSET := 0.4
 const LEAN_ROLL := 0.2
 var lean := 0.0
@@ -231,6 +235,8 @@ func _physics_process(delta: float) -> void:
 				velocity.y = jump_velocity
 				_use_stamina(JUMP_STAMINA)
 	var steady := 0.45 if prone else (0.75 if crouching else 1.0)
+	steady *= 1.0 + suppression * 1.5
+	suppression = maxf(suppression - SUPPRESS_DECAY * delta, 0.0)
 	rifle.steady = steady
 	sniper.steady = steady
 
@@ -454,6 +460,14 @@ func _update_bandage(delta: float, active: bool) -> void:
 			health = minf(health + BANDAGE_HEAL, max_health)
 
 
+## A bullet cracked past you. Lying down or crouching takes the edge off.
+func suppress(amount: float) -> void:
+	if is_dead:
+		return
+	amount *= 0.5 if prone else (0.8 if crouching else 1.0)
+	suppression = minf(suppression + amount, 1.0)
+
+
 ## Sniper scope sway: a slow figure-eight drift that grows with the zoom.
 ## Lying down cuts it a lot; holding your breath (sprint key) nearly stops it
 ## for 5 s, after which you gasp and shake more for 3 s.
@@ -471,7 +485,7 @@ func _update_sway(delta: float, active: bool) -> void:
 		camera.rotation = Vector3.ZERO
 		return
 	_sway_t += delta
-	var amount := 0.0035 * (zoom_level() / 8.0)
+	var amount := 0.0035 * (zoom_level() / 8.0) * (1.0 + suppression * 2.0)
 	amount *= 0.35 if prone else (0.7 if crouching else 1.0)
 	if holding_breath:
 		amount *= 0.1

@@ -180,6 +180,29 @@ def rocket_launch(rng: np.random.Generator) -> np.ndarray:
     return pop + roar + hiss
 
 
+def rain(rng: np.random.Generator) -> np.ndarray:
+    """Steady rain: hiss plus a patter of drops, looped."""
+    tt = t(10.0)
+    hiss = lowpass(highpass(rng.uniform(-1, 1, len(tt)), 1200), 6000) * 0.35
+    body = lowpass(rng.uniform(-1, 1, len(tt)), 500) * 0.5
+    patter = np.zeros(len(tt))
+    for _ in range(2500):
+        i = rng.integers(0, len(tt) - 400)
+        n = rng.integers(80, 300)
+        patter[i:i + n] += rng.uniform(-1, 1, n) * np.exp(-np.arange(n) / (n / 5)) * rng.uniform(0.1, 0.5)
+    return loop_crossfade(hiss + body + highpass(patter, 800), 1.0)
+
+
+def mortar_whistle(rng: np.random.Generator) -> np.ndarray:
+    """An incoming shell: a falling whistle that gets louder, about 1.6 s."""
+    tt = t(1.6)
+    freq = 1400 - 700 * (tt / tt[-1]) ** 1.5
+    phase = 2 * np.pi * np.cumsum(freq) / RATE
+    tone = np.sin(phase) + 0.25 * np.sin(2 * phase)
+    air = lowpass(rng.uniform(-1, 1, len(tt)), 2500) * 0.25
+    return (tone + air) * (0.1 + 0.9 * (tt / tt[-1]) ** 2)
+
+
 def main() -> None:
     rng = np.random.default_rng(2026)
     save("rifle_shot", with_slapback(gunshot(rng, 0.7, 2500, 0.18, 0.5), [(0.11, 0.25), (0.27, 0.12)], 1800))
@@ -208,6 +231,10 @@ def main() -> None:
     save("reload", reload(rng))
     for i in range(4):
         save(f"footstep_{i + 1}", footstep(rng))
+    # Batch D (own generator, so nothing above changes).
+    rng2 = np.random.default_rng(4040)
+    save("ambience_rain", rain(rng2), loop=True)
+    save("mortar_whistle", mortar_whistle(rng2))
 
 
 if __name__ == "__main__":

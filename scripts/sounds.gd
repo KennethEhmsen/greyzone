@@ -27,6 +27,8 @@ const IMPACT_DIRT := preload("res://assets/audio/impact_dirt.wav")
 const IMPACT_HARD := preload("res://assets/audio/impact_hard.wav")
 const IMPACT_METAL := preload("res://assets/audio/impact_metal.wav")
 const AMBIENCE_WIND := preload("res://assets/audio/ambience_wind.wav")
+const AMBIENCE_RAIN := preload("res://assets/audio/ambience_rain.wav")
+const MORTAR_WHISTLE := preload("res://assets/audio/mortar_whistle.wav")
 ## Far-off shelling for the ambience: [stream, volume_db] pairs.
 const ARTILLERY: Array = [
 	[preload("res://assets/audio/artillery_1.wav"), 14.0],

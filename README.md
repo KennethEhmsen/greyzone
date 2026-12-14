@@ -119,6 +119,11 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Hands:** gloved hands and olive sleeves hold the rifle, the sniper rifle and the launcher, and your arm swings up and throws when you throw a grenade (the gun drops out of view for half a second). They're built from simple shapes in `scripts/fp_hands.gd`, so change colours or sizes there.
 - **Prone (Z / D-pad down):** lie down and stay down until you press Z, jump or crouch. You crawl slowly, can't sprint or jump, enemies aim at a much smaller target, and your shots are steadier (less spread and recoil; crouching helps a little too).
 - **Optics:** right mouse brings up the rifle scope (4x, mil-dot style holdover marks for bullet drop), and holding B (D-pad up on a controller) raises binoculars (8x, with a ranging scale). Mouse look slows down to match the zoom. You can't fire through the binoculars.
+- **Weather:** Settings > "Weather (next mission)" picks Clear, Overcast, Rain or Random. Overcast greys the sky and thickens the haze; rain adds falling streaks round you, its own sound, windier grass, and enemies see only 75% as far (`scripts/weather.gd`). Mission 2 is always at dusk, whatever the weather.
+- **Enemy machine gunner:** a tougher soldier (140 health) who fires long bursts of 6 to 10 rounds with less accuracy, out to 75 m. He doesn't flank or throw grenades: he pins you down. One covers the village edge in Mission 1; Mission 2's second wave brings one.
+- **Enemy sniper:** sees out to 150 m and hits for 55, but has to line up for 2.5 s before each shot, and while he does his scope glints (a flashing white spot). Lie down or get behind something when you see it. One sits on the rise north of the village in Mission 1, out of sight of the start trench; Mission 2's third wave brings one.
+- **Suppression:** every enemy bullet that cracks past you shakes your aim (more spread, more scope sway) and darkens the screen edges; sniper rounds most, MG bursts build it up. It wears off about a second after the fire stops, and lying down or crouching halves it.
+- **Mortar barrages:** some 75 s after first contact in Mission 1, and again every 70 to 100 s, six mortar rounds walk in around you, each with a whistle 1.6 s before it lands (an "INCOMING!" warning comes first). Each hits like a big grenade (7 m, breaks walls) and leaves a crater. In Mission 2 they start with the second wave. `scripts/mortar_barrage.gd`; fire one from code with `MortarBarrage.fire_on(level, pos)`.
 - **Map:** your sandbagged trench line in the south, then farmland with shell craters, hay bales and a burned-out wreck, two tree lines, and a six-house village (three of them shelled). It's a hand-built scene, `scenes/maps/farmland_village.tscn`, assembled from the prop scenes in `scenes/props/`. See "Editing the map" below.
 
 ## Project layout
@@ -267,6 +272,7 @@ godot --headless --path . -s tests/tactics_test.gd   # 20 enemy grenade, difficu
 godot --headless --path . -s tests/nature_test.gd    # 19 sky, ground, grass, tree and graphics-quality checks
 godot --headless --path . -s tests/squad_test.gd     # 20 squad mate, stamina, vault and melee checks
 godot --headless --path . -s tests/campaign_test.gd  # 23 Mission 2, mission select and checkpoint checks
+godot --headless --path . -s tests/battlefield_test.gd # 24 weather, machine gunner, sniper, suppression and mortar checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -305,7 +311,7 @@ Built in this order, one pull request per batch:
 - [x] **A. Settings and builds:** graphics quality, render scale, FPS limit and counter; a Windows build on GitHub Actions
 - [x] **B. Soldiering:** two friendly squad mates who follow and fight, stamina for sprinting, vaulting low walls, a rifle-butt melee
 - [x] **C. Campaign:** Mission 2 (hold the trench at dusk against waves and armour), mission select, checkpoints
-- [ ] **D. Battlefield:** weather and time of day, an enemy machine gunner, an enemy sniper with scope glint, mortar barrages with a warning whistle
+- [x] **D. Battlefield:** weather and time of day, an enemy machine gunner, an enemy sniper with scope glint, mortar barrages with a warning whistle, being suppressed
 - [ ] **E. Drones and ground:** a bomb-drop drone, thermal view on the drone camera, craters you can take cover in
 - [ ] Later: key rebinding, co-op (GodotSteam), more maps, real voice acting, Steam page
 

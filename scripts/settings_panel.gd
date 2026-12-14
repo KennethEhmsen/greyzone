@@ -13,6 +13,7 @@ var _difficulty: OptionButton
 var _volume: HSlider
 var _fullscreen: CheckButton
 var _quality: OptionButton
+var _weather: OptionButton
 var _scale: HSlider
 var _max_fps: OptionButton
 var _vsync: CheckButton
@@ -44,6 +45,7 @@ func _ready() -> void:
 
 	# Left: game, controls, sound.
 	_difficulty = _options(box, "Difficulty", GameSettings.DIFFICULTY_NAMES, GameSettings.difficulty)
+	_weather = _options(box, "Weather (next mission)", Weather.NAMES, GameSettings.weather)
 	_sens = _slider(box, "Mouse sensitivity", 0.0005, 0.006, 0.0001, GameSettings.mouse_sensitivity)
 	_stick = _slider(box, "Controller look speed", 60.0, 360.0, 5.0, GameSettings.stick_sensitivity)
 	_invert = _check(box, "Invert look (up/down)", GameSettings.invert_y)
@@ -118,6 +120,7 @@ func _apply() -> void:
 	GameSettings.fullscreen = _fullscreen.button_pressed
 	GameSettings.difficulty = _difficulty.selected
 	GameSettings.quality = _quality.selected
+	GameSettings.weather = _weather.selected
 	GameSettings.render_scale = _scale.value
 	GameSettings.max_fps = GameSettings.MAX_FPS_CHOICES[_max_fps.selected]
 	GameSettings.vsync = _vsync.button_pressed
