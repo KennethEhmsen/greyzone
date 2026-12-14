@@ -89,6 +89,9 @@ func _physics_process(delta: float) -> void:
 	var move := Vector3.ZERO
 	var spot := slot_position()
 	var far := _flat(spot - global_position).length()
+	var climb := absf(spot.y - global_position.y)
+	if climb > 1.5:
+		far += climb * 2.0   # you went up or down a floor: follow you up the stairs
 	if leader and is_instance_valid(leader):
 		var leader_low: bool = leader.get("crouching") == true
 		crouching = leader_low or state == State.COMBAT and far < 6.0

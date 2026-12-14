@@ -4,7 +4,7 @@ extends Node3D
 ## drones from their scenes in scenes/, switches control between soldier and
 ## drone, tracks the objectives and shows the pause menu and results screen.
 
-const MapScene := preload("res://scenes/maps/farmland_village.tscn")
+const MapScene := preload("res://scenes/maps/farmland_village.tscn")   ## Missions 1 and 2 (see Mission.MAPS)
 const PlayerScene := preload("res://scenes/player.tscn")
 const EnemyScene := preload("res://scenes/enemy.tscn")
 const FriendlyScene := preload("res://scenes/friendly.tscn")
@@ -95,19 +95,30 @@ var _contact_check := 0.0
 var _crates := PackedVector3Array()
 var _artillery_timer := 12.0
 var _wind: AudioStreamPlayer
+## Mission 3's map (null on the farmland): spawns come from its markers.
+var city: CityLevel
+var armour_total := 0
 
 
 func _ready() -> void:
 	GameSettings.ensure_loaded()
 	CraterGround.clear()
 	ThermalView.on = false
-	add_child(MapScene.instantiate())
+	var mission_id := Mission.selected
+	var map_path: String = Mission.MAPS[mission_id] if mission_id < Mission.MAPS.size() else Mission.MAPS[0]
+	var map: Node = MapScene.instantiate() if map_path == MapScene.resource_path else (load(map_path) as PackedScene).instantiate()
+	add_child(map)
+	city = map as CityLevel
+	TacticalMap.area = city.map_area if city else TacticalMap.AREA
+	TacticalMap.aid_post = city.aid_post if city else TacticalMap.AID_POST
 
 	hud = HudScript.new()
 	add_child(hud)
 
 	player = PlayerScene.instantiate()
 	player.position = PLAYER_SPAWN
+	if city:
+		player.transform = city.player_spawn()
 	add_child(player)
 	player.died.connect(_on_player_died)
 	player.damaged.connect(_on_player_damaged)
@@ -118,17 +129,35 @@ func _ready() -> void:
 			f.callsign = m[0]
 			f.slot_offset = m[1]
 			f.leader = player
-			f.position = PLAYER_SPAWN + Vector3(signf(m[1].x) * 2.2, 0, 0.3)   # beside you in the trench
+			f.position = player.position + Vector3(signf(m[1].x) * 2.2, 0, 0.3)   # beside you in the trench
 			add_child(f)
 			squad.append(f)
 
-	var mission_id := Mission.selected
 	for p: Vector3 in (ENEMY_SPAWNS if mission_id == 0 else []):
 		spawn_enemy(p, Enemy.Role.RIFLEMAN).rotation.y = randf_range(-0.6, 0.6)
 	for sp: Array in (SPECIAL_SPAWNS if mission_id == 0 else []):
 		spawn_enemy(sp[1], sp[0])
 
-	for c: Array in CIVILIAN_SPAWNS:
+	var civilians := CIVILIAN_SPAWNS
+	var armour: Array = ARMOUR_SPAWNS if mission_id == 0 else []
+	if city:
+		civilians = []
+		armour = []
+		for m in city.markers("enemy_spawn"):
+			var patrol: PackedVector3Array = m.get_meta("patrol", PackedVector3Array())
+			if patrol.is_empty() and m.global_position.y > 1.0:
+				patrol = PackedVector3Array([m.global_position])   # upstairs: hold the room
+			var e := spawn_enemy(m.global_position, m.get_meta("role", Enemy.Role.RIFLEMAN), null, patrol)
+			e.rotation.y = m.global_rotation.y
+			var tag: String = m.get_meta("tag", "")
+			if tag != "":
+				e.set_meta("tag", tag)
+				e.add_to_group("tag_" + tag)
+		for m in city.markers("civilian_spawn"):
+			civilians.append([m.global_position, m.get_meta("role", Civilian.Role.VILLAGER), m.get_meta("wander", 3.0)])
+		for m in city.markers("armour_spawn"):
+			armour.append([m.get_meta("kind", ArmouredVehicle.Kind.IFV), m.global_position, m.global_rotation.y])
+	for c: Array in civilians:
 		var civ := Civilian.new()
 		civ.position = c[0]
 		civ.role = c[1]
@@ -137,12 +166,15 @@ func _ready() -> void:
 		add_child(civ)
 		civ.harmed.connect(_on_civilian_harmed)
 
-	for v: Array in (ARMOUR_SPAWNS if mission_id == 0 else []):
+	armour_total = armour.size() if mission_id != 1 else 1
+	for v: Array in armour:
 		var vehicle := ArmouredVehicle.new()
 		vehicle.kind = v[0]
 		vehicle.position = v[1]
 		vehicle.rotation.y = v[2]
 		add_child(vehicle)
+		if city and vehicle.kind == ArmouredVehicle.Kind.IFV:
+			ifv = vehicle
 		vehicle.destroyed.connect(func() -> void:
 			armour_destroyed += 1
 			hud.show_message("Enemy armour destroyed", 2.5))
@@ -321,6 +353,10 @@ func spawn_enemy_drone(at: Variant = null) -> EnemyDrone:
 	var d: EnemyDrone = EnemyDroneScene.instantiate()
 	if at is Vector3:
 		d.position = at
+	elif city:
+		# Somewhere north of you over the rooftops, out of sight.
+		var p := player.global_position + Vector3(randf_range(-60, 60), 0, randf_range(-130, -90))
+		d.position = Vector3(clampf(p.x, city.map_area.position.x, city.map_area.end.x), 45, clampf(p.z, city.map_area.position.y, city.map_area.end.y))
 	else:
 		d.position = Vector3(randf_range(-60, 60), 30, randf_range(-160, -120))
 	add_child(d)
@@ -382,6 +418,17 @@ func objective_position() -> Variant:
 			return best if best != null else Vector3(0, 0, -95)
 		Mission.Goal.RETURN_TO_TRENCH:
 			return Vector3(clampf(player.global_position.x, -40.0, 40.0), 0.0, 0.0)
+		Mission.Goal.CITY_REACH:
+			return CITY_CROSSROADS
+		Mission.Goal.CITY_CLEAR_BLOCK:
+			return _nearest_tagged("block14", city.building("Block14").global_position if city and city.building("Block14") else null)
+		Mission.Goal.CITY_TAKE_TOWER:
+			var tower := city.building("Tower") if city else null
+			return tower.global_position + Vector3.UP * tower.roof_y() if tower else null
+		Mission.Goal.CITY_DESTROY_IFV:
+			return ifv.global_position if ifv and not ifv.dead else null
+		Mission.Goal.CITY_CLEAR_SQUARE:
+			return _nearest_tagged("square", Vector3(0, 0, -198))
 		Mission.Goal.HOLD_1, Mission.Goal.HOLD_2, Mission.Goal.HOLD_3:
 			if ifv and not ifv.dead:
 				return ifv.global_position
@@ -418,7 +465,48 @@ func _objective_met(goal: Mission.Goal) -> bool:
 			return wave >= 3 and enemies_alive <= 0 and (ifv == null or ifv.dead)
 		Mission.Goal.RETURN_TO_TRENCH:
 			return player.global_position.z > -3.0 and player.global_position.z < 4.0 and absf(player.global_position.x) < 45.0
+		Mission.Goal.CITY_REACH:
+			var to := player.global_position - CITY_CROSSROADS
+			return Vector2(to.x, to.z).length() < 12.0
+		Mission.Goal.CITY_CLEAR_BLOCK:
+			return tagged_alive("block14") == 0
+		Mission.Goal.CITY_TAKE_TOWER:
+			var tower := city.building("Tower") if city else null
+			if tower == null:
+				return true
+			var local := tower.to_local(player.global_position)
+			return local.y > tower.roof_y() - 0.5 and absf(local.x) < tower.width / 2.0 and absf(local.z) < tower.depth / 2.0
+		Mission.Goal.CITY_DESTROY_IFV:
+			return ifv == null or ifv.dead
+		Mission.Goal.CITY_CLEAR_SQUARE:
+			return tagged_alive("square") == 0
 	return false
+
+
+## Mission 3: the street crossing north of the private houses.
+const CITY_CROSSROADS := Vector3(0, 0, -58)
+
+
+## How many enemies spawned with mission `tag` are still standing.
+func tagged_alive(tag: String) -> int:
+	var n := 0
+	for e in get_tree().get_nodes_in_group("tag_" + tag):
+		if (e as Enemy).state != Enemy.State.DEAD:
+			n += 1
+	return n
+
+
+func _nearest_tagged(tag: String, fallback: Variant) -> Variant:
+	var best: Variant = fallback
+	var best_d := INF
+	for e in get_tree().get_nodes_in_group("tag_" + tag):
+		if (e as Enemy).state == Enemy.State.DEAD:
+			continue
+		var d := (e as Node3D).global_position.distance_to(player.global_position)
+		if d < best_d:
+			best_d = d
+			best = (e as Node3D).global_position
+	return best
 
 
 func _on_objective_changed(text: String) -> void:
@@ -493,13 +581,16 @@ func send_wave() -> void:
 
 
 ## Puts an enemy on the nearest walkable spot to `at` and counts it.
-func spawn_enemy(at: Vector3, role: Enemy.Role = Enemy.Role.RIFLEMAN, assault: Variant = null) -> Enemy:
+## `patrol`: points it walks between (just its post when there's one).
+func spawn_enemy(at: Vector3, role: Enemy.Role = Enemy.Role.RIFLEMAN, assault: Variant = null, patrol := PackedVector3Array()) -> Enemy:
 	var nav := get_world_3d().navigation_map
 	if NavigationServer3D.map_get_iteration_id(nav) > 0:
 		at = NavigationServer3D.map_get_closest_point(nav, at) + Vector3.UP * 0.1
 	var enemy: Enemy = EnemyScene.instantiate()
 	enemy.role = role
 	enemy.position = at
+	for p in patrol:
+		enemy.patrol_points.append(p)
 	if assault is Vector3:
 		enemy.assault_point = assault
 	add_child(enemy)
@@ -512,7 +603,7 @@ func spawn_enemy(at: Vector3, role: Enemy.Role = Enemy.Role.RIFLEMAN, assault: V
 ## Mortars: armed by first contact in mission 1, by the second wave in mission 2.
 func _update_mortars(delta: float) -> void:
 	if _mortar_timer < 0.0:
-		if mission.id == 0 and _contact_reported:
+		if mission.id != 1 and _contact_reported:
 			_mortar_timer = MORTAR_DELAY
 		return
 	_mortar_timer -= delta
@@ -625,7 +716,7 @@ func stats_text() -> String:
 		shots += w.shots_fired
 		hits += w.hits
 	var accuracy := 0.0 if shots == 0 else 100.0 * hits / shots
-	var armour := ARMOUR_SPAWNS.size() if mission.id == 0 else 1
+	var armour := armour_total
 	return "%s\nTime %d:%02d    Kills %d/%d    Armour %d/%d    Accuracy %d%%    Drones used %d\nObjectives %d/%d    Checkpoints used %d" % [
 		Mission.NAMES[mission.id], int(elapsed) / 60, int(elapsed) % 60, kills, enemies_total, armour_destroyed, armour, roundi(accuracy),
 		_drones_at_start - drones_left, mission.index if not mission.done else mission.order().size(), mission.order().size(),

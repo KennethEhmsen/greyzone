@@ -5,16 +5,27 @@ extends Node
 ##   Mission 1, "Tree Line": push up, destroy the truck, clear the village, fall back.
 ##   Mission 2, "Hold the Line": at dusk, hold the trench against three waves of
 ##   infantry; the last comes with an IFV that must not reach the trench.
+##   Mission 3, "Tower Block": the city. Fight through the private houses,
+##   clear Block 14 floor by floor, take the tower's roof, knock out the IFV on
+##   the square and clear the town hall.
 
 signal objective_changed(text: String)
 signal completed
 
-enum Goal { REACH_TREE_LINE, DESTROY_TRUCK, CLEAR_VILLAGE, RETURN_TO_TRENCH, HOLD_1, HOLD_2, HOLD_3 }
+enum Goal { REACH_TREE_LINE, DESTROY_TRUCK, CLEAR_VILLAGE, RETURN_TO_TRENCH, HOLD_1, HOLD_2, HOLD_3,
+		CITY_REACH, CITY_CLEAR_BLOCK, CITY_TAKE_TOWER, CITY_DESTROY_IFV, CITY_CLEAR_SQUARE }
 
-const NAMES: Array[String] = ["Mission 1: Tree Line", "Mission 2: Hold the Line"]
+const NAMES: Array[String] = ["Mission 1: Tree Line", "Mission 2: Hold the Line", "Mission 3: Tower Block"]
+## The map each mission is played on.
+const MAPS: Array[String] = [
+	"res://scenes/maps/farmland_village.tscn",
+	"res://scenes/maps/farmland_village.tscn",
+	"res://scenes/maps/city.tscn",
+]
 const BRIEFINGS: Array[String] = [
 	"Push up to the tree line, knock out the supply truck, clear the village and fall back.",
 	"Dusk. Enemy infantry is massing in the village. Hold the trench against three waves; the last brings an IFV. Don't let it reach the line.",
+	"The city. Push in past the private houses, clear Block 14 floor by floor, take the tower roof, knock out the IFV on the square and clear the town hall. People are still sheltering in the yards: check your targets.",
 ]
 const TEXT := {
 	Goal.REACH_TREE_LINE: "Move up to the tree line",
@@ -24,10 +35,16 @@ const TEXT := {
 	Goal.HOLD_1: "Hold the trench: wave 1 of 3",
 	Goal.HOLD_2: "Hold the trench: wave 2 of 3",
 	Goal.HOLD_3: "Hold the trench: wave 3 of 3. Stop the IFV: launcher [2] or FPV drone [F]",
+	Goal.CITY_REACH: "Push through the private houses to the first crossroads",
+	Goal.CITY_CLEAR_BLOCK: "Clear Block 14, floor by floor, roof included",
+	Goal.CITY_TAKE_TOWER: "Take the tower: fight up the stairs to the roof",
+	Goal.CITY_DESTROY_IFV: "Knock out the IFV on the square: launcher [2] or FPV drone [F]",
+	Goal.CITY_CLEAR_SQUARE: "Clear the square and the town hall",
 }
 const ORDERS: Array = [
 	[Goal.REACH_TREE_LINE, Goal.DESTROY_TRUCK, Goal.CLEAR_VILLAGE, Goal.RETURN_TO_TRENCH],
 	[Goal.HOLD_1, Goal.HOLD_2, Goal.HOLD_3],
+	[Goal.CITY_REACH, Goal.CITY_CLEAR_BLOCK, Goal.CITY_TAKE_TOWER, Goal.CITY_DESTROY_IFV, Goal.CITY_CLEAR_SQUARE],
 ]
 ## Kept for older callers: Mission 1's objectives.
 const ORDER: Array = [Goal.REACH_TREE_LINE, Goal.DESTROY_TRUCK, Goal.CLEAR_VILLAGE, Goal.RETURN_TO_TRENCH]

@@ -92,7 +92,7 @@ static func shatter(body: StaticBody3D, from: Vector3) -> void:
 		(on_break as Callable).call()
 	var level := body.get_tree().get_first_node_in_group("level")
 	if level:
-		level.call("request_rebake")
+		level.call("request_rebake", body.global_position)
 
 
 static func _chunk(world: Node3D, pos: Vector3, basis: Basis, size: Vector3, mat: Material, from: Vector3) -> void:
