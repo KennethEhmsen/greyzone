@@ -11,6 +11,12 @@ static var stick_sensitivity := 160.0   ## degrees per second at full right-stic
 static var invert_y := false
 static var fov := 75.0
 static var master_volume := 0.8   ## 0 to 1
+static var effects_volume := 1.0  ## guns, explosions, footsteps, ambience
+static var music_volume := 0.6
+static var radio_volume := 1.0
+## Radio lines as text at the bottom of the screen. Lines with no recorded
+## voice always show, so nothing is ever lost.
+static var subtitles := true
 static var fullscreen := false
 ## 0 Easy, 1 Normal, 2 Hard: how hard enemies hit, how well they aim, and
 ## whether they throw grenades.
@@ -48,6 +54,10 @@ static func load_settings() -> void:
 	fov = cfg.get_value("video", "fov", fov)
 	fullscreen = cfg.get_value("video", "fullscreen", fullscreen)
 	master_volume = cfg.get_value("audio", "master_volume", master_volume)
+	effects_volume = cfg.get_value("audio", "effects_volume", effects_volume)
+	music_volume = cfg.get_value("audio", "music_volume", music_volume)
+	radio_volume = cfg.get_value("audio", "radio_volume", radio_volume)
+	subtitles = cfg.get_value("audio", "subtitles", subtitles)
 	difficulty = clampi(cfg.get_value("game", "difficulty", difficulty), 0, 2)
 	quality = clampi(cfg.get_value("video", "quality", quality), 0, 3)
 	render_scale = clampf(cfg.get_value("video", "render_scale", render_scale), 0.5, 1.0)
@@ -65,6 +75,10 @@ static func save_settings() -> void:
 	cfg.set_value("video", "fov", fov)
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("audio", "master_volume", master_volume)
+	cfg.set_value("audio", "effects_volume", effects_volume)
+	cfg.set_value("audio", "music_volume", music_volume)
+	cfg.set_value("audio", "radio_volume", radio_volume)
+	cfg.set_value("audio", "subtitles", subtitles)
 	cfg.set_value("game", "difficulty", difficulty)
 	cfg.set_value("video", "quality", quality)
 	cfg.set_value("video", "render_scale", render_scale)
@@ -99,6 +113,11 @@ static func grass_settings() -> Vector2:
 ## running level. The player reads sensitivity and FOV every frame.
 static func apply() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(master_volume, 0.0001)))
+	AudioBuses.ensure()
+	Radio._ensure_bus()
+	AudioBuses.set_volume(AudioBuses.EFFECTS, effects_volume)
+	AudioBuses.set_volume(AudioBuses.MUSIC, music_volume)
+	AudioBuses.set_volume(AudioBuses.RADIO, radio_volume)
 	Engine.max_fps = max_fps
 	if DisplayServer.get_name() != "headless":
 		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
@@ -107,6 +126,7 @@ static func apply() -> void:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
 	var tree := Engine.get_main_loop() as SceneTree
 	if tree:
+		AudioBuses.hook(tree)
 		apply_graphics(tree)
 
 

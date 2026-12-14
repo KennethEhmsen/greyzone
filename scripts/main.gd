@@ -249,6 +249,7 @@ func _ready() -> void:
 	hud.restart_pressed.connect(restart)
 	hud.menu_pressed.connect(quit_to_menu)
 	hud.continue_pressed.connect(continue_from_checkpoint)
+	hud.next_pressed.connect(next_mission)
 	_save_checkpoint.call_deferred()
 	weather = Weather.new()
 	add_child(weather)
@@ -260,7 +261,9 @@ func _ready() -> void:
 	radio = Radio.new()
 	radio.process_mode = Node.PROCESS_MODE_ALWAYS   # the sign-off plays over the results screen
 	add_child(radio)
-	radio.message_started.connect(func(_id: String, text: String) -> void: hud.show_radio(text))
+	radio.message_started.connect(func(id: String, text: String) -> void:
+		if Radio.shows_subtitle(id):
+			hud.show_radio(text))
 	radio.message_finished.connect(func(_id: String) -> void: hud.show_radio(""))
 	if director:
 		radio.custom = director.radio_lines
@@ -862,7 +865,32 @@ func refresh_end_screen() -> void:
 	var text := stats_text() + "\n\n" + score.summary_text(new_best)
 	if coop and coop.team_text() != "":
 		text += "\n\n" + coop.team_text()
-	hud.show_end_screen(_end_title, text, continues_left if can_continue else 0)
+	var next := next_mission_index()
+	hud.show_end_screen(_end_title, text, continues_left if can_continue else 0,
+			Campaign.title(next) if next >= 0 else "")
+
+
+## The campaign mission after this one, when you've just won this one and
+## the next is built and now open; otherwise -1. Not in co-op: the host
+## picks the next mission in the co-op lobby.
+func next_mission_index() -> int:
+	if not mission.done or coop != null:
+		return -1
+	var next := catalog_index + 1
+	if next >= Campaign.count() or not Campaign.available(next) or not ScoreBoard.is_unlocked(next):
+		return -1
+	return next
+
+
+## Results screen > Next mission: the lobby opens on it, so you can change
+## your kit before you deploy.
+func next_mission() -> void:
+	var next := next_mission_index()
+	if next < 0:
+		return
+	get_tree().paused = false
+	Lobby.preselect = next
+	get_tree().change_scene_to_file(Lobby.SCENE)
 
 
 func _register(node: Node) -> void:

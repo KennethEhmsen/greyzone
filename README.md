@@ -476,6 +476,7 @@ godot --headless --path . -s tests/river_test.gd       # forest and river map, M
 godot --headless --path . -s tests/city_missions_test.gd  # city Missions 7, 8, 10, 11 and 12
 godot --headless --path . -s tests/rail_test.gd       # rail junction map, Missions 17 to 20
 godot --headless --path . -s tests/city_test.gd       # 32 city, stairs, navigation and Tower Block checks
+godot --headless --path . -s tests/flow_test.gd       # 24 Next mission, loading screen, credits, mixer and subtitle checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -520,6 +521,17 @@ Built in this order, one pull request per batch:
 - [x] **City map:** Mission 9 "Tower Block", house-to-house through a big city with enterable multi-storey buildings
 - [ ] Later: more maps, real voice acting, Steam page
 - [x] **Campaign:** 20 missions in four acts on four maps (see docs/campaign.md)
+
+## Review, 14 Dec (evening): what's still missing
+
+The campaign is complete, so this list is about finishing the game around it.
+One pull request per batch:
+
+- [x] **1. Flow and UX:** "Next mission" on the results screen (opens the lobby on it), a loading screen with the briefing and a tip, a Credits page, version number and game icon, separate Effects / Music / Radio volume and a subtitles switch
+- [ ] **2. Co-op sync:** enemy drones, mortars and armour go after any player, not just the host; civilians synced; Missions 3 to 20 check every player for objectives and show objective changes on every screen
+- [ ] **3. Audio:** music, and voiced radio for Missions 3 to 20
+- [ ] **4. Performance:** a benchmark run per map, draw distances by graphics quality
+- [ ] **5. Release:** confirm the PSX characters' licence, store text and capsule art, itch.io demo build
 
 Setting rules: fictional places, units and factions only, and no real people.
 See the project plan for the reasons.

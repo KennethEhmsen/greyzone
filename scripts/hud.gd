@@ -8,6 +8,7 @@ signal resume_pressed
 signal restart_pressed
 signal menu_pressed
 signal continue_pressed   ## "Continue from checkpoint" on the end screen
+signal next_pressed       ## "Next mission" on the end screen
 
 const FEED_SHADER := """
 shader_type canvas_item;
@@ -337,12 +338,14 @@ func _build_end_screen() -> void:
 	column.add_child(buttons)
 	_end_buttons = buttons
 	_menu_button(buttons, "Continue from checkpoint", func() -> void: continue_pressed.emit())
+	_menu_button(buttons, "Next mission", func() -> void: next_pressed.emit())
 	_menu_button(buttons, "Play again", func() -> void: restart_pressed.emit())
 	_menu_button(buttons, "Main menu", func() -> void: menu_pressed.emit())
 
 
-## `continues` > 0 shows "Continue from checkpoint (n left)" first.
-func show_end_screen(title: String, stats: String, continues := 0) -> void:
+## `continues` > 0 shows "Continue from checkpoint (n left)" first; `next`
+## names the next mission and shows a button for it (after a win).
+func show_end_screen(title: String, stats: String, continues := 0, next := "") -> void:
 	_end_title.text = title
 	_end_stats.text = stats
 	_end.visible = true
@@ -350,7 +353,21 @@ func show_end_screen(title: String, stats: String, continues := 0) -> void:
 	var cont := _end_buttons.get_child(0) as Button
 	cont.visible = continues > 0
 	cont.text = "Continue from checkpoint (%d left)" % continues
-	(cont if continues > 0 else _end_buttons.get_child(1) as Button).grab_focus()
+	var next_button := _end_buttons.get_child(1) as Button
+	next_button.visible = next != ""
+	next_button.text = "Next: %s" % next
+	if continues > 0:
+		cont.grab_focus()
+	elif next != "":
+		next_button.grab_focus()
+	else:
+		(_end_buttons.get_child(2) as Button).grab_focus()
+
+
+## The "Next mission" button's text, or "" when it's hidden.
+func next_mission_text() -> String:
+	var b := _end_buttons.get_child(1) as Button
+	return b.text if b.visible else ""
 
 
 func hide_end_screen() -> void:

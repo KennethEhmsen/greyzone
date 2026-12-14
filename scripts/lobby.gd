@@ -6,9 +6,14 @@ extends Control
 ## along and the difficulty, then deploy. Missions come from MissionCatalog,
 ## so new ones show up here without changes.
 
+const SCENE := "res://scenes/lobby.tscn"
 const GAME_SCENE := "res://scenes/main.tscn"
 const MENU_SCENE := "res://scenes/menu.tscn"
 const SQUAD_CHOICES: Array[String] = ["Solo", "1 squad mate", "2 squad mates"]
+
+## The mission to open the lobby on (the results screen's "Next mission");
+## -1 picks the furthest open mission you haven't finished.
+static var preselect := -1
 
 var selected := 0
 var _mission_buttons: Array[Button] = []
@@ -66,7 +71,9 @@ func _ready() -> void:
 	_deploy = _button(bottom, "DEPLOY", deploy)
 	_deploy.custom_minimum_size = Vector2(260, 56)
 
-	select_mission(_first_open_mission())
+	var start := preselect if preselect >= 0 and preselect < MissionCatalog.count() else _first_open_mission()
+	preselect = -1
+	select_mission(start)
 	_mission_buttons[selected].grab_focus.call_deferred()
 
 
@@ -210,9 +217,8 @@ func change_item(key: String, step: int) -> bool:
 func deploy() -> void:
 	if not ScoreBoard.is_unlocked(selected) or not MissionCatalog.is_available(selected):
 		return
-	Mission.selected = selected
 	Loadout.save()
-	get_tree().change_scene_to_file(GAME_SCENE)
+	LoadingScreen.go(get_tree(), selected)
 
 
 func back_to_menu() -> void:

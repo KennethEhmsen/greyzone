@@ -6,6 +6,7 @@ const LOBBY_SCENE := "res://scenes/lobby.tscn"
 
 var _buttons: VBoxContainer
 var _settings: SettingsPanel
+var _credits: Credits
 
 
 func _ready() -> void:
@@ -31,7 +32,7 @@ func _ready() -> void:
 	title.add_theme_font_size_override("font_size", 72)
 	column.add_child(title)
 	var sub := Label.new()
-	sub.text = "Prototype"
+	sub.text = "Early build  v%s" % ProjectSettings.get_setting("application/config/version", "0")
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_color_override("font_color", Color(0.7, 0.7, 0.65))
 	column.add_child(sub)
@@ -42,12 +43,19 @@ func _ready() -> void:
 	var start := _button("Play", open_lobby)
 	_button("Co-op", func() -> void: get_tree().change_scene_to_file(CoopLobby.SCENE))
 	_button("Settings", _open_settings)
+	_button("Credits", _open_credits)
 	_button("Quit", func() -> void: get_tree().quit())
 
 	_settings = SettingsPanel.new()
 	_settings.visible = false
 	_settings.closed.connect(_on_settings_closed)
 	column.add_child(_settings)
+	_credits = Credits.new()
+	_credits.visible = false
+	_credits.closed.connect(func() -> void:
+		_buttons.visible = true
+		(_buttons.get_child(3) as Button).grab_focus())
+	column.add_child(_credits)
 	start.grab_focus.call_deferred()   # so a controller can start right away
 
 
@@ -66,6 +74,11 @@ func _open_settings() -> void:
 	_buttons.visible = false
 	_settings.visible = true
 	_settings.focus_first()
+
+
+func _open_credits() -> void:
+	_buttons.visible = false
+	_credits.open()
 
 
 func _on_settings_closed() -> void:
