@@ -16,12 +16,14 @@ const LAUNCH := preload("res://assets/audio/rocket_launch.wav")
 
 var owner_body: Node3D = null
 var loaded := true
+var start_rockets := 3   ## what an ammo crate tops you up to
 var reloading := false
 var aiming := false
 var _tube: MeshInstance3D
 
 
 func _ready() -> void:
+	start_rockets = rockets
 	_tube = MeshInstance3D.new()
 	var tube := CylinderMesh.new()
 	tube.top_radius = 0.055

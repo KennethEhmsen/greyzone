@@ -85,6 +85,7 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Vegetation:** junipers from the forest pack stand in the tree lines (a blast that snaps the trunk topples the whole tree), and about 71,000 grass clumps, clovers and 4,000 bushes cover the fields and hills, but not the mud of the trenches, village and road. They're drawn as MultiMesh tiles that fade out with distance (`scripts/props/vegetation.gd`; change density or seed on the map's `Vegetation` node).
 - **Woods:** `scripts/props/woodland.gd` (the map's `Woodland` node) adds about 170 junipers in copses across the battlefield, each one solid cover that a blast can topple, and a forest of 2,600 trees with undergrowth on the hills around it, about 7,000 more bushes in all. Nothing grows on the mud, at the player's start or at the enemy position in front of the village. The forest is drawn as MultiMesh tiles with solid trunks, and the trees and bushes switch to simpler meshes (LODs, made by `tools/import_assets.gd`) with distance. Change the counts, depth or seed in the Inspector; if the game runs slowly, lower `forest_trees` or `forest_range` first.
 - **Civilians:** six villagers live in the village the enemy holds, and two medics and two firefighters man an aid post behind our trench (`scripts/civilian.gd`, spawned from `CIVILIAN_SPAWNS` in `main.gd`). They never fight and the enemy never targets them. Gunfire or a blast within about 70 to 90 m sends them running for a spot the shooting can't see, where they crouch until it has been quiet for 25 s. If the player's bullets, grenades, rockets or drone hurt one, the mission fails. Their bodies are PSX characters animated with Blake's animations through Godot's humanoid bone map (`assets/psx_characters/mixamo_bone_map.tres`).
+- **Ammo crates:** walk up to one and you're restocked to what you started with: rifle reserve, grenades and rockets (`scripts/props/ammo_crate.gd`, `scenes/props/ammo_crate.tscn`). No button needed. Each crate can restock you again after 10 s. There's one in the trench by the start, one at the tree line and one in the village; drop more into the map from the scene.
 - **Map:** your sandbagged trench line in the south, then farmland with shell craters, hay bales and a burned-out wreck, two tree lines, and a six-house village (three of them shelled). It's a hand-built scene, `scenes/maps/farmland_village.tscn`, assembled from the prop scenes in `scenes/props/`. See "Editing the map" below.
 
 ## Project layout
@@ -187,6 +188,7 @@ trenches, village and road come from `tools/build_terrain.gd`.
 
 - **Terrain3D** by Cory Petkovsek, Roope Palmroos and contributors (MIT), `addons/terrain_3d`.
 - **Sounds** from the Soundza Game Sound Pack (Soundza Standard License: free for commercial use, no redistribution of the files on their own), `addons/soundza_game_sfx_starter`.
+- **Soldier Cole** by Grigory Petrov (royalty-free for games, credit appreciated), `assets/cole`: the enemy soldiers. Cole's idle, walk, run and death animations, plus Blake's firing pose. See `assets/cole/LICENSE.txt` for rebaking.
 - **PSX characters** (Characters_psx 1.2 and Characters Extras 01, low-poly rigged Mixamo characters Kenneth bought), `assets/psx_characters`. The packs ship without a licence file; check the store page allows commercial use before release. 15 of them (villagers, medics, firefighters) are in `source/`; `tools/import_assets.gd -- psx` bakes them to `.scn` files.
 - **Forest vegetation** by Renard Noir (MIT), `assets/foliage`. `tools/import_assets.gd` turns its FBX models into the meshes in `assets/foliage/meshes`.
 - **Guns and tanks** by Quaternius (CC0), `assets/quaternius`: the AK you carry and the enemies' AKs, and the two burned-out tank wrecks in the field (`scenes/props/tank_wreck.tscn`; pick green or tan, burned or not, in the Inspector). `tools/import_assets.gd` bakes them into `assets/quaternius/meshes`; add more guns or tanks from the packs to its `QUATERNIUS` list.
@@ -203,6 +205,7 @@ godot --headless --path . -s tests/map_test.gd       # 10 map, prop and navigati
 godot --headless --path . -s tests/audio_test.gd     # 11 sound and radio checks
 godot --headless --path . -s tests/weapons_test.gd   # 16 grenade, launcher and destruction checks
 godot --headless --path . -s tests/controller_test.gd # 12 gamepad checks
+godot --headless --path . -s tests/ammo_test.gd  # 8 ammo crate checks
 godot --headless --path . -s tests/civilian_test.gd  # 15 civilian checks
 godot --headless --path . -s tests/content_test.gd   # 18 vegetation, woods, soldier, gun and tank checks
 ```

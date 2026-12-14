@@ -46,6 +46,7 @@ var _end_buttons: VBoxContainer
 
 
 func _ready() -> void:
+	add_to_group("hud")
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_feed = ColorRect.new()
 	_feed.set_anchors_preset(Control.PRESET_FULL_RECT)

@@ -34,6 +34,7 @@ class Bullet:
 	var suppressed := {}   ## instance ids of enemies already suppressed by this bullet
 
 var ammo := 0
+var start_reserve := 150   ## what an ammo crate tops you up to
 var shots_fired := 0
 var hits := 0   ## rounds that hit an enemy
 var reloading := false
@@ -55,6 +56,7 @@ const AIM_POS := Vector3(0.0, -0.12, -0.38)
 
 func _ready() -> void:
 	ammo = mag_size
+	start_reserve = reserve_ammo
 	_mesh.position = HIP_POS
 
 

@@ -90,7 +90,7 @@ func _run() -> void:
 	await create_timer(0.6).timeout
 	model.play_idle()
 	await _frames(2)
-	_check(model.current() == "gun_idle", "then back to holding the rifle ready")
+	_check(model.current() == "idle", "then back to standing ready")
 	enemy.damage(1000.0)
 	await _frames(2)
 	_check(model.current().begins_with("dead"), "a killed soldier plays a death animation")
@@ -100,7 +100,8 @@ func _run() -> void:
 	var gun: MeshInstance3D = player.get_node("Head/Camera/Weapon/Model")
 	_check(gun.mesh.resource_path.ends_with("ak_rifle.res"), "you carry the AK model from the gun pack")
 	player.free()
-	_check(model.find_child("Rifle", true, false).mesh.resource_path.ends_with("ak_rifle_wood.res"), "enemy soldiers carry an AK too")
+	_check(model._body.scene_file_path == "res://assets/cole/cole.scn" and model._anim.has_animation("run") and model._anim.has_animation("gun_shot"),
+			"enemy soldiers are Soldier Cole, with his own moves and the rifle poses")
 	var wrecks := map.find_children("*", "TankWreck", true, false)
 	var space := map.get_world_3d().direct_space_state
 	var blocked := 0
