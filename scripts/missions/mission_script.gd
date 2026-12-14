@@ -1,0 +1,153 @@
+class_name MissionScript
+extends Node
+## Base for the scripted missions (Mission 3 onwards). main.gd loads the
+## mission's map, the player and the squad as usual, then hands the mission
+## over to one of these: it spawns the enemies and props, defines the
+## objectives and says when each is done. Subclasses live next to this file,
+## one per mission, and override what they need.
+##
+## Call order: setup() before anything spawns (set the flags below there),
+## then start() once the map, player, weather and radio are in place, then
+## tick() every frame until the round is over.
+
+var main: Main
+## Objective texts, in order (set them in setup()).
+var objectives: Array[String] = []
+## Radio lines this mission adds: id -> subtitle. A line plays as text with
+## squelches until someone records assets/audio/radio/<id>.wav.
+var radio_lines := {}
+## Radio line said a moment after the start, and at the end.
+var intro_line := ""
+var outro_line := "home"
+## The farmland map's villagers and aid post crews.
+var farmland_civilians := true
+## Hostile drones turning up every 45 to 75 s.
+var enemy_drones := true
+## Armour you're expected to knock out (results screen).
+var armour_total := 0
+
+
+## Before anything spawns: set objectives and flags here.
+func setup(_main: Main) -> void:
+	pass
+
+
+## The world is ready: spawn enemies and props.
+func start() -> void:
+	pass
+
+
+func tick(_delta: float) -> void:
+	pass
+
+
+## Whether objective `step` (0-based) is done.
+func objective_met(_step: int) -> bool:
+	return false
+
+
+## Where the compass and the map should point for objective `step`, or null.
+func objective_position(_step: int) -> Variant:
+	return nearest_enemy()
+
+
+## Objective `step` has just become the current one.
+func on_objective(_step: int) -> void:
+	pass
+
+
+# --- Helpers for subclasses -------------------------------------------------
+
+func player() -> Player:
+	return main.player
+
+
+func step() -> int:
+	return main.mission.index
+
+
+## Spawns an enemy and tags it with `tag` (a group) if given.
+func enemy(at: Vector3, role: Enemy.Role = Enemy.Role.RIFLEMAN, tag := "", facing := PI, patrol: Array[Vector3] = []) -> Enemy:
+	var e := main.spawn_enemy(at, role)
+	e.rotation.y = facing
+	if not patrol.is_empty():
+		e.patrol_points = patrol
+	if tag != "":
+		e.add_to_group(tag)
+	return e
+
+
+## Live enemies in group `tag` (all live enemies for "").
+func alive(tag := "") -> Array[Enemy]:
+	var out: Array[Enemy] = []
+	for n in main.get_tree().get_nodes_in_group(tag if tag != "" else "enemy"):
+		var e := n as Enemy
+		if e and e.state != Enemy.State.DEAD and e.is_in_group("enemy"):
+			out.append(e)
+	return out
+
+
+func nearest_enemy(tag := "") -> Variant:
+	var best: Variant = null
+	var best_d := INF
+	for e in alive(tag):
+		var d := e.global_position.distance_to(player().global_position)
+		if d < best_d:
+			best_d = d
+			best = e.global_position
+	return best
+
+
+func armour(kind: ArmouredVehicle.Kind, at: Vector3, yaw: float) -> ArmouredVehicle:
+	var v := ArmouredVehicle.new()
+	v.kind = kind
+	v.position = at
+	v.rotation.y = yaw
+	main.add_child(v)
+	main._register(v)
+	v.destroyed.connect(func() -> void:
+		main._net_destroyed(v)
+		main.armour_destroyed += 1
+		main.hud.show_message("Enemy armour destroyed", 2.5))
+	return v
+
+
+## Adds a damageable objective (a mortar pit, a jammer...) to the world and
+## to co-op sync. Spawn things in the same order on every machine.
+func place(node: Node3D, at: Vector3) -> Node3D:
+	node.position = at
+	main.add_child(node)
+	main._register(node)
+	if node.has_signal("destroyed"):
+		node.connect("destroyed", func() -> void: main._net_destroyed(node))
+	return node
+
+
+func message(text: String, seconds := 3.0) -> void:
+	main.hud.show_message(text, seconds)
+
+
+func say(id: String) -> void:
+	main.radio.say(id)
+
+
+## Updates the text of the current objective on screen.
+func update_objective(text: String) -> void:
+	main.mission.set_current_text(text)
+	main.hud.set_objective(main.mission.current_text())
+
+
+func fail(title: String) -> void:
+	main._end_round(title)
+
+
+## Whether the player is in the home trench (the farmland map's start line).
+func in_trench(p: Vector3) -> bool:
+	return p.z > -3.0 and p.z < 4.0 and absf(p.x) < 45.0
+
+
+## Height of the ground at `p` (terrain or whatever is below), for props.
+func ground(p: Vector3) -> Vector3:
+	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 50.0, p + Vector3.DOWN * 50.0)
+	var hit := main.get_world_3d().direct_space_state.intersect_ray(q)
+	return hit["position"] if not hit.is_empty() else p

@@ -94,6 +94,8 @@ var truck: SupplyTruck
 var _drones_at_start := 0
 
 var _enemy_drone_timer := 0.0
+## Scripted missions (3 onwards): the mission's own script, or null.
+var director: MissionScript
 var _round_over := false
 
 var radio: Radio
@@ -118,7 +120,8 @@ func _ready() -> void:
 		coop = CoopSync.new()
 		coop.main = self
 		add_child(coop)
-	add_child(MapScene.instantiate())
+	director = _load_director(Mission.selected)
+	add_child((load(Campaign.MISSIONS[Mission.selected]["map"]) as PackedScene if director else MapScene).instantiate())
 
 	hud = HudScript.new()
 	add_child(hud)
@@ -141,14 +144,16 @@ func _ready() -> void:
 			add_child(f)
 			squad.append(f)
 
-	var mission_id := Mission.selected
+	# The hand-coded mission (0, 1, 2), or -1 for a scripted one. A mission
+	# that isn't built yet falls back to Mission 1.
+	var mission_id := maxi(0, Campaign.builtin(clampi(Mission.selected, 0, Campaign.count() - 1))) if director == null else -1
 	catalog_index = Mission.selected
 	for p: Vector3 in (ENEMY_SPAWNS if mission_id == 0 else []):
 		spawn_enemy(p, Enemy.Role.RIFLEMAN).rotation.y = randf_range(-0.6, 0.6)
 	for sp: Array in (SPECIAL_SPAWNS if mission_id == 0 else []):
 		spawn_enemy(sp[1], sp[0])
 
-	for c: Array in CIVILIAN_SPAWNS:
+	for c: Array in (CIVILIAN_SPAWNS if director == null or director.farmland_civilians else []):
 		var civ := Civilian.new()
 		civ.position = c[0]
 		civ.role = c[1]
@@ -184,7 +189,9 @@ func _ready() -> void:
 	add_child(score_hud)
 	score.changed.connect(score_hud.show_score)
 
-	mission = Mission.new(mission_id)
+	mission = Mission.new(mission_id) if director == null else Mission.new()
+	if director:
+		mission.set_objectives(director.objectives)
 	add_child(mission)
 	mission.objective_changed.connect(_on_objective_changed)
 	mission.completed.connect(_on_mission_completed)
@@ -200,14 +207,19 @@ func _ready() -> void:
 	_save_checkpoint.call_deferred()
 	weather = Weather.new()
 	add_child(weather)
-	weather.setup(self, Weather.resolve(GameSettings.weather), mission_id == 1)
+	if director:
+		weather.setup_for_mission(self, mission.info())
+	else:
+		weather.setup(self, Weather.resolve(GameSettings.weather), mission_id == 1)
 
 	radio = Radio.new()
 	radio.process_mode = Node.PROCESS_MODE_ALWAYS   # the sign-off plays over the results screen
 	add_child(radio)
 	radio.message_started.connect(func(_id: String, text: String) -> void: hud.show_radio(text))
 	radio.message_finished.connect(func(_id: String) -> void: hud.show_radio(""))
-	get_tree().create_timer(2.0, false).timeout.connect(func() -> void: radio.say("start"))
+	if director:
+		radio.custom = director.radio_lines
+	get_tree().create_timer(2.0, false).timeout.connect(func() -> void: radio.say(director.intro_line if director else "start"))
 
 	_wind = AudioStreamPlayer.new()
 	_wind.stream = Sounds.looped(Sounds.AMBIENCE_WIND)
@@ -223,13 +235,15 @@ func _ready() -> void:
 	get_tree().create_timer(0.5, false).timeout.connect(func() -> void: TacticalMap.capture(self))
 
 	_enemy_drone_timer = first_enemy_drone_delay
+	if director:
+		director.start()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	var k := KeyBindings.hint
 	hud.show_message("%s scope   %s binoculars   %s prone   %s bandage   %s map   %s reload   %s/%s/%s rifle/launcher/sniper   %s grenade   %s FPV drone   Esc pause" % [
 			k.call("aim"), k.call("binoculars"), k.call("prone"), k.call("bandage"), k.call("map"), k.call("reload"),
 			k.call("weapon_rifle"), k.call("weapon_launcher"), k.call("weapon_sniper"), k.call("grenade"), k.call("toggle_drone")], 7.0)
 	get_tree().create_timer(8.0, false).timeout.connect(func() -> void:
-		hud.show_message(Mission.BRIEFINGS[mission_id] if mission_id > 0 else "Civilians are still in the village. Check your target: hitting one fails the mission.", 6.0))
+		hud.show_message(mission.briefing() if mission.campaign_index > 0 else "Civilians are still in the village. Check your target: hitting one fails the mission.", 6.0))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -315,10 +329,12 @@ func _process(delta: float) -> void:
 		var runs_world := not Coop.is_client()   # a joined player follows the host
 		if mission.id == 1 and runs_world:
 			_update_waves(delta)
+		if director and runs_world:
+			director.tick(delta)
 		if runs_world:
 			_check_objective()
 		_enemy_drone_timer -= delta
-		if _enemy_drone_timer <= 0.0 and runs_world:
+		if _enemy_drone_timer <= 0.0 and runs_world and (director == null or director.enemy_drones):
 			_enemy_drone_timer = randf_range(45.0, 75.0)
 			spawn_enemy_drone()
 			radio.say("drone_warning")
@@ -373,6 +389,20 @@ func spawn_enemy_drone(at: Variant = null) -> EnemyDrone:
 	return d
 
 
+## The MissionScript for campaign mission `index`, or null for the
+## hand-coded missions (and for ones not built yet).
+func _load_director(index: int) -> MissionScript:
+	index = clampi(index, 0, Campaign.count() - 1)
+	if Campaign.builtin(index) >= 0 or not Campaign.available(index):
+		return null
+	var d: MissionScript = load(Campaign.MISSIONS[index]["script"]).new()
+	d.name = "MissionScript"
+	d.main = self
+	add_child(d)
+	d.setup(self)
+	return d
+
+
 func _on_drone_ended(reason: String) -> void:
 	if reason == "recovered":
 		bombers_left += 1
@@ -411,6 +441,8 @@ func _incoming_grenade() -> Variant:
 func objective_position() -> Variant:
 	if mission == null or mission.done:
 		return null
+	if director:
+		return director.objective_position(mission.index)
 	match mission.current():
 		Mission.Goal.REACH_TREE_LINE:
 			return Vector3(clampf(player.global_position.x, -30.0, 30.0), 0.0, -40.0)
@@ -449,6 +481,8 @@ func _check_objective() -> void:
 
 
 func _objective_met(goal: Mission.Goal) -> bool:
+	if director:
+		return director.objective_met(mission.index)
 	match goal:
 		Mission.Goal.REACH_TREE_LINE:
 			return player.global_position.z < -36.0
@@ -474,6 +508,9 @@ func _on_objective_changed(text: String) -> void:
 	hud.set_objective(text)
 	_save_checkpoint()
 	hud.show_message("New objective", 2.0)
+	if director:
+		director.on_objective(mission.index)
+		return
 	match mission.current():
 		Mission.Goal.DESTROY_TRUCK:
 			radio.say("truck")
@@ -644,7 +681,7 @@ func _on_mission_completed() -> void:
 	score.add_objective()   # the last objective
 	if coop:
 		coop.objective_reached(mission.order().size())
-	radio.say("home")
+	radio.say(director.outro_line if director else "home")
 	_end_round("MISSION COMPLETE")
 
 
@@ -757,8 +794,8 @@ func stats_text() -> String:
 		shots += w.shots_fired
 		hits += w.hits
 	var accuracy := 0.0 if shots == 0 else 100.0 * hits / shots
-	var armour := ARMOUR_SPAWNS.size() if mission.id == 0 else 1
+	var armour := ARMOUR_SPAWNS.size() if mission.id == 0 else (director.armour_total if director else 1)
 	return "%s\nTime %d:%02d    Kills %d/%d    Armour %d/%d    Accuracy %d%%    Drones used %d\nObjectives %d/%d    Checkpoints used %d" % [
-		Mission.NAMES[mission.id], int(elapsed) / 60, int(elapsed) % 60, kills, enemies_total, armour_destroyed, armour, roundi(accuracy),
+		mission.title(), int(elapsed) / 60, int(elapsed) % 60, kills, enemies_total, armour_destroyed, armour, roundi(accuracy),
 		_drones_at_start - drones_left, mission.index if not mission.done else mission.order().size(), mission.order().size(),
 		CONTINUES - continues_left]

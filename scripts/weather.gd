@@ -14,6 +14,8 @@ static var sight_scale := 1.0
 
 var kind := Kind.CLEAR
 var dusk := false
+var night := false
+var foggy := false
 var _rain: GPUParticles3D
 var _rain_sound: AudioStreamPlayer
 var _env: Environment
@@ -43,6 +45,78 @@ func setup(level: Node, weather: Kind, at_dusk: bool) -> void:
 		_start_rain()
 		sight_scale = 0.75
 		get_tree().call_group("grass", "set_wind", 0.4)
+
+
+## Sets a campaign mission up from its entry in Campaign.MISSIONS: "time"
+## (day, dusk, night, dawn) and "weather" ("" = the Settings choice,
+## overcast, rain, fog).
+func setup_for_mission(level: Node, info: Dictionary) -> void:
+	var w: String = info.get("weather", "")
+	var k := Weather.resolve(GameSettings.weather)
+	match w:
+		"overcast", "fog":
+			k = Kind.OVERCAST
+		"rain":
+			k = Kind.RAIN
+	var time: String = info.get("time", "day")
+	setup(level, k, time == "dusk")
+	match time:
+		"night":
+			_night(level)
+		"dawn":
+			_dawn(level)
+	if w == "fog":
+		_fog()
+
+
+## Moonlight: a dim, cold light from high in the south, a near-black sky with
+## a faint glow on the horizon. Everyone sees about half as far.
+func _night(level: Node) -> void:
+	_sky.set_shader_parameter("zenith_color", Color(0.01, 0.015, 0.035))
+	_sky.set_shader_parameter("horizon_color", Color(0.06, 0.07, 0.11))
+	_sky.set_shader_parameter("ground_color", Color(0.02, 0.02, 0.025))
+	_sky.set_shader_parameter("cloud_lit", Color(0.12, 0.13, 0.17))
+	_sky.set_shader_parameter("cloud_shade", Color(0.04, 0.045, 0.06))
+	_sky.set_shader_parameter("sun_glow", 0.0)
+	_env.ambient_light_energy = 0.22
+	_env.fog_light_color = Color(0.06, 0.07, 0.1)
+	_env.fog_density = maxf(_env.fog_density, 0.006)
+	_env.fog_sun_scatter = 0.0
+	for sun in _suns(level):
+		var light := sun as DirectionalLight3D
+		light.rotation = Vector3(deg_to_rad(-38.0), deg_to_rad(160.0), 0.0)
+		light.light_color = Color(0.55, 0.65, 0.95)
+		light.light_energy = 0.16
+	sight_scale *= 0.5
+	night = true
+
+
+## First light: a pale pink-gold glow low in the east, long shadows, mist.
+func _dawn(level: Node) -> void:
+	_sky.set_shader_parameter("zenith_color", Color(0.2, 0.27, 0.42))
+	_sky.set_shader_parameter("horizon_color", Color(0.95, 0.7, 0.55))
+	_sky.set_shader_parameter("cloud_lit", Color(1.0, 0.78, 0.66))
+	_sky.set_shader_parameter("cloud_shade", Color(0.42, 0.4, 0.48))
+	_sky.set_shader_parameter("sun_glow", 0.45)
+	_env.ambient_light_energy = 0.6
+	_env.fog_light_color = Color(0.78, 0.7, 0.66)
+	_env.fog_density = maxf(_env.fog_density, 0.005)
+	_env.fog_sun_scatter = 0.5
+	for sun in _suns(level):
+		var light := sun as DirectionalLight3D
+		light.rotation = Vector3(deg_to_rad(-9.0), deg_to_rad(95.0), 0.0)   # low in the east
+		light.light_color = Color(1.0, 0.78, 0.6)
+		light.light_energy = 0.9
+	sight_scale *= 0.85
+
+
+## Thick ground fog: you see 40 to 60 m, and so do they.
+func _fog() -> void:
+	_env.fog_density = 0.03
+	_env.fog_light_color = _env.fog_light_color.lerp(Color(0.7, 0.72, 0.74), 0.6)
+	_env.fog_sky_affect = 1.0
+	sight_scale *= 0.45
+	foggy = true
 
 
 func is_raining() -> bool:

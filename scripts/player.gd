@@ -431,7 +431,7 @@ func start_bandage() -> bool:
 	# A downed squad mate right here comes first: patch him up instead.
 	_patient = null
 	for f in get_tree().get_nodes_in_group("friendly"):
-		if f.call("is_down") and global_position.distance_to((f as Node3D).global_position) < 2.5:
+		if f.call("is_down") and f.get("needs_medic") != true and global_position.distance_to((f as Node3D).global_position) < 2.5:
 			_patient = f
 			break
 	if _patient == null and health >= max_health:

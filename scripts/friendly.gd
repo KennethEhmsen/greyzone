@@ -30,6 +30,8 @@ const ARMBAND := Color(0.2, 0.45, 1.0)
 @export var run_speed := 6.2
 
 var state := State.FOLLOW
+## Badly wounded: only a medic can get him up (your bandage won't do).
+var needs_medic := false
 var leader: Node3D
 var crouching := false
 var down_time := 0.0
@@ -77,7 +79,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = 0.0
 		velocity.z = 0.0
 		move_and_slide()
-		if down_time > BLEED_OUT:
+		if down_time > BLEED_OUT and not needs_medic:
 			_die()
 		return
 	_callout_wait -= delta
@@ -156,10 +158,21 @@ func damage(amount: float, _source: Node = null) -> void:
 		went_down.emit()
 
 
+## Starts the mission already down and waiting for a medic (Casevac).
+func start_wounded() -> void:
+	state = State.DOWN
+	health = 0.0
+	needs_medic = true
+	remove_from_group("damageable")
+	if _model:
+		_model.play_death()
+
+
 ## Patched up by the player: back on his feet with half his health.
 func revive() -> void:
 	if state != State.DOWN:
 		return
+	needs_medic = false
 	state = State.FOLLOW
 	health = 50.0
 	add_to_group("damageable")

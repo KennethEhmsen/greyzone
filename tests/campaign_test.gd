@@ -38,7 +38,7 @@ func _run() -> void:
 	root.add_child(menu)
 	await _frames(2)
 	var buttons := menu.find_children("*", "Button", true, false)
-	var m2: Array = buttons.filter(func(b: Button) -> bool: return Mission.NAMES[1] in b.text)
+	var m2: Array = buttons.filter(func(b: Button) -> bool: return MissionCatalog.mission(1)["name"] in b.text)
 	_check(not m2.is_empty(), "the lobby lists Mission 2")
 	menu.queue_free()
 	await _frames(2)
