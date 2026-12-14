@@ -7,7 +7,8 @@ extends Node
 ## brackets): left stick move, right stick look, RT [R2] fire, LT [L2] aim,
 ## A [Cross] jump, B [Circle] crouch, X [Square] reload, Y [Triangle] FPV
 ## drone, RB [R1] grenade, LB [L1] switch weapon, L3 sprint, D-pad up binoculars,
-## D-pad down prone, D-pad right sniper zoom (8x / 12x / 18x),
+## D-pad down prone, D-pad right sniper zoom (8x / 12x / 18x), D-pad left
+## bandage, Back [Share] map,
 ## Start pause.
 ## Menus use the D-pad or left stick and A to press.
 
@@ -30,6 +31,8 @@ const KEY_ACTIONS := {
 	"binoculars": [KEY_B],
 	"prone": [KEY_Z],
 	"scope_zoom": [KEY_V],
+	"map": [KEY_M],
+	"bandage": [KEY_H],
 }
 
 const MOUSE_ACTIONS := {
@@ -51,6 +54,8 @@ const JOY_BUTTONS := {
 	"binoculars": JOY_BUTTON_DPAD_UP,
 	"prone": JOY_BUTTON_DPAD_DOWN,
 	"scope_zoom": JOY_BUTTON_DPAD_RIGHT,
+	"map": JOY_BUTTON_BACK,
+	"bandage": JOY_BUTTON_DPAD_LEFT,
 }
 
 ## [axis, direction] pairs. Sticks and triggers.

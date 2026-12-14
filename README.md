@@ -29,6 +29,8 @@ expected until you build the Rust library.
 | Shift | sprint | A / D | roll |
 | Ctrl or C | crouch (drop below the parapet) | W / S | throttle up / down (about 41% hovers) |
 | Z | go prone / get up (stays down) | | |
+| H | bandage (+40 health, 4 s) | | |
+| M | full map | | |
 | Space | jump | Left mouse | detonate |
 | Left mouse | fire | F | abandon, back to the soldier |
 | Right mouse | scope (rifle 4x, sniper 8x) | | |
@@ -93,6 +95,10 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Ammo crates:** walk up to one and you're restocked to what you started with: rifle reserve, grenades and rockets (`scripts/props/ammo_crate.gd`, `scenes/props/ammo_crate.tscn`). No button needed. Each crate can restock you again after 10 s. There's one in the trench by the start, one at the tree line and one in the village; drop more into the map from the scene.
 - **Enemy armour:** a heavy tank and an IFV sit dug in north of the village (`scripts/armoured_vehicle.gd`, spawned from `ARMOUR_SPAWNS` in `main.gd`). Their turrets track you when they can see you within 150 m, fire machine-gun bursts and, every 11 s or so, the main gun. Bullets and grenades can't hurt them; two rockets or a drone hit knock one out, and it turns into the burnt-out model. Burnt-out wrecks from the same pack stand in the field as cover (`scripts/props/steelfront_wreck.gd`; pick the model in the Inspector).
 - **Sniper rifle (3):** a bolt-action rifle with an 8x scope and a mil-dot reticle. Five rounds, 3.2 s reload, one hit kills a rifleman, and it's zeroed at about 300 m with a flatter, faster bullet than the AK. One shot per trigger pull, no tracers, and it's wild from the hip, so scope in. Ammo crates refill it too. Model: Quaternius `SniperRifle_1`, made by `tools/import_assets.gd -- guns`. Q or LB cycles rifle, sniper, launcher. V, the mouse wheel or D-pad right steps the scope through 8x, 12x and 18x (shown in the scope).
+- **Compass and hit feedback:** a compass strip at the top shows your heading and a gold marker with the distance to the current objective (the nearest rifleman left while clearing the village). Hitting an enemy flashes a white X at the crosshair, red when it's a kill, and red arcs round the crosshair point at whoever just hurt you (`scripts/combat_hud.gd`).
+- **Map:** an aerial photo of the battlefield, taken once at the start of each round by an overhead camera, so it always matches the map scene. A minimap in the bottom-right corner turns with you; M (Back on a controller) opens the full map with north up, a 50 m grid, the objective, ammo crates and the aid post (`scripts/tactical_map.gd`).
+- **Bandages (H / D-pad left):** three per round. Putting one on takes 4 s with your hands busy (no shooting), then gives back 40 health. Ammo crates refill them.
+- **Sniper sway and breath:** the sniper scope drifts slowly, more at higher zoom, much less lying down. Hold Shift while scoped to hold your breath and steady it for up to 5 s (the bar under the scope); run out and you shake for 3 s.
 - **Hands:** gloved hands and olive sleeves hold the rifle, the sniper rifle and the launcher, and your arm swings up and throws when you throw a grenade (the gun drops out of view for half a second). They're built from simple shapes in `scripts/fp_hands.gd`, so change colours or sizes there.
 - **Prone (Z / D-pad down):** lie down and stay down until you press Z, jump or crouch. You crawl slowly, can't sprint or jump, enemies aim at a much smaller target, and your shots are steadier (less spread and recoil; crouching helps a little too).
 - **Optics:** right mouse brings up the rifle scope (4x, mil-dot style holdover marks for bullet drop), and holding B (D-pad up on a controller) raises binoculars (8x, with a ranging scale). Mouse look slows down to match the zoom. You can't fire through the binoculars.
@@ -149,6 +155,7 @@ tests/controller_test.gd gamepad controls
 tests/armour_test.gd    tanks, wrecks, scope and binoculars
 tests/fx_test.gd        explosion and fire effects
 tests/sniper_test.gd    sniper rifle and its scope
+tests/hud_test.gd       compass, hit markers, map, bandages, scope sway
 ```
 
 The soldier, rifle, enemies and drones are scenes: open them in the editor to
@@ -224,6 +231,7 @@ godot --headless --path . -s tests/ammo_test.gd  # 8 ammo crate checks
 godot --headless --path . -s tests/civilian_test.gd  # 15 civilian checks
 godot --headless --path . -s tests/armour_test.gd    # 14 armour, scope and binocular checks
 godot --headless --path . -s tests/fx_test.gd        # 9 explosion and fire checks
+godot --headless --path . -s tests/hud_test.gd       # 19 compass, hit marker, map, bandage and sway checks
 godot --headless --path . -s tests/sniper_test.gd    # 30 sniper rifle, scope zoom, prone and hand checks
 godot --headless --path . -s tests/content_test.gd   # 18 vegetation, woods, soldier, gun and tank checks
 ```

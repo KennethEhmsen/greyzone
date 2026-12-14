@@ -35,7 +35,11 @@ static func explode(world: Node3D, pos: Vector3, radius: float, damage: float, s
 		var hit := space.intersect_ray(query)
 		if not hit.is_empty() and hit["collider"] != target:
 			amount *= 0.25
+		var before: Variant = target.get("health")
 		target.call("damage", amount, source)
+		if (target.is_in_group("enemy") or target.is_in_group("enemy_vehicle")) and before is float \
+				and float(target.get("health")) < before and Civilian.by_player(source):
+			world.get_tree().call_group("hud", "hit_marker", float(target.get("health")) <= 0.0)
 	if destruction > 0.0:
 		# Walls only give way close to the blast; people get hurt much further out.
 		Destruction.blast(world, pos, radius * 0.5, destruction)

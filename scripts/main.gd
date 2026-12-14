@@ -60,6 +60,7 @@ var radio: Radio
 var _contact_reported := false
 var _hit_reported := false
 var _contact_check := 0.0
+var _crates := PackedVector3Array()
 var _artillery_timer := 12.0
 var _wind: AudioStreamPlayer
 
@@ -130,9 +131,15 @@ func _ready() -> void:
 	add_child(_wind)
 	_wind.play()
 
+	_crates = PackedVector3Array()
+	for c in find_children("*", "AmmoCrate", true, false):
+		_crates.append((c as Node3D).global_position)
+	# Aerial photo for the map, once everything has spawned and settled.
+	get_tree().create_timer(0.5, false).timeout.connect(func() -> void: TacticalMap.capture(self))
+
 	_enemy_drone_timer = first_enemy_drone_delay
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	hud.show_message("RMB scope   B binoculars   Z prone   R reload   1/2/3 rifle/launcher/sniper   G grenade   F FPV drone   Esc pause", 7.0)
+	hud.show_message("RMB scope   B binoculars   Z prone   H bandage   M map   R reload   1/2/3 rifle/launcher/sniper   G grenade   F FPV drone   Esc pause", 7.0)
 	get_tree().create_timer(8.0, false).timeout.connect(func() -> void:
 		hud.show_message("Civilians are still in the village. Check your target: hitting one fails the mission.", 6.0))
 
@@ -146,6 +153,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("toggle_drone") and drone == null:
 		launch_drone()
+	elif event.is_action_pressed("map") and drone == null and not get_tree().paused:
+		hud.toggle_map()
 
 
 func set_paused(on: bool) -> void:
@@ -178,9 +187,13 @@ func _process(delta: float) -> void:
 		else:
 			var l := player.launcher
 			line = "[2] LAUNCHER  %s   rockets %d   [1] rifle   [3] sniper" % ["RELOADING" if l.reloading else ("READY" if l.loaded and l.total() > 0 else "EMPTY"), l.total()]
-		hud.update_soldier(player.health, w.ammo, w.reserve_ammo, w.reloading, drones_left, line, player.grenades)
+		if player.bandaging > 0.0:
+			line = "BANDAGING...  %.1f s" % player.bandaging
+		hud.update_soldier(player.health, w.ammo, w.reserve_ammo, w.reloading, drones_left, line, player.grenades, player.bandages)
+		hud.set_view(player.global_position, player.rotation.y, objective_position(), _crates)
 		var sniper_scope := player.optic == Player.Optic.SCOPE and player.slot == Player.Slot.SNIPER
 		hud.set_optic(OpticsOverlay.Mode.SNIPER if sniper_scope else player.optic, player.zoom_level() if sniper_scope else 0.0)
+		hud.set_breath(player.breath / Player.BREATH_MAX)
 
 	if not _round_over:
 		elapsed += delta
@@ -236,6 +249,31 @@ func _on_drone_ended(reason: String) -> void:
 	player.camera.current = true
 	player.controls_enabled = not player.is_dead
 	hud.show_message("Drone: %s" % reason, 2.5)
+
+
+## Where the current objective is, for the compass and the map; null when
+## there's nothing to point at.
+func objective_position() -> Variant:
+	if mission == null or mission.done:
+		return null
+	match mission.current():
+		Mission.Goal.REACH_TREE_LINE:
+			return Vector3(clampf(player.global_position.x, -30.0, 30.0), 0.0, -40.0)
+		Mission.Goal.DESTROY_TRUCK:
+			return truck.global_position if truck else null
+		Mission.Goal.CLEAR_VILLAGE:
+			# The nearest rifleman still standing.
+			var best: Variant = null
+			var best_d := INF
+			for e in get_tree().get_nodes_in_group("enemy"):
+				var d := (e as Node3D).global_position.distance_to(player.global_position)
+				if d < best_d:
+					best_d = d
+					best = (e as Node3D).global_position
+			return best if best != null else Vector3(0, 0, -95)
+		Mission.Goal.RETURN_TO_TRENCH:
+			return Vector3(clampf(player.global_position.x, -40.0, 40.0), 0.0, 0.0)
+	return null
 
 
 ## Advances the mission while the current objective's condition holds.

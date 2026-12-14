@@ -194,9 +194,12 @@ func _advance(b: Bullet, delta: float) -> bool:
 func _on_hit(hit: Dictionary) -> void:
 	var collider: Object = hit["collider"]
 	if collider.has_method("damage"):
-		if (collider as Node).is_in_group("enemy"):
+		var enemy := (collider as Node).is_in_group("enemy")
+		if enemy:
 			hits += 1
 		collider.call("damage", damage, owner_body)
+		if enemy and owner_body is Player:
+			get_tree().call_group("hud", "hit_marker", float(collider.get("health")) <= 0.0)
 	else:
 		Effects.impact_mark(_world_root(), hit["position"])
 		Sounds.play_3d(_world_root(), Sounds.impact_for(collider), hit["position"], -6.0, 0.15, 60.0)

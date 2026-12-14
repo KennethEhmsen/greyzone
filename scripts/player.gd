@@ -17,6 +17,18 @@ signal damaged(amount: float)
 @export var jump_velocity := 4.5
 @export var max_health := 100.0
 @export var grenades := 4
+## Bandages (H / D-pad left): 4 s with your hands busy, then +40 health.
+@export var bandages := 3
+const BANDAGE_TIME := 4.0
+const BANDAGE_HEAL := 40.0
+var start_bandages := 3
+var bandaging := 0.0   ## seconds left on the bandage being applied
+## Sniper scope sway, and holding your breath (sprint key while scoped).
+const BREATH_MAX := 5.0
+var breath := BREATH_MAX   ## seconds of held breath left
+var holding_breath := false
+var _gasp := 0.0           ## after running out: shakier for a while
+var _sway_t := 0.0
 ## Rifle scope (aim with a gun: 4x rifle, 8x sniper) and binoculars (hold B / D-pad up).
 enum Optic { NONE, SCOPE, BINOCULARS }
 const SCOPE_ZOOM := 4.0
@@ -64,6 +76,7 @@ var _throw_anim := 0.0   ## seconds the throwing arm is up (guns lowered)
 func _ready() -> void:
 	add_to_group("player")
 	start_grenades = grenades
+	start_bandages = bandages
 	add_to_group("damageable")
 	health = max_health
 	_shape = _collider.shape as CapsuleShape3D
@@ -114,8 +127,11 @@ func _process(delta: float) -> void:
 	camera.fov = want if optic != Optic.NONE else lerpf(camera.fov, want, clampf(10.0 * delta, 0.0, 1.0))
 	# Through glass you see the view, not your gun.
 	_throw_anim = maxf(_throw_anim - delta, 0.0)
-	weapon.get_node("Model").visible = optic == Optic.NONE and _throw_anim <= 0.0
-	launcher.visible = slot == Slot.LAUNCHER and optic == Optic.NONE and _throw_anim <= 0.0
+	var hands_free := _throw_anim <= 0.0 and bandaging <= 0.0
+	weapon.get_node("Model").visible = optic == Optic.NONE and hands_free
+	launcher.visible = slot == Slot.LAUNCHER and optic == Optic.NONE and hands_free
+	_update_bandage(delta, active)
+	_update_sway(delta, active)
 	_throw_cooldown -= delta
 	if active:
 		var look := GameSettings.stick_look(delta) * look_scale()
@@ -132,8 +148,10 @@ func _process(delta: float) -> void:
 			select(Slot.SNIPER)
 		if slot == Slot.SNIPER and Input.is_action_just_pressed("scope_zoom"):
 			cycle_sniper_zoom()
-		if optic == Optic.BINOCULARS:
-			pass   # hands full: no firing through binoculars
+		if Input.is_action_just_pressed("bandage"):
+			start_bandage()
+		if optic == Optic.BINOCULARS or bandaging > 0.0:
+			pass   # hands full: no firing through binoculars or while bandaging
 		elif gun:
 			if Input.is_action_pressed("fire") if weapon.automatic else Input.is_action_just_pressed("fire"):
 				weapon.try_fire()
@@ -249,6 +267,55 @@ func set_prone(value: bool) -> void:
 		_set_height(CROUCH_HEIGHT if crouching else STAND_HEIGHT)
 
 
+## Starts putting on a bandage. Returns false when you have none, are at full
+## health, or are already bandaging.
+func start_bandage() -> bool:
+	if bandages <= 0 or bandaging > 0.0 or health >= max_health or is_dead:
+		return false
+	bandages -= 1
+	bandaging = BANDAGE_TIME
+	Sounds.play_2d(self, Sounds.RELOAD, -10.0, 0.0, 0.6)
+	return true
+
+
+func _update_bandage(delta: float, active: bool) -> void:
+	if bandaging <= 0.0:
+		return
+	if not active:
+		bandaging = 0.0   # interrupted (drone flight, death): the bandage is lost
+		return
+	bandaging -= delta
+	if bandaging <= 0.0:
+		bandaging = 0.0
+		health = minf(health + BANDAGE_HEAL, max_health)
+
+
+## Sniper scope sway: a slow figure-eight drift that grows with the zoom.
+## Lying down cuts it a lot; holding your breath (sprint key) nearly stops it
+## for 5 s, after which you gasp and shake more for 3 s.
+func _update_sway(delta: float, active: bool) -> void:
+	var scoped := active and optic == Optic.SCOPE and slot == Slot.SNIPER
+	holding_breath = scoped and breath > 0.0 and _gasp <= 0.0 and Input.is_action_pressed("sprint")
+	if holding_breath:
+		breath = maxf(breath - delta, 0.0)
+		if breath <= 0.0:
+			_gasp = 3.0
+	else:
+		breath = minf(breath + delta * 0.8, BREATH_MAX)
+	_gasp = maxf(_gasp - delta, 0.0)
+	if not scoped:
+		camera.rotation = Vector3.ZERO
+		return
+	_sway_t += delta
+	var amount := 0.0035 * (zoom_level() / 8.0)
+	amount *= 0.35 if prone else (0.7 if crouching else 1.0)
+	if holding_breath:
+		amount *= 0.1
+	elif _gasp > 0.0:
+		amount *= 2.5
+	camera.rotation = Vector3(sin(_sway_t * 1.1) * amount * 0.6, sin(_sway_t * 0.55) * amount, 0.0)
+
+
 ## Sniper scope: 8x, 12x, 18x, then back to 8x.
 func cycle_sniper_zoom() -> void:
 	var i := SNIPER_ZOOMS.find(sniper_zoom)
@@ -326,10 +393,12 @@ func throw_grenade() -> Grenade:
 	return Grenade.throw(get_parent() as Node3D, from, vel, self)
 
 
-func damage(amount: float, _source: Node = null) -> void:
+func damage(amount: float, source: Node = null) -> void:
 	if is_dead:
 		return
 	health = maxf(health - amount, 0.0)
+	if source is Node3D and source != self and is_instance_valid(source):
+		get_tree().call_group("hud", "damage_from", (source as Node3D).global_position)
 	damaged.emit(amount)
 	if health <= 0.0:
 		is_dead = true

@@ -76,6 +76,9 @@ func restock(player: Player) -> bool:
 	if player.grenades < player.start_grenades:
 		player.grenades = player.start_grenades
 		got.append("grenades")
+	if player.bandages < player.start_bandages:
+		player.bandages = player.start_bandages
+		got.append("bandages")
 	var l := player.launcher
 	if l and l.rockets < l.start_rockets:
 		l.rockets = l.start_rockets
