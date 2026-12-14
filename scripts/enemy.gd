@@ -425,28 +425,32 @@ func _find_cover(threat: Vector3) -> bool:
 	var space := get_world_3d().direct_space_state
 	var nav_map := get_world_3d().navigation_map
 	var threat_eye := threat + Vector3.UP * 1.3
-	var best_dist := INF
-	var found := false
+	# Nearest ring first; a spot is only snapped onto the navigation mesh once
+	# it's hidden (snapping is slow on the big city mesh), and kept if the
+	# snapped point is still hidden.
 	for ring: float in [3.0, 6.0, 9.0, cover_search_radius]:
+		var snaps := 0
 		for i in 12:
 			var angle := TAU * i / 12.0
-			var candidate := global_position + Vector3(cos(angle), 0.0, sin(angle)) * ring
-			candidate = NavigationServer3D.map_get_closest_point(nav_map, candidate)
-			if candidate.distance_to(global_position) > cover_search_radius + 1.0:
+			var raw := global_position + Vector3(cos(angle), 0.0, sin(angle)) * ring
+			if not _hidden_from(space, raw, threat_eye):
 				continue
-			var query := PhysicsRayQueryParameters3D.create(candidate + Vector3.UP * 1.0, threat_eye)
-			query.exclude = [get_rid()]
-			var hit := space.intersect_ray(query)
-			if hit.is_empty() or not (hit["collider"] is StaticBody3D):
-				continue   # threat can see this spot
-			var d := candidate.distance_to(global_position)
-			if d < best_dist:
-				best_dist = d
+			var candidate := NavigationServer3D.map_get_closest_point(nav_map, raw)
+			snaps += 1
+			if candidate.distance_to(global_position) <= cover_search_radius + 1.0 and candidate.distance_to(raw) < 1.5 \
+					and _hidden_from(space, candidate, threat_eye):
 				_cover_point = candidate
-				found = true
-		if found:
-			return true
+				return true
+			if snaps >= 3:
+				break
 	return false
+
+
+func _hidden_from(space: PhysicsDirectSpaceState3D, spot: Vector3, threat_eye: Vector3) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(spot + Vector3.UP * 1.0, threat_eye)
+	query.exclude = [get_rid()]
+	var hit := space.intersect_ray(query)
+	return not hit.is_empty() and hit["collider"] is StaticBody3D
 
 
 func _set_crouch(value: bool) -> void:

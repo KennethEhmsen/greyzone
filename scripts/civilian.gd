@@ -190,23 +190,30 @@ func alarm(from: Vector3) -> void:
 
 ## Nearest reachable spot within HIDE_SEARCH that the threat can't see,
 ## preferring spots further from it. Otherwise just away from it.
+##
+## The spots are scored first and only the best few are snapped onto the
+## navigation mesh: on the big city mesh each snap is slow, and doing all 48
+## for every civilian in earshot of a shot stalled the game for a quarter
+## of a second.
 func _hiding_place(threat: Vector3) -> Vector3:
 	var nav_map := get_world_3d().navigation_map
-	var best := Vector3.ZERO
-	var best_score := INF
+	var spots: Array = []   # [score, point]
 	for ring: float in [4.0, 8.0, 14.0, HIDE_SEARCH]:
 		for i in 12:
 			var angle := TAU * i / 12.0
 			var p := global_position + Vector3(cos(angle), 0.0, sin(angle)) * ring
-			p = NavigationServer3D.map_get_closest_point(nav_map, p)
-			if _visible_from(p, threat):
-				continue
-			var score := p.distance_to(global_position) - p.distance_to(threat) * 0.5
-			if score < best_score:
-				best_score = score
-				best = p
-	if best_score < INF:
-		return best
+			spots.append([p.distance_to(global_position) - p.distance_to(threat) * 0.5, p])
+	spots.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var snaps := 0
+	for s: Array in spots:
+		if _visible_from(s[1], threat):
+			continue
+		var p := NavigationServer3D.map_get_closest_point(nav_map, s[1])
+		snaps += 1
+		if p.distance_to(s[1]) < 1.5 and not _visible_from(p, threat):
+			return p
+		if snaps >= 4:
+			break
 	var away := Vector3(global_position.x - threat.x, 0.0, global_position.z - threat.z).normalized()
 	return NavigationServer3D.map_get_closest_point(nav_map, global_position + away * 15.0)
 

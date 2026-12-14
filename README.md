@@ -424,6 +424,25 @@ trenches, village and road come from `tools/build_terrain.gd`.
 - The invisible `Ground/BattlefieldFloor` box under the flat area keeps the
   navigation mesh bake simple; keep it if you sculpt only outside the battlefield.
 
+## Benchmark
+
+`tools/benchmark.gd` plays the first seconds of one mission on each map and
+prints the average and 1% worst frame times, draw calls, nodes and meshes:
+
+```
+godot --path . -s tools/benchmark.gd                          # with the window: GPU and CPU
+godot --path . -s tools/benchmark.gd -- --quality 0 --seconds 20
+godot --path . -s tools/benchmark.gd -- --map 1               # 0 farmland, 1 city, 2 river, 3 rail
+```
+
+Results also go to `user://benchmark.txt` (Project > Open User Data Folder).
+Run it once on Low and once on High to see what the quality setting buys.
+
+Graphics quality now also sets how far small map props are drawn (crates,
+rubble, furniture: 50 m on Low up to 180 m on Ultra; bigger props further)
+and turns off the smallest props' shadows on Low. Soldiers, vehicles,
+breakable walls and building shells are always drawn. See `scripts/draw_distance.gd`.
+
 ## Windows build
 
 `export_presets.cfg` has a Windows and a Linux preset, so Project > Export works once
@@ -481,6 +500,7 @@ godot --headless --path . -s tests/city_missions_test.gd  # city Missions 7, 8, 
 godot --headless --path . -s tests/rail_test.gd       # rail junction map, Missions 17 to 20
 godot --headless --path . -s tests/city_test.gd       # 32 city, stairs, navigation and Tower Block checks
 godot --headless --path . -s tests/flow_test.gd       # 24 Next mission, loading screen, credits, mixer and subtitle checks
+godot --headless --path . -s tests/perf_test.gd       # 8 draw distance and no-stall checks on the city map
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -534,7 +554,7 @@ One pull request per batch:
 - [x] **1. Flow and UX:** "Next mission" on the results screen (opens the lobby on it), a loading screen with the briefing and a tip, a Credits page, version number and game icon, separate Effects / Music / Radio volume and a subtitles switch
 - [x] **2. Co-op sync:** enemy drones, mortars and armour go after any player, not just the host; civilians synced; Missions 3 to 20 check every player for objectives and show objective changes on every screen
 - [ ] **3. Audio:** music, and voiced radio for Missions 3 to 20
-- [ ] **4. Performance:** a benchmark run per map, draw distances by graphics quality
+- [x] **4. Performance:** a benchmark run per map, draw distances by graphics quality, and the city's quarter-second hitches fixed
 - [ ] **5. Release:** confirm the PSX characters' licence, store text and capsule art, itch.io demo build
 
 Setting rules: fictional places, units and factions only, and no real people.

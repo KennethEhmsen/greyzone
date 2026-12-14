@@ -150,6 +150,7 @@ static func apply_graphics(tree: SceneTree) -> void:
 		(sun as DirectionalLight3D).directional_shadow_max_distance = [80.0, 140.0, 200.0, 300.0][quality]
 	var g := grass_settings()
 	tree.call_group("grass", "set_quality", g.x, g.y)
+	DrawDistance.apply(tree, quality)
 
 
 ## Right-stick look for this frame, in radians: x is yaw, y is pitch.
