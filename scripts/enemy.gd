@@ -226,6 +226,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = move.z
 	move_and_slide()
 	var speed := _flat(get_real_velocity()).length()
+	_model.combat_ready = state != State.PATROL
 	if speed > 0.4:
 		_model.play_move(speed)
 	else:
@@ -457,10 +458,8 @@ func _set_crouch(value: bool) -> void:
 	if value == crouching:
 		return
 	crouching = value
-	# No crouch animation in the pack: sink and lean into cover instead.
-	var tw := create_tween().set_parallel()
-	tw.tween_property(_visual, "position:y", -0.45 if crouching else 0.0, 0.25)
-	tw.tween_property(_visual, "rotation:x", deg_to_rad(-14.0) if crouching else 0.0, 0.25)
+	# Knees bent and hips down (KneelModifier), the rifle stays at the shoulder.
+	_model.crouched = crouching
 
 
 func _target_valid() -> bool:

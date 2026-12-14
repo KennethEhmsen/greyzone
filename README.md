@@ -48,6 +48,7 @@ controller button by default; you can give them one there.
 | Right mouse | scope (rifle 4x, sniper 8x) | | |
 | B (hold) | binoculars (8x, can't fire) | | |
 | N | night vision goggles on/off (scopes and the drone camera go green too) | | |
+| Tab | squad orders menu (1 to 7 or D-pad + A) | | |
 | V or mouse wheel | sniper scope 8x / 12x / 18x | | |
 | R | reload | | |
 | 1 / 2 / 3 | rifle / launcher / sniper rifle | | |
@@ -95,7 +96,7 @@ Menus work with the D-pad or left stick and A. Settings has a controller look sp
 - **Kit:** 25 kit points to spend: sniper rifle 3, grenade 1, rocket 2, FPV
   drone 2, bomb-drop drone 3, bandage 1. The standard kit uses all 25; take
   fewer drones to carry more grenades, or leave the sniper rifle behind.
-- **Squad:** solo, one or two AI squad mates. **Difficulty** also sets the score multiplier.
+- **Squad:** solo, or a squad of 2 to 8 AI soldiers. A medic always comes along, and a second one from six up. **Difficulty** also sets the score multiplier.
 
 **Scoring** (the running total is in the top right during the mission; the
 results screen shows the breakdown and rank):
@@ -261,7 +262,8 @@ is rebaked. Loading the city takes a few seconds.
 - **Broadleaf trees:** the field and village trees are grown in code (`scripts/props/tree_builder.gd`): a crooked trunk forking into limbs and twigs, clumps of leaf cards (`tools/gen_leaves.py`) that shade like one round crown and sway in the wind. Six shapes, shared by every tree, under 900 triangles each.
 - **Mission 2: Hold the Line:** pick it on the main menu. It's dusk (a low orange sun, a darker sky, thicker haze) and you hold the trench against three waves of riflemen who come out of the village and push for the line (4, 6 and 7 of them, 15 s apart). The third wave brings an IFV down the track: knock it out with the launcher or a drone before it reaches the trench, or the line is broken and the mission fails.
 - **Checkpoints:** the start of the mission and every objective you reach are checkpoints. Killed, you can continue from the last one (three times per mission) with the kit you had there; the battle carries on where it was. The results screen names the mission and counts the checkpoints used.
-- **Squad mates:** two riflemen, Wolf Three and Wolf Four, go in with you (`scripts/friendly.gd`, `scenes/friendly.tscn`). They keep a spot behind you to either side, run to catch up, climb in and out of the trench over its walls (navigation links on layer 2 in `trench_segment.gd`), get low when you do and shoot any rifleman they can see, calling out contacts. Blue chevrons and names over their heads and blue armbands mark them. Enemies shoot at them too. Badly hit, one goes down: stand next to him and press H to patch him up with one of your bandages (4 s); leave him 90 s and he's lost.
+- **Squad mates:** 2 to 8 soldiers picked in the lobby (`Main.SQUAD`: Wolf Three to Wolf Eight, medics Doc and Patch; `scripts/friendly.gd`, `scenes/friendly.tscn`). They hold the rifle in both hands (a separate AK on a TwoBoneIK3D arm rig in `soldier_model.gd`, kneeling through `kneel_modifier.gd`) and keep it up while there's fighting. They move in a wedge that follows where you go, not where you look, so turning on the spot doesn't send them running round you, and they step out of your line of fire. In a fight each finds cover near his place, peeks out for 3 to 5 round bursts, reloads after 30 and calls contacts by clock direction. They climb in and out of trenches, hop low rims and get low when you do. Medics (white armbands) run to a downed mate and get him up in 5 s, and patch you up (+60) when you're under 60 % within 25 m. You can still patch a mate yourself with H. Left 90 s, a downed mate is lost.
+- **Squad orders (Tab):** opens an orders menu (`scripts/squad_orders.gd`): 1 Follow, 2 Hold, 3 Move there (where you look), 4 Flank left, 5 Flank right (the riflemen swing out about 28 m to the side of the enemy you look at), 6 Suppress (8 s of fire that pins the enemy there), 7 Regroup. Number keys or D-pad + A pick; the medics don't flank or suppress.
 - **Stamina:** sprinting and jumping tire you (8 s of sprint). Winded, you can't sprint until you've got a third of it back; a bar under the crosshair shows it.
 - **Vaulting:** jump at a waist-high wall, sandbags, a fence or a hay bale and you climb over it.
 - **Melee (T / right stick click):** a rifle-butt strike that drops a rifleman right in front of you.
@@ -492,6 +494,7 @@ godot --headless --path . -s tests/content_test.gd   # 18 vegetation, woods, sol
 godot --headless --path . -s tests/tactics_test.gd   # 20 enemy grenade, difficulty, lean and crater checks
 godot --headless --path . -s tests/nature_test.gd    # 19 sky, ground, grass, tree and graphics-quality checks
 godot --headless --path . -s tests/squad_test.gd     # 20 squad mate, stamina, vault and melee checks
+godot --headless --path . -s tests/squad_ai_test.gd  # 16 checks: squad of 8, wedge, medics, orders menu
 godot --headless --path . -s tests/campaign_test.gd  # 23 Mission 2, mission select and checkpoint checks
 godot --headless --path . -s tests/battlefield_test.gd # 24 weather, machine gunner, sniper, suppression and mortar checks
 godot --headless --path . -s tests/drones_test.gd     # 20 crater cover, bomber drone and thermal checks
@@ -592,6 +595,7 @@ pull requests. Phases:
   once (`user://story.cfg`); Extras in the menu replays them. Card player: `scripts/story_cards.gd`, texts: `scripts/story.gd`. Still to do: the
   lobby briefing map (S4) and the voices (S7, after the text is approved)
 - [ ] Phase 4, tutorial and accessibility (T1 to T3, A1 to A6)
+- [ ] Editor warnings on Kenneth's PC: the forest pack's materials ask for `res://textures/...` but the folder is `res://Textures/` (Plant JelloBush, Plant1, Bark1, Grassy Vegetation1: breaks on case-sensitive platforms), and a nested `project.godot` in `Blake- The adventurer` (Godot ignores that folder). Fix the paths and tidy the folder
 - [ ] Phase 5, Kenneth's play-test (P1 to P5), then visual pass (V) and Steam (C)
 
 Setting rules: fictional places, units and factions only, and no real people.

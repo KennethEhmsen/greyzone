@@ -9,7 +9,8 @@ extends Control
 const SCENE := "res://scenes/lobby.tscn"
 const GAME_SCENE := "res://scenes/main.tscn"
 const MENU_SCENE := "res://scenes/menu.tscn"
-const SQUAD_CHOICES: Array[String] = ["Solo", "1 squad mate", "2 squad mates"]
+## Option 0 is solo, option i is a squad of i + 1 (2 to 8, medic included).
+const SQUAD_CHOICES: Array[String] = ["Solo", "Squad of 2 (rifleman + medic)", "Squad of 3", "Squad of 4", "Squad of 5", "Squad of 6 (two medics)", "Squad of 7", "Squad of 8"]
 
 ## The mission to open the lobby on (the results screen's "Next mission");
 ## -1 picks the furthest open mission you haven't finished.
@@ -164,12 +165,14 @@ func _build_kit(parent: Container) -> void:
 		_refresh_kit())
 
 	col.add_child(HSeparator.new())
-	_squad = _option(col, "Squad", SQUAD_CHOICES, clampi(Main.squad_size, 0, 2))
+	Main.squad_size = squad_size_for(squad_choice_for(Main.squad_size))
+	_squad = _option(col, "Squad", SQUAD_CHOICES, squad_choice_for(Main.squad_size))
 	_squad.item_selected.connect(func(i: int) -> void:
-		Main.squad_size = i
+		Main.squad_size = squad_size_for(i)
 		_refresh_kit())
 	_squad_names = Label.new()
 	_squad_names.add_theme_color_override("font_color", Color(0.7, 0.72, 0.65))
+	_squad_names.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_squad_names)
 
 	var names: Array[String] = []
@@ -260,6 +263,16 @@ func _refresh_kit() -> void:
 	for m: Array in Main.SQUAD.slice(0, Main.squad_size):
 		mates.append(m[0])
 	_squad_names.text = ("With you: " + ", ".join(mates)) if mates else "Going in alone: nobody to revive you."
+
+
+## Squad size for lobby option `i`: 0 = solo, else i + 1.
+static func squad_size_for(i: int) -> int:
+	return 0 if i <= 0 else clampi(i + 1, Main.SQUAD_MIN, Main.SQUAD_MAX)
+
+
+## Lobby option for a squad size (1 rounds up to 2).
+static func squad_choice_for(size: int) -> int:
+	return 0 if size <= 0 else clampi(size, Main.SQUAD_MIN, Main.SQUAD_MAX) - 1
 
 
 static func first_open_mission() -> int:

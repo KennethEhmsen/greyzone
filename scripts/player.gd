@@ -83,6 +83,8 @@ const GRAVITY := 9.8
 
 var health := 100.0
 var controls_enabled := true
+## The squad orders menu is open: number keys pick an order, not a weapon.
+var orders_open := false
 var is_dead := false
 var crouching := false   ## true when crouched or prone (enemies find you harder to hit)
 var prone := false       ## Z / D-pad down: lie down and stay down
@@ -105,6 +107,22 @@ var slot := Slot.RIFLE
 var _throw_cooldown := 0.0
 var _throw_anim := 0.0   ## seconds the throwing arm is up (guns lowered)
 
+
+
+## Where you're looking (for the squad: stepping out of your line of fire).
+func aim_direction() -> Vector3:
+	return -camera.global_basis.z
+
+
+## The point you're looking at, up to `reach` metres (or that far along the
+## view if nothing is hit). Squad orders use it.
+func look_point(reach := 200.0) -> Vector3:
+	var from := camera.global_position
+	var to := from + aim_direction() * reach
+	var q := PhysicsRayQueryParameters3D.create(from, to)
+	q.exclude = [get_rid()]
+	var hit := get_world_3d().direct_space_state.intersect_ray(q)
+	return hit["position"] if not hit.is_empty() else to
 
 func _ready() -> void:
 	add_to_group("player")
@@ -179,7 +197,9 @@ func _process(delta: float) -> void:
 			head.rotation.x = clampf(head.rotation.x - look.y, deg_to_rad(-85.0), deg_to_rad(85.0))
 		if Input.is_action_just_pressed("switch_weapon"):
 			next_weapon()
-		if Input.is_action_just_pressed("weapon_rifle"):
+		if orders_open:
+			pass
+		elif Input.is_action_just_pressed("weapon_rifle"):
 			select(Slot.RIFLE)
 		elif Input.is_action_just_pressed("weapon_launcher"):
 			select(Slot.LAUNCHER)

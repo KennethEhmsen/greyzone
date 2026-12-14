@@ -8,10 +8,22 @@ const MapScene := preload("res://scenes/maps/farmland_village.tscn")   ## Missio
 const PlayerScene := preload("res://scenes/player.tscn")
 const EnemyScene := preload("res://scenes/enemy.tscn")
 const FriendlyScene := preload("res://scenes/friendly.tscn")
-## Your squad: [callsign, spot next to you in your local space (+Z behind)].
-const SQUAD := [["Wolf Three", Vector3(-3, 0, 3)], ["Wolf Four", Vector3(3, 0, 4)]]
+## Your squad: [callsign, place in the wedge behind you (+Z behind), role].
+## The lobby takes the first N (2 to 8). A medic always comes along; a second one joins from six up.
+const SQUAD := [
+	["Wolf Three", Vector3(-3.5, 0, 3.5), Friendly.Role.RIFLEMAN],
+	["Doc", Vector3(0.5, 0, 7.5), Friendly.Role.MEDIC],
+	["Wolf Four", Vector3(3.5, 0, 4.5), Friendly.Role.RIFLEMAN],
+	["Wolf Five", Vector3(-7.0, 0, 7.0), Friendly.Role.RIFLEMAN],
+	["Wolf Six", Vector3(7.0, 0, 8.0), Friendly.Role.RIFLEMAN],
+	["Patch", Vector3(-1.5, 0, 11.0), Friendly.Role.MEDIC],
+	["Wolf Seven", Vector3(-10.5, 0, 10.5), Friendly.Role.RIFLEMAN],
+	["Wolf Eight", Vector3(10.5, 0, 11.5), Friendly.Role.RIFLEMAN],
+]
+const SQUAD_MIN := 2
+const SQUAD_MAX := 8
 static var squad_enabled := true   ## tests that need a quiet field turn the squad off
-static var squad_size := 2          ## how many squad mates come along (picked in the lobby)
+static var squad_size := 3          ## how many squad mates come along (0 = solo, else 2 to 8; picked in the lobby)
 const EnemyDroneScene := preload("res://scenes/enemy_drone.tscn")
 const FpvDroneScene := preload("res://scenes/fpv_drone.tscn")
 const HudScript := preload("res://scripts/hud.gd")
@@ -76,6 +88,7 @@ var enemies_alive := 0
 var mission: Mission
 var kills := 0
 var squad: Array[Friendly] = []
+var squad_orders: SquadOrders
 var enemies_total := 0
 ## Checkpoint: where and with what you come back after being killed.
 const CONTINUES := 3
@@ -163,10 +176,16 @@ func _ready() -> void:
 			var f: Friendly = FriendlyScene.instantiate()
 			f.callsign = m[0]
 			f.slot_offset = m[1]
+			f.role = m[2]
 			f.leader = player
-			f.position = player.position + Vector3(signf(m[1].x) * 2.2, 0, 0.3)   # beside you in the trench
+			f.position = player.position + Vector3(m[1].x * 0.65, 0, 0.3 + maxf(m[1].z - 5.0, 0.0) * 0.3)   # beside you in the trench
 			add_child(f)
 			squad.append(f)
+		if not squad.is_empty():
+			squad_orders = SquadOrders.new()
+			squad_orders.player = player
+			squad_orders.squad = squad
+			add_child(squad_orders)
 
 	catalog_index = Mission.selected
 	for p: Vector3 in (ENEMY_SPAWNS if mission_id == 0 else []):
