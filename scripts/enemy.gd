@@ -266,6 +266,7 @@ func _shoot() -> void:
 	_shot_timer = randf_range(0.45, 1.1)
 	_muzzle.light_energy = 3.0
 	_model.play_shot()
+	Civilian.alarm_near(get_tree(), global_position, 70.0)
 	Sounds.play_3d(get_parent() as Node3D, Sounds.ENEMY_SHOTS.pick_random(), _muzzle.global_position, 0.0, 0.08)
 	if not _can_see(_target):
 		return

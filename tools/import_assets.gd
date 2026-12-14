@@ -11,6 +11,13 @@ extends SceneTree
 ## binary materials point at a gun texture that isn't in the pack, so they are
 ## rewritten as text materials, and the scene is resaved so its meshes use the
 ## current surface format.
+##
+## PSX characters (Characters_psx 1.2 and Extras 01): the rigged Mixamo FBX
+## files in assets/psx_characters/source are imported with a bone map
+## (mixamo_bone_map.tres, set in their .import files) that renames the bones
+## to Godot's humanoid profile, so Blake's animations play on them. Each one
+## is baked to assets/psx_characters/<name>.scn: skeleton, skinned mesh and a
+## pixel-crisp material, no FBX needed at runtime.
 
 const SRC := "res://assets/foliage/models/"
 const OUT := "res://assets/foliage/meshes/"
@@ -50,6 +57,10 @@ var _materials := {}
 
 func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT))
+	if OS.get_cmdline_user_args().has("psx"):
+		_psx()
+		quit()
+		return
 	for file: String in MODELS:
 		var scene: Node = load(SRC + file).instantiate()
 		var mi: MeshInstance3D = scene.find_children("*", "MeshInstance3D", true, false)[0]
@@ -60,6 +71,7 @@ func _initialize() -> void:
 		scene.free()
 	_blake()
 	_quaternius()
+	_psx()
 	quit()
 
 
@@ -223,3 +235,49 @@ func _blake() -> void:
 	f.store_string(text)
 	f.close()
 	print("Blake: text materials, scene resaved")
+
+
+const PSX_SRC := "res://assets/psx_characters/source/"
+const PSX_OUT := "res://assets/psx_characters/"
+
+
+func _psx() -> void:
+	if not DirAccess.dir_exists_absolute(PSX_SRC):
+		return
+	for file in DirAccess.get_files_at(PSX_SRC):
+		if not file.ends_with(".fbx"):
+			continue
+		var name := file.get_basename()
+		var src: Node = load(PSX_SRC + file).instantiate()
+		var src_skel: Skeleton3D = src.find_children("*", "Skeleton3D", true, false)[0]
+		var src_mesh: MeshInstance3D = src_skel.find_children("*", "MeshInstance3D", true, false)[0]
+		var root := Node3D.new()
+		root.name = name
+		var skel := src_skel.duplicate() as Skeleton3D
+		for child in skel.get_children():
+			skel.remove_child(child)
+			child.free()
+		skel.name = "GeneralSkeleton"
+		root.add_child(skel)
+		skel.owner = root
+		skel.unique_name_in_owner = true
+		var mi := MeshInstance3D.new()
+		mi.name = "Body"
+		mi.mesh = src_mesh.mesh
+		mi.skin = src_mesh.skin
+		mi.transform = src_mesh.transform
+		skel.add_child(mi)
+		mi.owner = root
+		mi.skeleton = NodePath("..")
+		var mat := StandardMaterial3D.new()
+		mat.albedo_texture = load(PSX_SRC + name + ".png")
+		mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+		mat.roughness = 0.9
+		mi.material_override = mat
+		var packed := PackedScene.new()
+		packed.pack(root)
+		var path := PSX_OUT + name + ".scn"
+		ResourceSaver.save(packed, path)
+		print("%s -> %s" % [file, path])
+		root.free()
+		src.free()
