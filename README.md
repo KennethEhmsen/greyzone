@@ -460,8 +460,22 @@ and keep farmland coordinates as fallbacks.
 | 9 Tower Block, 10 Supply Run | the city (city.tscn) | big |
 | 11 Hospital | m11_clinic: walled clinic compound, mortuary, ambulance bays | close |
 | 12 The Square | m12_square: town hall, memorial, church, three streets north | medium |
+| 13 Silent Crossing | the river map (river_valley) | medium |
+| 14 The Bridge | m14_river_bridge: wide river, road bridge, water mill, pine woods | medium |
+| 15 Drone Hunters | m15_deep_forest: 1.2 km forest, tracks, firebreak, lodge, sawmill, fire tower | big |
+| 16 Forest Road | m16_forest_road: winding road, timber yard, knoll over the bend, river bridge | medium |
 
 Buildings on these maps are `CityBuilding`s found by name (`building("Clinic")`).
+A spec can have a river (`river_z(x)`, `cut_river()`, `bridge_x`, `road`):
+the builder adds `RiverWater` and a `RiverBridge` for it, and missions ask
+`river_z()`, `bridge_x()` and `road_points()` instead of RiverLayout.
+
+Navigation: `nav_cell` must be 0.25 or 0.5. With those the 128 m tiles and
+the 1 m border are whole cells and exact in binary, so the tiles' seam edges
+match and join without edge connections (which took 19 s to sync on the
+forest). Check a map with `tools/check_map_paths.gd -- <id>`. Agents search
+up to 32768 polygons per path (the forest has ~100k).
+
 Navigation tiles include every prop and building floor (each node's colliders
 are parsed on their own and merged; parsing straight into one source keeps
 only the last node).

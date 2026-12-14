@@ -25,7 +25,7 @@ var map_area := Rect2(-170, -270, 340, 340)
 var aid_post := Vector3(0, 0, 14)
 ## Where the navigation mesh goes (keep it to where the fighting is).
 var nav_bounds := AABB(Vector3(-160, -6, -260), Vector3(320, 50, 320))
-var nav_cell := 0.3
+var nav_cell := 0.25   ## 0.25 or 0.5 only (see GenLevel: tiles join exactly)
 var fog_density := 0.0025
 ## Woods: trees inside `woods_area` (thinned by tree_density()), more on the
 ## hills `woods_depth` around it.
@@ -41,6 +41,16 @@ var markers := {}
 var clearings: Array = []
 ## Sunflower fields (x/z Rect2s), drawn by GenCrops at run time.
 var crops: Array = []
+## A river across the map, west to east (see river_z()); none by default.
+var river_half_width := 9.0
+var river_bank := 7.0          ## metres over which the bank slopes down
+var water_level := -1.2
+var river_bed := -2.2
+var ford_x := NAN              ## knee deep here (NAN: no ford)
+var bridge_x := NAN            ## a RiverBridge carries the road over here
+var bridge_deck := 0.9
+## The main road, as x/z points from its far (enemy) end to its home end.
+var road: Array[Vector2] = []
 
 
 static func load_spec(spec_id: String) -> MapSpec:
@@ -63,6 +73,31 @@ func mud(_x: float, _z: float) -> float:
 ## 0..1: how likely a tree is to grow here (1 = wherever there's room).
 func tree_density(_x: float, _z: float) -> float:
 	return 1.0
+
+
+## The river's centre line (z) at x, or NAN where the map has no river.
+func river_z(_x: float) -> float:
+	return NAN
+
+
+func has_river() -> bool:
+	return not is_nan(river_z(0.0))
+
+
+## `h` (dry ground) with the river's bed and banks cut in.
+func cut_river(h: float, x: float, z: float) -> float:
+	var rz := river_z(x)
+	if is_nan(rz):
+		return h
+	var off := absf(z - rz)
+	if off >= river_half_width + river_bank:
+		return h
+	var bed := river_bed
+	if not is_nan(ford_x):
+		bed = lerpf(river_bed, water_level - 0.35, 1.0 - smoothstep(6.0, 14.0, absf(x - ford_x)))
+	var t := smoothstep(river_half_width - 2.0, river_half_width + river_bank, off)
+	var bank_top := minf(h, water_level + 1.6)
+	return lerpf(bed, lerpf(bank_top, h, smoothstep(river_half_width + 2.0, river_half_width + river_bank, off)), t)
 
 
 ## Puts the houses, trenches, wrecks and so on into the map.

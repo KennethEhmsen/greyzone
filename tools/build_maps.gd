@@ -139,6 +139,16 @@ func _scene(spec: MapSpec) -> void:
 	for spot_name: String in spec.markers:
 		b.marker(spot_name, spec.markers[spot_name])
 
+	if spec.has_river():
+		var water := RiverWater.new()
+		water.name = "River"
+		water.spec_id = spec.id
+		b.add(scene_root, water)
+		if not is_nan(spec.bridge_x):
+			var bridge := RiverBridge.new()
+			bridge.name = "Bridge"
+			bridge.spec_id = spec.id
+			b.add(scene_root, bridge)
 	if not spec.crops.is_empty():
 		var crops := GenCrops.new()
 		crops.name = "Crops"

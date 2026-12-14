@@ -154,11 +154,12 @@ func _ready() -> void:
 	city = map as CityLevel
 	TacticalMap.area = map.get("map_area") if map.get("map_area") is Rect2 else TacticalMap.AREA
 	TacticalMap.aid_post = map.get("aid_post") if map.get("aid_post") is Vector3 else TacticalMap.AID_POST
-	# Where you start: the mission's choice, else the map's, else the farmland trench.
+	# Where you start: a generated map's own start (it was laid out for its
+	# mission), else the mission's choice, else the map's, else the trench.
 	var start := PLAYER_SPAWN
 	if map.get("player_start") is Vector3:
 		start = map.get("player_start")
-	if director and director.player_start is Vector3:
+	if director and director.player_start is Vector3 and not (map is GenLevel):
 		start = director.player_start
 
 	hud = HudScript.new()
@@ -166,7 +167,7 @@ func _ready() -> void:
 
 	player = PlayerScene.instantiate()
 	player.position = start
-	if map is GenLevel and not (director and director.player_start is Vector3):
+	if map is GenLevel:
 		player.rotation.y = (map as GenLevel).start_yaw
 	if city and not (director and director.player_start is Vector3):
 		player.transform = city.player_spawn()

@@ -23,7 +23,7 @@ func _init() -> void:
 	map_area = Rect2(-360, -620, 720, 720)
 	aid_post = Vector3(0, 0, 24)
 	nav_bounds = AABB(Vector3(-300, -25, -500), Vector3(600, 80, 540))
-	nav_cell = 0.4
+	nav_cell = 0.5
 	fog_density = 0.0022
 	woods_area = Rect2(-420, -700, 840, 780)
 	woods_trees = 2600

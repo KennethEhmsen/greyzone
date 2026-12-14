@@ -17,7 +17,7 @@ extends Level
 ## Your home line: "back to the trench" means in here (x/z).
 @export var home_rect := Rect2(-45, -3, 90, 7)
 @export var tile_size := 128.0
-@export var nav_cell := 0.3
+@export var nav_cell := 0.25
 ## Pre-baked navigation tiles (tools/build_maps.gd saves them here as
 ## nav_<x>_<z>.res), so the map loads without baking. Tiles missing there
 ## are baked on load.
@@ -41,14 +41,19 @@ func _ready() -> void:
 	var start := Time.get_ticks_msec()
 	var map := get_world_3d().navigation_map
 	NavigationServer3D.map_set_cell_size(map, nav_cell)
+	# Edges are matched on a grid this fraction of a cell; finer than the
+	# default so the many short edges round tree trunks don't collide.
+	NavigationServer3D.map_set_merge_rasterizer_cell_scale(map, 0.01)
 	NavigationServer3D.map_set_use_async_iterations(map, false)
 	var source: NavigationMeshSourceGeometryData3D = null
 	for tile in _all_tiles():
 		var region := NavigationRegion3D.new()
 		region.name = "Nav_%d_%d" % [tile.x, tile.y]
-		# Over uneven ground the seams don't share vertices exactly, so tiles
-		# join by edge connections (few tiles, so it stays quick).
-		region.use_edge_connections = true
+		# Tiles join where their seam edges match exactly, which needs a cell
+		# size that's a power of two (0.25 or 0.5: exact in binary, and the
+		# 1 m border and 128 m tile are whole cells). Edge connections would
+		# join them too, but took 19 s to sync on a 90-tile forest.
+		region.use_edge_connections = false
 		add_child(region)
 		# Ready on the next map update, not a few frames later, so people the
 		# mission places in start() land on the floors they're meant for.
@@ -74,6 +79,16 @@ func _ready() -> void:
 
 func _tile_path(tile: Vector2i) -> String:
 	return "" if nav_dir == "" else nav_dir.path_join("nav_%d_%d.res" % [tile.x, tile.y])
+
+
+var _spec: MapSpec
+
+
+## This map's spec (its river, road and ground), loaded once.
+func get_spec() -> MapSpec:
+	if _spec == null and spec_id != "":
+		_spec = MapSpec.load_spec(spec_id)
+	return _spec
 
 
 ## A named spot from the map ("Markers" children), on the ground.

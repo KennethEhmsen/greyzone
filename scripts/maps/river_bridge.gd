@@ -14,6 +14,9 @@ const PARAPET := 0.9
 const PIER_GAP := 7.0      ## piers this far either side of the river's centre
 const REACH := 21.0        ## ends this far either side
 
+## A generated map's spec to follow instead of RiverLayout ("" = the river map).
+@export var spec_id := ""
+
 var is_destroyed := false
 var span_mid := Vector3.ZERO   ## middle of the span, on the deck (world)
 var _span: Node3D
@@ -35,14 +38,15 @@ func _ready() -> void:
 func _build() -> void:
 	for c in get_children():
 		c.queue_free()
+	var spec := MapSpec.load_spec(spec_id) if spec_id != "" else null
 	var hills := RiverLayout.noise()
-	var x := RiverLayout.BRIDGE_X
-	var rz := RiverLayout.river_z(x)
+	var x := spec.bridge_x if spec else RiverLayout.BRIDGE_X
+	var rz := spec.river_z(x) if spec else RiverLayout.river_z(x)
 	var z_s := rz + REACH
 	var z_n := rz - REACH
-	var h_s := RiverLayout.height(x, z_s, hills)
-	var h_n := RiverLayout.height(x, z_n, hills)
-	var deck := maxf(RiverLayout.BRIDGE_DECK, maxf(h_s, h_n) + 0.2)
+	var h_s := spec.height(x, z_s) if spec else RiverLayout.height(x, z_s, hills)
+	var h_n := spec.height(x, z_n) if spec else RiverLayout.height(x, z_n, hills)
+	var deck := maxf(spec.bridge_deck if spec else RiverLayout.BRIDGE_DECK, maxf(h_s, h_n) + 0.2)
 	var s_end := Vector3(x, h_s - 0.1, z_s)
 	var s_pier := Vector3(x, deck, rz + PIER_GAP)
 	var n_pier := Vector3(x, deck, rz - PIER_GAP)
@@ -53,7 +57,7 @@ func _build() -> void:
 	_span = _slab("Span", s_pier, n_pier)
 	for p: Vector3 in [s_pier, n_pier]:
 		var top := p.y - DECK
-		var bottom := RiverLayout.BED - 0.5
+		var bottom := (spec.river_bed if spec else RiverLayout.BED) - 0.5
 		_box(self, "Pier", Vector3(WIDTH * 0.6, top - bottom, 1.4), Vector3(p.x, (top + bottom) / 2.0, p.z) - global_position, Vector3.ZERO, _dark, true)
 
 
@@ -109,11 +113,13 @@ func blow() -> void:
 	if _span:
 		_span.queue_free()
 		_span = null
-	var rz := RiverLayout.river_z(RiverLayout.BRIDGE_X)
+	var rz := span_mid.z
+	var bx := span_mid.x
+	var bed := MapSpec.load_spec(spec_id).river_bed if spec_id != "" else RiverLayout.BED
 	for side in [-1.0, 1.0]:
 		# Each half hangs from its pier and slopes down into the water.
-		var hinge := Vector3(RiverLayout.BRIDGE_X, span_mid.y, rz + side * PIER_GAP)
-		var tip := Vector3(RiverLayout.BRIDGE_X + side * 0.8, RiverLayout.BED + 0.6, rz + side * 0.8)
+		var hinge := Vector3(bx, span_mid.y, rz + side * PIER_GAP)
+		var tip := Vector3(bx + side * 0.8, bed + 0.6, rz + side * 0.8)
 		var body := StaticBody3D.new()
 		body.name = "Broken"
 		add_child(body)

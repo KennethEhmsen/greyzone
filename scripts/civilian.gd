@@ -81,6 +81,7 @@ func _ready() -> void:
 	_agent = NavigationAgent3D.new()
 	_agent.path_desired_distance = 0.6
 	_agent.target_desired_distance = 0.8
+	_agent.path_search_max_polygons = 32768   # the big forest maps have ~100k
 	add_child(_agent)
 	_model = CivilianModel.new()
 	_model.character = character if character != "" else _pick_character()

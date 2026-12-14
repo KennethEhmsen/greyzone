@@ -113,7 +113,7 @@ func _run() -> void:
 	d._armour_timer = 0.0
 	d.tick(0.1)
 	_check(d.tanks.size() == 2 and d.tanks[0].advance_to is Vector3, "a tank and an IFV come down the road")
-	main.player.global_position = Vector3(RiverLayout.BRIDGE_X, 1.5, d._rz + 30.0)
+	main.player.global_position = d.ground(Vector3(d._bx, 0, d._rz + 30.0)) + Vector3.UP * 0.5
 	d.tick(0.1)
 	_check(d.bridge.is_destroyed, "back on the south bank, the charges go off")
 	await _frames(5)
@@ -137,7 +137,7 @@ func _run() -> void:
 	var fix: Vector3 = d.signal_fix()
 	var nearest: Vector3 = d.masts[1].global_position
 	_check(fix.distance_to(d.masts[0].global_position) < 80.0 or fix.distance_to(nearest) < 80.0, "the finder points roughly at the nearest team")
-	main.player.global_position = d.masts[0].global_position + Vector3(10, 0.5, 0)
+	main.player.global_position = d.ground(d.masts[0].global_position + Vector3(10, 0, 0)) + Vector3.UP * 0.5
 	_check((d.signal_fix() as Vector3).distance_to(d.masts[0].global_position) < 1.0, "and right at it up close")
 	d._drone_timer = 0.0
 	var drones_before := get_nodes_in_group("enemy_drone").size()
@@ -156,7 +156,7 @@ func _run() -> void:
 	main = await _new_main(15)
 	d = main.director
 	_check(d.vehicles.size() == 4 and not d._rolling, "Mission 16: a four-vehicle column waits to roll")
-	main.player.global_position = d.AMBUSH + Vector3(0, 1.0, 0)
+	main.player.global_position = d.ground(d.ambush) + Vector3.UP * 0.5
 	await _frames(3)
 	_check(main.mission.index == 1, "in position at the bend")
 	d._start_timer = 0.0

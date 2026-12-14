@@ -295,6 +295,43 @@ func numbered(prefix: String, fallback: Array[Vector3]) -> Array[Vector3]:
 	return out if not out.is_empty() else fallback
 
 
+## The river on this map: its centre z at x (the river map's, unless a
+## generated map has its own).
+func river_z(x: float) -> float:
+	var sp := _river_spec()
+	return sp.river_z(x) if sp else RiverLayout.river_z(x)
+
+
+func river_half_width() -> float:
+	var sp := _river_spec()
+	return sp.river_half_width if sp else RiverLayout.RIVER_HALF_WIDTH
+
+
+## Where the road bridge crosses the river (x).
+func bridge_x() -> float:
+	var sp := _river_spec()
+	return sp.bridge_x if sp and not is_nan(sp.bridge_x) else RiverLayout.BRIDGE_X
+
+
+## The forest road, far end first (x/z).
+func road_points() -> Array[Vector2]:
+	var sp := level().get_spec() if level() else null
+	if sp and not sp.road.is_empty():
+		return sp.road
+	var out: Array[Vector2] = []
+	for i in range(RiverLayout.ROAD.size() - 1, -1, -1):
+		out.append(RiverLayout.ROAD[i])
+	return out
+
+
+func _river_spec() -> MapSpec:
+	var gl := level()
+	if gl == null:
+		return null
+	var sp := gl.get_spec()
+	return sp if sp and sp.has_river() else null
+
+
 ## All spots whose names start with `prefix` ("Patrol" -> Patrol1, Patrol2...).
 func spots(prefix: String) -> Array[Vector3]:
 	var out: Array[Vector3] = []

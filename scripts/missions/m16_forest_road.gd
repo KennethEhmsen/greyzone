@@ -38,12 +38,15 @@ func setup(_m: Main) -> void:
 	armour_total = 2
 
 
+var ambush := AMBUSH
+
+
 func start() -> void:
+	ambush = spot("Ambush", AMBUSH)
 	_terrain = main.find_child("Terrain3D", true, false)
-	var road := RiverLayout.ROAD
-	for i in range(road.size() - 1, 0, -1):   # west end first
-		path.append(Vector3(road[i].x, 0, road[i].y))
-	path.append(Vector3(RiverLayout.BRIDGE_X, 0, RiverLayout.river_z(RiverLayout.BRIDGE_X) - 24.0))
+	for p in road_points():   # far end first
+		path.append(Vector3(p.x, 0, p.y))
+	path.append(Vector3(bridge_x(), 0, river_z(bridge_x()) - 24.0))
 	# Trim to the bridge's north end: the last two road points are south of it.
 	while path.size() > 2 and path[path.size() - 2].z > path[path.size() - 1].z:
 		path.remove_at(path.size() - 2)
@@ -63,7 +66,7 @@ func start() -> void:
 		progress.append(-GAP * i)
 		_place_on_path(i)
 	# Sawmill guards near the end of the road.
-	for p: Vector3 in [Vector3(60, 2, -170), Vector3(50, 2, -160), Vector3(70, 2, -180)]:
+	for p in numbered("Mill", [Vector3(60, 2, -170), Vector3(50, 2, -160), Vector3(70, 2, -180)]):
 		enemy(p, Enemy.Role.RIFLEMAN, "mill", 0.0)
 
 
@@ -157,11 +160,11 @@ func spring() -> void:
 func objective_met(s: int) -> bool:
 	match s:
 		0:
-			return halted or any_player(func(p: Vector3) -> bool: return Vector2(p.x - AMBUSH.x, p.z - AMBUSH.z).length() < 10.0)
+			return halted or any_player(func(p: Vector3) -> bool: return Vector2(p.x - ambush.x, p.z - ambush.z).length() < 10.0)
 		1:
 			return destroyed_count() == vehicles.size()
 		2:
-			return every_player(func(p: Vector3) -> bool: return p.z > RiverLayout.river_z(p.x) + RiverLayout.RIVER_HALF_WIDTH + 4.0)
+			return every_player(func(p: Vector3) -> bool: return p.z > river_z(p.x) + river_half_width() + 4.0)
 	return false
 
 
@@ -173,9 +176,9 @@ func on_objective(s: int) -> void:
 func objective_position(s: int) -> Variant:
 	match s:
 		0:
-			return AMBUSH
+			return ambush
 		1:
 			for v in vehicles:
 				if not _dead(v):
 					return v.global_position
-	return Vector3(RiverLayout.BRIDGE_X, 0, RiverLayout.river_z(RiverLayout.BRIDGE_X) + 25.0)
+	return Vector3(bridge_x(), 0, river_z(bridge_x()) + 25.0)
