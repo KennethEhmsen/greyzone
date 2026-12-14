@@ -79,9 +79,10 @@ breakout behind a friendly IFV. Co-op works in the demo."*
 
 ## Before release
 
-- [ ] Confirm the PSX character packs (Characters_psx 1.2, Extras 01) allow
-      commercial use: they came without a licence file. Check the store page
-      they were bought from, or swap them for packs with a clear licence.
+- [x] PSX character packs (Characters_psx 1.2, Extras 01) by Elbolilloduro,
+      https://elbolilloduro.itch.io/characters-psx: commercial use allowed,
+      no attribution required, the models may not be re-uploaded as assets
+      (checked 14 Dec 2026). Keep the repo private.
 - [ ] Run `tools/benchmark.gd` on a low-end and a mid-range PC; set the
       system requirements from it.
 - [ ] Music and voiced radio for Missions 3 to 20.

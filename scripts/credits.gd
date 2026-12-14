@@ -22,7 +22,7 @@ const LINES: Array = [
 	["Guns and tank wrecks", "Quaternius (CC0)"],
 	["Forest vegetation", "Renard Noir (MIT)"],
 	["Ground textures", "ambientCG (CC0)"],
-	["PSX characters", "Characters_psx 1.2 and Extras 01"],
+	["PSX characters", "Elbolilloduro"],
 	["Explosions and fire (PYROLUX Lite)", "gennai"],
 	["", ""],
 	["SOUND", ""],
