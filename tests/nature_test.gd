@@ -93,5 +93,23 @@ func _run() -> void:
 	_check(aabb.size.y * model.scale.y > tree.height * 0.85 and aabb.size.y * model.scale.y < tree.height * 1.25, "each as tall as its height setting")
 	_check(tree.find_children("*", "StaticBody3D", true, false).size() > 0, "with a trunk you can take cover behind")
 
+	# Graphics quality.
+	var saved_q := GameSettings.quality
+	GameSettings.quality = 0
+	GameSettings.apply_graphics(self)
+	await _frames(3)
+	var sun: DirectionalLight3D = main.find_child("Sun", true, false)
+	_check(is_equal_approx(grass.radius, 18.0) and not env.ssao_enabled and sun.directional_shadow_max_distance < 100.0,
+			"Low quality: less grass, shorter shadows, no ambient occlusion")
+	_check(grass.chunk_count() < 30, "and the grass is replanted thinner (%d chunks)" % grass.chunk_count())
+	GameSettings.quality = 3
+	GameSettings.render_scale = 0.75
+	GameSettings.apply_graphics(self)
+	await _frames(3)
+	_check(is_equal_approx(grass.radius, 50.0) and env.ssao_enabled and is_equal_approx(root.scaling_3d_scale, 0.75), "Ultra and a 75% render scale apply straight away")
+	GameSettings.quality = saved_q
+	GameSettings.render_scale = 1.0
+	GameSettings.apply_graphics(self)
+
 	print("\n%s: %d failure(s)" % ["OK" if _failures == 0 else "FAILED", _failures])
 	quit(1 if _failures else 0)

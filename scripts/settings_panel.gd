@@ -12,55 +12,86 @@ var _fov: HSlider
 var _difficulty: OptionButton
 var _volume: HSlider
 var _fullscreen: CheckButton
+var _quality: OptionButton
+var _scale: HSlider
+var _max_fps: OptionButton
+var _vsync: CheckButton
+var _show_fps: CheckButton
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(520, 0)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
-	add_child(box)
+	custom_minimum_size = Vector2(900, 0)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 14)
+	add_child(outer)
 
 	var title := Label.new()
 	title.text = "SETTINGS"
 	title.add_theme_font_size_override("font_size", 28)
-	box.add_child(title)
+	outer.add_child(title)
 
-	var dl := Label.new()
-	dl.text = "Difficulty"
-	box.add_child(dl)
-	_difficulty = OptionButton.new()
-	for n in GameSettings.DIFFICULTY_NAMES:
-		_difficulty.add_item(n)
-	_difficulty.selected = GameSettings.difficulty
-	_difficulty.custom_minimum_size = Vector2(0, 36)
-	_difficulty.item_selected.connect(func(_i: int) -> void: _apply())
-	box.add_child(_difficulty)
-	Sounds.hook_button(_difficulty)
+	var columns := HBoxContainer.new()
+	columns.add_theme_constant_override("separation", 40)
+	outer.add_child(columns)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	columns.add_child(box)
+	var video := VBoxContainer.new()
+	video.add_theme_constant_override("separation", 10)
+	video.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	columns.add_child(video)
 
+	# Left: game, controls, sound.
+	_difficulty = _options(box, "Difficulty", GameSettings.DIFFICULTY_NAMES, GameSettings.difficulty)
 	_sens = _slider(box, "Mouse sensitivity", 0.0005, 0.006, 0.0001, GameSettings.mouse_sensitivity)
 	_stick = _slider(box, "Controller look speed", 60.0, 360.0, 5.0, GameSettings.stick_sensitivity)
-	_invert = CheckButton.new()
-	_invert.text = "Invert look (up/down)"
-	_invert.button_pressed = GameSettings.invert_y
-	_invert.toggled.connect(func(_on: bool) -> void: _apply())
-	box.add_child(_invert)
-	_fov = _slider(box, "Field of view", 60.0, 100.0, 1.0, GameSettings.fov)
+	_invert = _check(box, "Invert look (up/down)", GameSettings.invert_y)
 	_volume = _slider(box, "Volume", 0.0, 1.0, 0.01, GameSettings.master_volume)
 
-	_fullscreen = CheckButton.new()
-	_fullscreen.text = "Fullscreen"
-	_fullscreen.button_pressed = GameSettings.fullscreen
-	_fullscreen.toggled.connect(func(_on: bool) -> void: _apply())
-	box.add_child(_fullscreen)
-	Sounds.hook_button(_invert)
-	Sounds.hook_button(_fullscreen)
+	# Right: video.
+	_quality = _options(video, "Graphics quality (grass, shadows, ambient occlusion)", GameSettings.QUALITY_NAMES, GameSettings.quality)
+	_scale = _slider(video, "Render scale (lower is faster)", 0.5, 1.0, 0.05, GameSettings.render_scale)
+	_fov = _slider(video, "Field of view", 60.0, 100.0, 1.0, GameSettings.fov)
+	var fps_names: Array[String] = []
+	for f in GameSettings.MAX_FPS_CHOICES:
+		fps_names.append("No limit" if f == 0 else "%d" % f)
+	_max_fps = _options(video, "Frame rate limit", fps_names, maxi(GameSettings.MAX_FPS_CHOICES.find(GameSettings.max_fps), 0))
+	_fullscreen = _check(video, "Fullscreen", GameSettings.fullscreen)
+	_vsync = _check(video, "V-sync", GameSettings.vsync)
+	_show_fps = _check(video, "Show FPS", GameSettings.show_fps)
 
 	var back := Button.new()
 	back.text = "Back"
 	back.custom_minimum_size = Vector2(0, 44)
 	back.pressed.connect(close)
-	box.add_child(back)
+	outer.add_child(back)
 	Sounds.hook_button(back)
+
+
+func _options(parent: Container, label: String, names: Array[String], selected: int) -> OptionButton:
+	var l := Label.new()
+	l.text = label
+	parent.add_child(l)
+	var o := OptionButton.new()
+	for n in names:
+		o.add_item(n)
+	o.selected = selected
+	o.custom_minimum_size = Vector2(0, 36)
+	o.item_selected.connect(func(_i: int) -> void: _apply())
+	parent.add_child(o)
+	Sounds.hook_button(o)
+	return o
+
+
+func _check(parent: Container, label: String, on: bool) -> CheckButton:
+	var c := CheckButton.new()
+	c.text = label
+	c.button_pressed = on
+	c.toggled.connect(func(_on: bool) -> void: _apply())
+	parent.add_child(c)
+	Sounds.hook_button(c)
+	return c
 
 
 func _slider(parent: Container, label: String, lo: float, hi: float, step: float, value: float) -> HSlider:
@@ -86,6 +117,11 @@ func _apply() -> void:
 	GameSettings.master_volume = _volume.value
 	GameSettings.fullscreen = _fullscreen.button_pressed
 	GameSettings.difficulty = _difficulty.selected
+	GameSettings.quality = _quality.selected
+	GameSettings.render_scale = _scale.value
+	GameSettings.max_fps = GameSettings.MAX_FPS_CHOICES[_max_fps.selected]
+	GameSettings.vsync = _vsync.button_pressed
+	GameSettings.show_fps = _show_fps.button_pressed
 	GameSettings.apply()
 
 

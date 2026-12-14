@@ -34,8 +34,13 @@ static var _mesh: ArrayMesh
 
 func _ready() -> void:
 	add_to_group("grass")
+	var q := GameSettings.grass_settings()
+	radius = q.x
+	density = q.y
 	_material = ShaderMaterial.new()
 	_material.shader = SHADER
+	_material.set_shader_parameter("fade_end", radius)
+	_material.set_shader_parameter("fade_start", radius * 0.68)
 	if _mesh == null:
 		_mesh = _clump_mesh()
 
@@ -59,6 +64,23 @@ func _process(_delta: float) -> void:
 	var n := _queue.size() if first else builds_per_frame
 	for i in mini(n, _queue.size()):
 		_build(_queue.pop_front())
+
+
+## Settings changed: replant with a new reach and thickness.
+func set_quality(new_radius: float, new_density: float) -> void:
+	if is_equal_approx(new_radius, radius) and is_equal_approx(new_density, density):
+		return
+	radius = new_radius
+	density = new_density
+	if _material:
+		_material.set_shader_parameter("fade_end", radius)
+		_material.set_shader_parameter("fade_start", radius * 0.68)
+	for key: Vector2i in _chunks:
+		_chunks[key].queue_free()
+	_chunks.clear()
+	_positions.clear()
+	_queue.clear()
+	_center = Vector2i(1 << 20, 0)
 
 
 ## Chunks planted right now.

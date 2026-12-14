@@ -130,6 +130,7 @@ func _ready() -> void:
 	_wind.volume_db = -18.0
 	add_child(_wind)
 	_wind.play()
+	GameSettings.apply_graphics.call_deferred(get_tree())
 
 	_crates = PackedVector3Array()
 	for c in find_children("*", "AmmoCrate", true, false):
