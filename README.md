@@ -464,6 +464,13 @@ and keep farmland coordinates as fallbacks.
 | 14 The Bridge | m14_river_bridge: wide river, road bridge, water mill, pine woods | medium |
 | 15 Drone Hunters | m15_deep_forest: 1.2 km forest, tracks, firebreak, lodge, sawmill, fire tower | big |
 | 16 Forest Road | m16_forest_road: winding road, timber yard, knoll over the bend, river bridge | medium |
+| 17 Lost Patrol | the rail junction (rail_junction.tscn) | medium |
+| 18 Signal Box | m18_signal_cutting: 5 m railway cutting, road bridge, signal box on the lip, depot | close |
+| 19 Grain Elevator | m19_grain_elevator: farm village on a rise, elevator by the rail spur, open fields north | medium |
+| 20 Grey Zone | m20_junction_village: the village of Kettle, fields, the whole junction yard, hills north | big |
+
+`MapBuilder.rails()` lays track (rails plus a sleeper MultiMesh) and
+`wagon()` puts a solid goods wagon on it.
 
 Buildings on these maps are `CityBuilding`s found by name (`building("Clinic")`).
 A spec can have a river (`river_z(x)`, `cut_river()`, `bridge_x`, `road`):

@@ -44,13 +44,13 @@ func start() -> void:
 	jammer.destroyed.connect(_on_jammer_down)
 	garrison(box, "box", 2, 1)
 	# Guards round the box and along the tracks, the depot crew.
-	for p: Vector3 in [Vector3(56, 0.1, -136), Vector3(70, 0.1, -136), Vector3(40, 0.1, -112), Vector3(86, 0.1, -112), Vector3(20, 0.1, -128)]:
+	for p in numbered("Guard", [Vector3(56, 0.1, -136), Vector3(70, 0.1, -136), Vector3(40, 0.1, -112), Vector3(86, 0.1, -112), Vector3(20, 0.1, -128)]):
 		enemy(p, Enemy.Role.RIFLEMAN, "guard", PI)
-	var path: Array[Vector3] = [Vector3(-40, 0.1, -110), Vector3(60, 0.1, -110)]
+	var path: Array[Vector3] = [spot("PatrolA", Vector3(-40, 0.1, -110)), spot("PatrolB", Vector3(60, 0.1, -110))]
 	enemy(path[0], Enemy.Role.RIFLEMAN, "guard", 0.0, path)
-	for p: Vector3 in [Vector3(90, 0.1, -170), Vector3(118, 0.1, -170), Vector3(100, 0.1, -162)]:
+	for p in numbered("DepotGuard", [Vector3(90, 0.1, -170), Vector3(118, 0.1, -170), Vector3(100, 0.1, -162)]):
 		enemy(p, Enemy.Role.RIFLEMAN, "depot", PI)
-	ifv = armour(ArmouredVehicle.Kind.IFV, IFV_AT, 0.0)
+	ifv = armour(ArmouredVehicle.Kind.IFV, spot("IFV", IFV_AT + Vector3(0, 0.1, 0)) - Vector3(0, 0.1, 0), 0.0)
 	ifv.hold = true
 
 
@@ -76,7 +76,7 @@ func send_counter() -> void:
 	var target := box.global_position if box else Vector3(62, 0, -146)
 	for i in 8:
 		var role := Enemy.Role.MACHINE_GUNNER if i == 0 else Enemy.Role.RIFLEMAN
-		var e := enemy(Vector3(randf_range(20, 120), 0.1, randf_range(-235, -225)), role, "counter", 0.0)
+		var e := enemy(spot("CounterFrom", Vector3(70, 0.1, -230)) + Vector3(randf_range(-50, 50), 0, randf_range(-5, 5)), role, "counter", 0.0)
 		if role == Enemy.Role.RIFLEMAN:
 			e.assault_point = target + Vector3(randf_range(-10, 10), 0, randf_range(4, 12))
 

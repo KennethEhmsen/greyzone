@@ -210,3 +210,53 @@ func wall(parent: Node, a: Vector3, b: Vector3, height := 1.6, colour := Color(0
 	var n := maxi(1, ceili(flat.length() / 12.0))
 	for i in n:
 		box(parent, a + flat * ((i + 0.5) / n), Vector3(flat.length() / n, height, 0.3), yaw, paint(colour))
+
+
+## A straight track from `a` to `b`: two rails on timber sleepers. Drawn
+## only (you walk over it); the sleepers are one MultiMesh.
+func rails(parent: Node, a: Vector3, b: Vector3, gauge := 1.52) -> void:
+	var flat := Vector3(b.x - a.x, 0, b.z - a.z)
+	var length := flat.length()
+	var dir := flat / length
+	var side := Vector3(-dir.z, 0, dir.x)
+	var yaw := atan2(-dir.x, -dir.z)
+	var steel := paint(Color(0.36, 0.3, 0.26))
+	var n := maxi(1, ceili(length / 20.0))
+	for i in n:
+		var mid := a + flat * ((i + 0.5) / n)
+		for s: float in [-0.5, 0.5]:
+			var rail := MeshInstance3D.new()
+			var mesh := BoxMesh.new()
+			mesh.size = Vector3(0.08, 0.16, length / n + 0.02)
+			rail.mesh = mesh
+			rail.material_override = steel
+			var p := mid + side * gauge * s
+			rail.position = Vector3(p.x, ground(p.x, p.z) + 0.2, p.z)
+			rail.rotation.y = yaw
+			add(parent, rail)
+	var sleeper := BoxMesh.new()
+	sleeper.size = Vector3(2.6, 0.12, 0.24)
+	sleeper.material = paint(Color(0.27, 0.21, 0.16))
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = sleeper
+	var count := int(length / 0.75)
+	mm.instance_count = count
+	for i in count:
+		var p := a + dir * (i * 0.75 + 0.375)
+		mm.set_instance_transform(i, Transform3D(Basis(Vector3.UP, yaw), Vector3(p.x, ground(p.x, p.z) + 0.06, p.z)))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add(parent, mmi)
+
+
+## A goods wagon standing at `at` along `yaw` (0 = along x): kind 0 box
+## wagon, 1 tank wagon, 2 flat wagon. Solid: cover from bullets.
+func wagon(parent: Node, at: Vector3, yaw: float, length := 14.0, kind := 0) -> void:
+	var colours := [Color(0.42, 0.24, 0.17), Color(0.2, 0.2, 0.21), Color(0.33, 0.3, 0.26)]
+	var heights := [3.6, 3.2, 1.3]
+	var body := box(parent, at, Vector3(length, heights[kind], 2.9), yaw, paint(colours[kind]), 0.0)
+	body.set_meta("ground", 2)   # hollow underfoot
+	if kind == 1:   # the tank's dome and walkway
+		box(parent, at, Vector3(1.2, 0.6, 1.2), yaw, paint(colours[1]), heights[1])

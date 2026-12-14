@@ -42,30 +42,37 @@ func setup(_m: Main) -> void:
 	main.first_enemy_drone_delay = 70.0
 
 
+## TARGETS, where this map puts them.
+var targets: Array = []
+
+
 func start() -> void:
+	targets.clear()
+	for i in TARGETS.size():
+		targets.append([TARGETS[i][0], spot(["TargetTanks", "TargetMortars", "TargetTrucks"][i], TARGETS[i][1])])
 	elevator = building("Elevator")
 	garrison(elevator, "elevator", 1, 3, 10)
 	garrison(building("ElevatorShed"), "elevator", 1, 0)
-	for p: Vector3 in [Vector3(-70, 0.1, -160), Vector3(-98, 0.1, -164), Vector3(-80, 0.1, -150)]:
+	for p in numbered("ElevatorGuard", [Vector3(-70, 0.1, -160), Vector3(-98, 0.1, -164), Vector3(-80, 0.1, -150)]):
 		enemy(p, Enemy.Role.RIFLEMAN, "elevator", PI)
 	# Yard sentries between us and it.
-	for p: Vector3 in [Vector3(-60, 0.1, -96), Vector3(-30, 0.1, -110), Vector3(-90, 0.1, -128)]:
+	for p in numbered("Sentry", [Vector3(-60, 0.1, -96), Vector3(-30, 0.1, -110), Vector3(-90, 0.1, -128)]):
 		enemy(p, Enemy.Role.RIFLEMAN, "yard", PI)
 	# What they're gathering: tanks, a mortar line and trucks, each with men.
-	_target_nodes[0] = [armour(ArmouredVehicle.Kind.TANK_HEAVY, TARGETS[0][1], 0.0), armour(ArmouredVehicle.Kind.TANK_HEAVY, TARGETS[0][1] + Vector3(12, 0, -4), 0.0)]
+	_target_nodes[0] = [armour(ArmouredVehicle.Kind.TANK_HEAVY, targets[0][1], 0.0), armour(ArmouredVehicle.Kind.TANK_HEAVY, targets[0][1] + Vector3(12, 0, -4), 0.0)]
 	for n: ArmouredVehicle in _target_nodes[0]:
 		n.hold = true
 	_target_nodes[1] = []
 	for k in 2:
-		_target_nodes[1].append(place(MortarPit.new(), TARGETS[1][1] + Vector3(k * 8 - 4, 0, 0)))
+		_target_nodes[1].append(place(MortarPit.new(), targets[1][1] + Vector3(k * 8 - 4, 0, 0)))
 	_target_nodes[2] = []
 	for k in 3:
 		var t := SupplyTruck.new()
-		_target_nodes[2].append(place(t, TARGETS[2][1] + Vector3(k * 7 - 7, 0, k % 2 * 3)))
+		_target_nodes[2].append(place(t, targets[2][1] + Vector3(k * 7 - 7, 0, k % 2 * 3)))
 		t.remove_from_group("objective_truck")
-	for i in TARGETS.size():
+	for i in targets.size():
 		for k in 3:
-			enemy(TARGETS[i][1] + Vector3(randf_range(-8, 8), 0.1, randf_range(4, 10)), Enemy.Role.RIFLEMAN, "target_%d" % i, PI)
+			enemy(targets[i][1] + Vector3(randf_range(-8, 8), 0.1, randf_range(4, 10)), Enemy.Role.RIFLEMAN, "target_%d" % i, PI)
 
 
 func tick(delta: float) -> void:
@@ -73,10 +80,10 @@ func tick(delta: float) -> void:
 		0:
 			update_objective("Clear the grain elevator (%d left)" % alive("elevator").size())
 		2:
-			for i in TARGETS.size():
+			for i in targets.size():
 				if marked[i]:
 					continue
-				if looking_at(TARGETS[i][1] + Vector3.UP * 1.5, 320.0):
+				if looking_at(targets[i][1] + Vector3.UP * 1.5, 320.0):
 					_progress[i] += delta
 					if _progress[i] >= MARK_TIME:
 						mark(i)
@@ -92,7 +99,7 @@ func mark(i: int) -> void:
 		return
 	marked[i] = true
 	say("m19_marked")
-	message("Marked: %s. Shot, over." % TARGETS[i][0], 2.5)
+	message("Marked: %s. Shot, over." % targets[i][0], 2.5)
 	update_objective("Mark targets for the artillery (%d/3)" % marked.count(true))
 	main.get_tree().create_timer(STRIKE_DELAY, false).timeout.connect(strike.bind(i))
 
@@ -103,7 +110,7 @@ func strike(i: int) -> void:
 		return
 	struck[i] = true
 	say("m19_splash")
-	MortarBarrage.fire_on(main, TARGETS[i][1], 10, 14.0)
+	MortarBarrage.fire_on(main, targets[i][1], 10, 14.0)
 	for n: Node in _target_nodes[i]:
 		if not is_instance_valid(n):
 			continue
@@ -126,7 +133,7 @@ func send_counter() -> void:
 	message("They're coming for the elevator!", 3.0)
 	for i in 8:
 		var role := Enemy.Role.MACHINE_GUNNER if i == 0 else Enemy.Role.RIFLEMAN
-		var e := enemy(Vector3(randf_range(-140, -40), 0.1, randf_range(-240, -225)), role, "counter", 0.0)
+		var e := enemy(spot("CounterFrom", Vector3(-90, 0.1, -232)) + Vector3(randf_range(-50, 50), 0, randf_range(-7, 7)), role, "counter", 0.0)
 		if role == Enemy.Role.RIFLEMAN and elevator:
 			var spots := elevator.room_points(0)
 			e.assault_point = spots[i % spots.size()] if not spots.is_empty() else elevator.global_position
@@ -160,9 +167,9 @@ func objective_position(s: int) -> Variant:
 		1:
 			return elevator.global_position if elevator else null
 		2:
-			for i in TARGETS.size():
+			for i in targets.size():
 				if not marked[i]:
-					return TARGETS[i][1]
+					return targets[i][1]
 			return null
 		_:
 			return nearest_enemy("counter")

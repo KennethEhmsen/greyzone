@@ -38,26 +38,32 @@ func setup(_m: Main) -> void:
 	main.first_enemy_drone_delay = 60.0
 
 
+## Where the depot's ground is on this map (DEPOT on the rail junction).
+var depot := DEPOT
+
+
 func start() -> void:
+	depot = spot("DepotYard", DEPOT)
+	var home := player().global_position
 	# Wolf One and Wolf Three on your flanks.
 	for i in 4:
 		var f: Friendly = FriendlyScene.instantiate()
 		f.callsign = ["Wolf One-One", "Wolf One-Two", "Wolf Three-One", "Wolf Three-Two"][i]
 		f.leader = player()
 		f.slot_offset = Vector3(-7.5 + i * 5.0, 0, 6.0)
-		f.position = RailLayout.START + Vector3(-7.5 + i * 5.0, 0.1, 6.0)
+		f.position = home + Vector3(-7.5 + i * 5.0, 0.1, 6.0)
 		main.add_child(f)
 	garrison(building("Station"), "station", 2, 1)
-	for p: Vector3 in [Vector3(-20, 0.1, -58), Vector3(20, 0.1, -58), Vector3(-46, 0.1, -54), Vector3(0, 0.1, -80), Vector3(-26, 0.1, -80)]:
+	for p in numbered("StationGuard", [Vector3(-20, 0.1, -58), Vector3(20, 0.1, -58), Vector3(-46, 0.1, -54), Vector3(0, 0.1, -80), Vector3(-26, 0.1, -80)]):
 		enemy(p, Enemy.Role.RIFLEMAN, "station", PI)
 	# The yard: armour between the wagons and infantry with it.
-	_yard_armour.append(armour(ArmouredVehicle.Kind.TANK_HEAVY, Vector3(-70, 0, -110), PI))
-	_yard_armour.append(armour(ArmouredVehicle.Kind.IFV, Vector3(56, 0, -120), PI))
+	_yard_armour.append(armour(ArmouredVehicle.Kind.TANK_HEAVY, spot("YardTank", Vector3(-70, 0.1, -110)) - Vector3(0, 0.1, 0), PI))
+	_yard_armour.append(armour(ArmouredVehicle.Kind.IFV, spot("YardIFV", Vector3(56, 0.1, -120)) - Vector3(0, 0.1, 0), PI))
 	for v in _yard_armour:
 		v.hold = true
-	for p: Vector3 in [Vector3(-50, 0.1, -100), Vector3(-80, 0.1, -128), Vector3(0, 0.1, -112), Vector3(30, 0.1, -128), Vector3(70, 0.1, -100), Vector3(50, 0.1, -140)]:
+	for p in numbered("Yard", [Vector3(-50, 0.1, -100), Vector3(-80, 0.1, -128), Vector3(0, 0.1, -112), Vector3(30, 0.1, -128), Vector3(70, 0.1, -100), Vector3(50, 0.1, -140)]):
 		enemy(p, Enemy.Role.RIFLEMAN, "yard", PI)
-	enemy(Vector3(-10, 0.1, -128), Enemy.Role.MACHINE_GUNNER, "yard", PI)
+	enemy(spot("YardMG", Vector3(-10, 0.1, -128)), Enemy.Role.MACHINE_GUNNER, "yard", PI)
 	var tower := building("Elevator")
 	if tower:
 		var w := tower.window_points(7, 1)
@@ -65,7 +71,7 @@ func start() -> void:
 			enemy(w[0], Enemy.Role.SNIPER, "yard", PI, [w[0]] as Array[Vector3])
 	garrison(building("Depot"), "depot", 3, 0)
 	garrison(building("SignalBox"), "depot", 1, 2)
-	for p: Vector3 in [Vector3(86, 0.1, -168), Vector3(116, 0.1, -168), Vector3(100, 0.1, -160)]:
+	for p in numbered("DepotGuard", [Vector3(86, 0.1, -168), Vector3(116, 0.1, -168), Vector3(100, 0.1, -160)]):
 		enemy(p, Enemy.Role.RIFLEMAN, "depot", PI)
 
 
@@ -82,7 +88,7 @@ func wave_alive() -> Array[Enemy]:
 
 func in_depot() -> int:
 	return alive().filter(func(e: Enemy) -> bool:
-		return Vector2(e.global_position.x - DEPOT.x, e.global_position.z - DEPOT.z).length() < 22.0).size()
+		return Vector2(e.global_position.x - depot.x, e.global_position.z - depot.z).length() < 22.0).size()
 
 
 func tick(delta: float) -> void:
@@ -117,7 +123,7 @@ func _hold(delta: float) -> void:
 		if _mortar_timer <= 0.0:
 			_mortar_timer = randf_range(28.0, 40.0)
 			say("m20_mortar")
-			MortarBarrage.fire_on(main, DEPOT + Vector3(randf_range(-14, 14), 0, randf_range(-10, 10)), 6, 18.0)
+			MortarBarrage.fire_on(main, depot + Vector3(randf_range(-14, 14), 0, randf_range(-10, 10)), 6, 18.0)
 	if wave == 0:
 		update_objective("Hold the junction: get ready (%d s)" % ceili(_next_wave))
 	else:
@@ -132,13 +138,13 @@ func send_wave() -> void:
 	var tag := "wave_%d" % wave
 	for i in 8 + wave * 3:
 		var role := Enemy.Role.MACHINE_GUNNER if i % 6 == 0 else Enemy.Role.RIFLEMAN
-		var e := enemy(Vector3(randf_range(40, 150), 0.1, randf_range(-245, -230)), role, tag, 0.0)
+		var e := enemy(spot("WaveFrom", Vector3(95, 0.1, -238)) + Vector3(randf_range(-55, 55), 0, randf_range(-7, 7)), role, tag, 0.0)
 		if role == Enemy.Role.RIFLEMAN:
-			e.assault_point = DEPOT + Vector3(randf_range(-14, 14), 0, randf_range(-6, 10))
+			e.assault_point = depot + Vector3(randf_range(-14, 14), 0, randf_range(-6, 10))
 	var kinds := [ArmouredVehicle.Kind.IFV] if wave == 1 else [ArmouredVehicle.Kind.TANK_HEAVY, ArmouredVehicle.Kind.IFV]
 	for k in kinds.size():
-		var v := armour(kinds[k], Vector3(70 + k * 30, 0, -240), 0.0)
-		v.advance_to = DEPOT + Vector3(-20 + k * 30, 0, -30)
+		var v := armour(kinds[k], spot("ArmourFrom", Vector3(70, 0.1, -240)) + Vector3(k * 30, -0.1, 0), 0.0)
+		v.advance_to = depot + Vector3(-20 + k * 30, 0, -30)
 		_wave_armour.append(v)
 	for k in wave:
 		main.spawn_enemy_drone()
@@ -183,4 +189,4 @@ func objective_position(s: int) -> Variant:
 				if is_instance_valid(v) and not v.dead:
 					return v.global_position
 			var e: Variant = nearest_enemy()
-			return e if e != null else DEPOT
+			return e if e != null else depot
