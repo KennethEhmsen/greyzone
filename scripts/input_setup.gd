@@ -6,7 +6,8 @@ extends Node
 ## Every action also has a gamepad binding (Xbox names; PlayStation in
 ## brackets): left stick move, right stick look, RT [R2] fire, LT [L2] aim,
 ## A [Cross] jump, B [Circle] crouch, X [Square] reload, Y [Triangle] FPV
-## drone, RB [R1] grenade, LB [L1] switch weapon, L3 sprint, Start pause.
+## drone, RB [R1] grenade, LB [L1] switch weapon, L3 sprint, D-pad up binoculars,
+## Start pause.
 ## Menus use the D-pad or left stick and A to press.
 
 const KEY_ACTIONS := {
@@ -24,6 +25,7 @@ const KEY_ACTIONS := {
 	"weapon_launcher": [KEY_2],
 	"switch_weapon": [KEY_Q],
 	"pause": [KEY_ESCAPE],
+	"binoculars": [KEY_B],
 }
 
 const MOUSE_ACTIONS := {
@@ -41,6 +43,7 @@ const JOY_BUTTONS := {
 	"switch_weapon": JOY_BUTTON_LEFT_SHOULDER,
 	"sprint": JOY_BUTTON_LEFT_STICK,
 	"pause": JOY_BUTTON_START,
+	"binoculars": JOY_BUTTON_DPAD_UP,
 }
 
 ## [axis, direction] pairs. Sticks and triggers.
