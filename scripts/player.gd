@@ -29,6 +29,11 @@ var breath := BREATH_MAX   ## seconds of held breath left
 var holding_breath := false
 var _gasp := 0.0           ## after running out: shakier for a while
 var _sway_t := 0.0
+## Lean (Q / E): -1 left, 0 upright, 1 right, eased. Your head slides out
+## sideways and tilts; a wall right beside you stops it.
+const LEAN_OFFSET := 0.4
+const LEAN_ROLL := 0.2
+var lean := 0.0
 ## Rifle scope (aim with a gun: 4x rifle, 8x sniper) and binoculars (hold B / D-pad up).
 enum Optic { NONE, SCOPE, BINOCULARS }
 const SCOPE_ZOOM := 4.0
@@ -215,6 +220,7 @@ func _physics_process(delta: float) -> void:
 
 	var eye := PRONE_EYE if prone else (CROUCH_EYE if crouching else STAND_EYE)
 	head.position.y = lerpf(head.position.y, eye, clampf(10.0 * delta, 0.0, 1.0))
+	_update_lean(delta, controls_enabled and not is_dead and not prone and not wants_sprint)
 
 
 ## One footstep per stride, matched to the ground (grass, mud, wooden floors);
@@ -316,6 +322,25 @@ func _update_sway(delta: float, active: bool) -> void:
 	camera.rotation = Vector3(sin(_sway_t * 1.1) * amount * 0.6, sin(_sway_t * 0.55) * amount, 0.0)
 
 
+func _update_lean(delta: float, can_lean: bool) -> void:
+	var want := 0.0
+	if can_lean:
+		want = Input.get_action_strength("lean_right") - Input.get_action_strength("lean_left")
+	if want != 0.0:
+		# Don't lean into a wall: shorten the lean to what fits.
+		var side := global_basis.x * signf(want)
+		var from := global_position + Vector3.UP * head.position.y
+		var query := PhysicsRayQueryParameters3D.create(from, from + side * (LEAN_OFFSET + 0.2))
+		query.exclude = [get_rid()]
+		var hit := get_world_3d().direct_space_state.intersect_ray(query)
+		if not hit.is_empty():
+			var room := maxf(from.distance_to(hit["position"]) - 0.2, 0.0)
+			want *= clampf(room / LEAN_OFFSET, 0.0, 1.0)
+	lean = move_toward(lean, want, delta * 5.0)
+	head.position.x = lean * LEAN_OFFSET
+	head.rotation.z = -lean * LEAN_ROLL
+
+
 ## Sniper scope: 8x, 12x, 18x, then back to 8x.
 func cycle_sniper_zoom() -> void:
 	var i := SNIPER_ZOOMS.find(sniper_zoom)
@@ -353,7 +378,7 @@ func select(new_slot: Slot) -> void:
 	launcher.visible = slot == Slot.LAUNCHER
 
 
-## Q / left bumper: rifle, then sniper, then launcher (skipped when empty).
+## X / left bumper: rifle, then sniper, then launcher (skipped when empty).
 func next_weapon() -> void:
 	match slot:
 		Slot.RIFLE:

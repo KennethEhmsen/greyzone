@@ -44,6 +44,9 @@ static func explode(world: Node3D, pos: Vector3, radius: float, damage: float, s
 		# Walls only give way close to the blast; people get hurt much further out.
 		Destruction.blast(world, pos, radius * 0.5, destruction)
 	var big := destruction >= 250.0 or damage >= 300.0
+	# Grenades, rockets and drones dig a crater where they hit open ground.
+	if radius >= 4.0 and damage >= 60.0:
+		crater(world, pos, 2.6 if big else 1.6, 0.65 if big else 0.35)
 	if has_pyrolux():
 		_pyrolux_blast(world, pos, radius, big)
 	else:
@@ -51,6 +54,61 @@ static func explode(world: Node3D, pos: Vector3, radius: float, damage: float, s
 		_scorch(world, pos, radius)
 	var boom: AudioStream = (Sounds.EXPLOSIONS_BIG if big else Sounds.EXPLOSIONS_SMALL).pick_random()
 	Sounds.play_3d(world, boom, pos, (10.0 if big else 8.0) if radius > 3.0 else -4.0, 0.08, 900.0)
+
+
+## Digs a crater into the Terrain3D ground at `pos`: a bowl `radius` metres
+## across and `depth` deep with a low thrown-up rim, and darkens the soil.
+## Only on the terrain itself (not on floors, trenches or in mid-air), and
+## only for the look: the ground collision stays as it was. Returns true when
+## a crater was dug.
+static func crater(world: Node3D, pos: Vector3, radius: float, depth: float) -> bool:
+	var terrain := _terrain(world)
+	if terrain == null:
+		return false
+	var data: Object = terrain.get("data")
+	if data == null:
+		return false
+	var ground: float = data.call("get_height", pos)
+	if is_nan(ground) or absf(ground - pos.y) > 1.2:
+		return false   # in the air, on a roof or a floor: no crater
+	var spacing: float = terrain.get("vertex_spacing")
+	var reach := radius * 1.45
+	var steps := int(ceil(reach / spacing))
+	for ix in range(-steps, steps + 1):
+		for iz in range(-steps, steps + 1):
+			var p := Vector3(pos.x + ix * spacing, 0.0, pos.z + iz * spacing)
+			var d := Vector2(p.x - pos.x, p.z - pos.z).length() / radius
+			if d > 1.45:
+				continue
+			var h: float = data.call("get_height", p)
+			if is_nan(h):
+				continue
+			var change := 0.0
+			if d < 1.0:
+				change = -depth * (1.0 - d * d)            # the bowl
+			else:
+				change = depth * 0.35 * sin((d - 1.0) / 0.45 * PI)   # the rim
+			data.call("set_height", p, h + change)
+			if d < 1.15:
+				var c: Color = data.call("get_pixel", 2, p)   # TYPE_COLOR
+				data.call("set_pixel", 2, p, c * Color(0.55, 0.5, 0.45, 1.0))
+	data.call("update_maps", 0, false, false)   # TYPE_HEIGHT
+	data.call("update_maps", 2, false, false)   # TYPE_COLOR
+	craters_dug += 1
+	return true
+
+
+static var craters_dug := 0
+static var _terrain_ref: WeakRef
+
+
+static func _terrain(world: Node3D) -> Node:
+	var t: Node = _terrain_ref.get_ref() if _terrain_ref else null
+	if t == null or not t.is_inside_tree():
+		var scene := world.get_tree().current_scene
+		t = scene.find_child("Terrain3D", true, false) if scene else null
+		_terrain_ref = weakref(t) if t else null
+	return t
 
 
 static func has_pyrolux() -> bool:

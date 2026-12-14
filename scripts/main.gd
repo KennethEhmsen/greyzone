@@ -190,7 +190,7 @@ func _process(delta: float) -> void:
 		if player.bandaging > 0.0:
 			line = "BANDAGING...  %.1f s" % player.bandaging
 		hud.update_soldier(player.health, w.ammo, w.reserve_ammo, w.reloading, drones_left, line, player.grenades, player.bandages)
-		hud.set_view(player.global_position, player.rotation.y, objective_position(), _crates)
+		hud.set_view(player.global_position, player.rotation.y, objective_position(), _crates, _incoming_grenade())
 		var sniper_scope := player.optic == Player.Optic.SCOPE and player.slot == Player.Slot.SNIPER
 		hud.set_optic(OpticsOverlay.Mode.SNIPER if sniper_scope else player.optic, player.zoom_level() if sniper_scope else 0.0)
 		hud.set_breath(player.breath / Player.BREATH_MAX)
@@ -249,6 +249,21 @@ func _on_drone_ended(reason: String) -> void:
 	player.camera.current = true
 	player.controls_enabled = not player.is_dead
 	hud.show_message("Drone: %s" % reason, 2.5)
+
+
+## The nearest live grenade someone else threw within 12 m of you, or null.
+func _incoming_grenade() -> Variant:
+	var best: Variant = null
+	var best_d := 12.0
+	for g in get_tree().get_nodes_in_group("grenade"):
+		var grenade := g as Grenade
+		if grenade == null or grenade.thrower is Player:
+			continue
+		var d := grenade.global_position.distance_to(player.global_position)
+		if d < best_d:
+			best_d = d
+			best = grenade.global_position
+	return best
 
 
 ## Where the current objective is, for the compass and the map; null when

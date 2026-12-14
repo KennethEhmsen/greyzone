@@ -18,6 +18,9 @@ var objective_pos: Variant = null   ## Vector3, or null for none
 var _hit_left := 0.0
 var _hit_kill := false
 var _damage: Array = []   ## [{"from": Vector3, "left": float}]
+## A live enemy grenade near you (world position), or null.
+var grenade_pos: Variant = null
+var _pulse := 0.0
 
 
 ## Bearing of a world direction, clockwise from north (-Z).
@@ -35,7 +38,8 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
 
-func set_view(pos: Vector3, yaw: float, objective: Variant) -> void:
+func set_view(pos: Vector3, yaw: float, objective: Variant, grenade: Variant = null) -> void:
+	grenade_pos = grenade
 	player_pos = pos
 	heading = heading_from_yaw(yaw)
 	objective_pos = objective
@@ -67,6 +71,7 @@ func damage_arcs() -> int:
 
 func _process(delta: float) -> void:
 	var dirty := false
+	_pulse += delta
 	if _hit_left > 0.0:
 		_hit_left -= delta
 		if _hit_left <= 0.0:
@@ -85,6 +90,8 @@ func _draw() -> void:
 	var c := size / 2.0
 	var font := get_theme_default_font()
 	_draw_compass(font)
+	if grenade_pos is Vector3:
+		_draw_grenade_warning(font, c)
 	# Hit marker: four short diagonal strokes around the crosshair.
 	if _hit_left > 0.0:
 		var a := clampf(_hit_left / HIT_TIME, 0.0, 1.0)
@@ -97,6 +104,25 @@ func _draw() -> void:
 		var a := clampf(d["left"] / DAMAGE_TIME, 0.0, 1.0)
 		var ang := rel - PI / 2.0   # screen angle: up is straight ahead
 		draw_arc(c, 150.0, ang - 0.32, ang + 0.32, 16, Color(0.9, 0.05, 0.0, 0.75 * a), 9.0)
+
+
+func grenade_warning_visible() -> bool:
+	return grenade_pos is Vector3
+
+
+func _draw_grenade_warning(font: Font, c: Vector2) -> void:
+	var to: Vector3 = (grenade_pos as Vector3) - player_pos
+	var rel := wrapf(bearing(to) - heading, -PI, PI)
+	var at := c + Vector2(0, -110.0).rotated(rel)
+	var a := 0.6 + 0.4 * sin(_pulse * 14.0)
+	draw_circle(at, 17.0, Color(0, 0, 0, 0.45 * a))
+	draw_arc(at, 17.0, 0.0, TAU, 24, Color(1.0, 0.25, 0.1, a), 2.5)
+	# A little grenade: body, lever and pin ring.
+	draw_circle(at + Vector2(0, 3), 7.0, Color(1, 1, 1, a))
+	draw_rect(Rect2(at + Vector2(-2, -8), Vector2(4, 5)), Color(1, 1, 1, a))
+	draw_arc(at + Vector2(5, -7), 3.0, 0.0, TAU, 10, Color(1, 1, 1, a), 1.5)
+	var d := "%d m" % roundi(Vector2(to.x, to.z).length())
+	draw_string(font, at + Vector2(-14, 34), d, HORIZONTAL_ALIGNMENT_LEFT, -1, 15, Color(1.0, 0.35, 0.2, a))
 
 
 func _draw_compass(font: Font) -> void:

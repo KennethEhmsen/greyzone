@@ -9,6 +9,7 @@ var _sens: HSlider
 var _stick: HSlider
 var _invert: CheckButton
 var _fov: HSlider
+var _difficulty: OptionButton
 var _volume: HSlider
 var _fullscreen: CheckButton
 
@@ -23,6 +24,18 @@ func _ready() -> void:
 	title.text = "SETTINGS"
 	title.add_theme_font_size_override("font_size", 28)
 	box.add_child(title)
+
+	var dl := Label.new()
+	dl.text = "Difficulty"
+	box.add_child(dl)
+	_difficulty = OptionButton.new()
+	for n in GameSettings.DIFFICULTY_NAMES:
+		_difficulty.add_item(n)
+	_difficulty.selected = GameSettings.difficulty
+	_difficulty.custom_minimum_size = Vector2(0, 36)
+	_difficulty.item_selected.connect(func(_i: int) -> void: _apply())
+	box.add_child(_difficulty)
+	Sounds.hook_button(_difficulty)
 
 	_sens = _slider(box, "Mouse sensitivity", 0.0005, 0.006, 0.0001, GameSettings.mouse_sensitivity)
 	_stick = _slider(box, "Controller look speed", 60.0, 360.0, 5.0, GameSettings.stick_sensitivity)
@@ -72,12 +85,13 @@ func _apply() -> void:
 	GameSettings.fov = _fov.value
 	GameSettings.master_volume = _volume.value
 	GameSettings.fullscreen = _fullscreen.button_pressed
+	GameSettings.difficulty = _difficulty.selected
 	GameSettings.apply()
 
 
 ## Puts keyboard/controller focus on the first control, so the D-pad works.
 func focus_first() -> void:
-	_sens.grab_focus()
+	_difficulty.grab_focus()
 
 
 func close() -> void:
