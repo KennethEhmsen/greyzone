@@ -23,6 +23,17 @@ expected until you build the Rust library.
 
 ## Controls
 
+These are the defaults. **Settings > Controls** lets you rebind every action
+for keyboard/mouse and for controller: click a binding (or press A on it), then
+press the new key, mouse button, controller button, stick or trigger. Esc
+cancels. If the input already belongs to another action, the two swap. Each
+row has a Default button, and Reset all puts everything back. Rebound slots
+are shown in yellow, the HUD hints follow your keys, and your bindings are
+saved to `user://controls.cfg` (on Windows in
+`%APPDATA%\Godot\app_userdata\Grey Zone Prototype\`). Pause stays on Esc /
+Start so you can always get out. Lean and the weapon number keys have no
+controller button by default; you can give them one there.
+
 | Soldier | | FPV drone | |
 | --- | --- | --- | --- |
 | WASD | move | Mouse | pitch / yaw (nose down = forward) |
@@ -173,13 +184,16 @@ scripts/level.gd        map root: bakes the navigation mesh from whatever is pla
 assets/textures/        tiling textures, made by tools/gen_textures.py
 assets/materials/       materials using those textures (world-space triplanar)
 scripts/hud.gd          HUD and FPV video-noise shader
-scripts/input_setup.gd  input actions (autoload)
+scripts/input_setup.gd  default input actions (autoload)
+scripts/key_bindings.gd player rebinding, saved to user://controls.cfg
+scripts/controls_panel.gd Settings > Controls page
 tests/smoke_test.gd     headless test of the core systems
 tests/mission_test.gd   menus, settings and the mission flow
 tests/map_test.gd       map, props and navigation
 tests/audio_test.gd     sounds and radio
 tests/weapons_test.gd   grenades, launcher and destruction
 tests/controller_test.gd gamepad controls
+tests/controls_test.gd  key rebinding
 tests/armour_test.gd    tanks, wrecks, scope and binoculars
 tests/fx_test.gd        explosion and fire effects
 tests/sniper_test.gd    sniper rifle and its scope
@@ -280,6 +294,7 @@ godot --headless --path . -s tests/squad_test.gd     # 20 squad mate, stamina, v
 godot --headless --path . -s tests/campaign_test.gd  # 23 Mission 2, mission select and checkpoint checks
 godot --headless --path . -s tests/battlefield_test.gd # 24 weather, machine gunner, sniper, suppression and mortar checks
 godot --headless --path . -s tests/drones_test.gd     # 20 crater cover, bomber drone and thermal checks
+godot --headless --path . -s tests/controls_test.gd   # 20 key rebinding checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -320,7 +335,8 @@ Built in this order, one pull request per batch:
 - [x] **C. Campaign:** Mission 2 (hold the trench at dusk against waves and armour), mission select, checkpoints
 - [x] **D. Battlefield:** weather and time of day, an enemy machine gunner, an enemy sniper with scope glint, mortar barrages with a warning whistle, being suppressed
 - [x] **E. Drones and ground:** a bomb-drop drone, thermal view on the drone camera, craters you can take cover in
-- [ ] Later: key rebinding, co-op (GodotSteam), more maps, real voice acting, Steam page
+- [x] **Key rebinding:** Settings > Controls, keyboard/mouse and controller, saved between runs
+- [ ] Later: co-op (GodotSteam), more maps, real voice acting, Steam page
 
 Setting rules: fictional places, units and factions only, and no real people.
 See the project plan for the reasons.

@@ -1,7 +1,7 @@
 extends Node
 ## Registers the input actions in code, so the project runs without touching
-## Project Settings. Move them into Project > Project Settings > Input Map
-## whenever you want players to rebind keys from the editor.
+## Project Settings. These are the defaults: players rebind them in
+## Settings > Controls, and KeyBindings layers their choices on top.
 ##
 ## Every action also has a gamepad binding (Xbox names; PlayStation in
 ## brackets): left stick move, right stick look, RT [R2] fire, LT [L2] aim,
@@ -105,6 +105,7 @@ func _ready() -> void:
 		ev.axis = JOY_AXES[action][0]
 		ev.axis_value = JOY_AXES[action][1]
 		InputMap.action_add_event(action, ev)
+	KeyBindings.apply()   # the player's own bindings from Settings > Controls
 
 
 ## Creates the action, or clears it when `reset` is true (the first binding
