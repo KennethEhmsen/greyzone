@@ -15,7 +15,14 @@ var mode := Mode.NONE:
 			queue_redraw()
 
 
-## Magnification shown in the sniper scope (8x / 12x).
+## Breath left (0..1) for the sniper's hold-breath bar.
+var breath := 1.0:
+	set(v):
+		if not is_equal_approx(v, breath):
+			breath = v
+			queue_redraw()
+
+## Magnification shown in the sniper scope (8x / 12x / 18x).
 var zoom := 0.0:
 	set(v):
 		if v != zoom:
@@ -66,6 +73,13 @@ func _draw() -> void:
 				var font := get_theme_default_font()
 				var label := "%dx   [V / wheel]" % roundi(zoom)
 				draw_string(font, Vector2(c.x + r * 0.62, c.y + r * 0.62), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.85, 0.85, 0.8))
+			# Hold-breath bar below the glass.
+			var bar := Rect2(c.x - r * 0.3, c.y + r + 14.0, r * 0.6, 8.0)
+			if bar.end.y < s.y:
+				draw_rect(bar, Color(1, 1, 1, 0.25))
+				draw_rect(Rect2(bar.position, Vector2(bar.size.x * breath, bar.size.y)), Color(0.75, 0.9, 1.0, 0.85))
+			var font2 := get_theme_default_font()
+			draw_string(font2, Vector2(c.x - r * 0.62 - 150.0, c.y + r * 0.62), "Shift: hold breath", HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.85, 0.85, 0.8))
 		Mode.BINOCULARS:
 			var r := s.y * 0.42
 			var off := Vector2(r * 0.62, 0)

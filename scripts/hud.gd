@@ -31,6 +31,9 @@ var _drone_info: Label
 var _message: Label
 var _crosshair: Label
 var _optics: OpticsOverlay
+var combat: CombatHud
+var minimap: TacticalMap
+var full_map: TacticalMap
 var _feed: ColorRect
 var _feed_mat: ShaderMaterial
 var _damage: ColorRect
@@ -68,6 +71,10 @@ func _ready() -> void:
 
 	_optics = OpticsOverlay.new()
 	add_child(_optics)
+	combat = CombatHud.new()
+	add_child(combat)
+	minimap = TacticalMap.new()
+	add_child(minimap)
 	_crosshair = _label("+", 28)
 	_crosshair.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_crosshair.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -115,6 +122,10 @@ func _ready() -> void:
 	_radio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_radio.add_theme_color_override("font_color", Color(0.7, 0.95, 0.7))
 
+	full_map = TacticalMap.new()
+	full_map.mode = TacticalMap.Mode.FULL
+	add_child(full_map)
+
 	_build_pause_menu()
 	_build_end_screen()
 
@@ -153,6 +164,31 @@ func radio_text() -> String:
 	return _radio.text
 
 
+## Shot feedback (called through the "hud" group by weapons and explosions).
+func hit_marker(kill := false) -> void:
+	combat.hit_marker(kill)
+
+
+func damage_from(from: Vector3) -> void:
+	combat.damage_from(from)
+
+
+## Compass, minimap and full map, every frame from main.gd.
+func set_view(pos: Vector3, yaw: float, objective: Variant, crates: PackedVector3Array) -> void:
+	combat.set_view(pos, yaw, objective)
+	minimap.set_view(pos, yaw, objective, crates)
+	full_map.set_view(pos, yaw, objective, crates)
+
+
+func set_breath(fraction: float) -> void:
+	_optics.breath = fraction
+
+
+func toggle_map() -> void:
+	full_map.visible = not full_map.visible
+	minimap.visible = not full_map.visible and not _feed.visible
+
+
 func flash_damage() -> void:
 	_damage.color.a = 0.35
 
@@ -161,14 +197,18 @@ func set_drone_mode(on: bool) -> void:
 	_feed.visible = on
 	_drone_info.visible = on
 	_status.visible = not on
+	combat.visible = not on
+	minimap.visible = not on
+	full_map.visible = false
 	_crosshair.text = "[  ]" if on else "+"
 
 
-func update_soldier(health: float, ammo: int, reserve: int, reloading: bool, drones_left: int, weapon_line := "", grenades := 0) -> void:
+func update_soldier(health: float, ammo: int, reserve: int, reloading: bool, drones_left: int, weapon_line := "", grenades := 0, bandages := -1) -> void:
 	var ammo_text := "RELOADING" if reloading else "%d / %d" % [ammo, reserve]
 	if weapon_line == "":
 		weapon_line = "RIFLE  " + ammo_text
-	_status.text = "HEALTH %d\n%s\nGRENADES %d   [G] throw\nDRONES %d   [F] launch" % [roundi(health), weapon_line, grenades, drones_left]
+	var heal := "" if bandages < 0 else "   BANDAGES %d [H]" % bandages
+	_status.text = "HEALTH %d%s\n%s\nGRENADES %d   [G] throw\nDRONES %d   [F] launch" % [roundi(health), heal, weapon_line, grenades, drones_left]
 
 
 func update_drone(throttle: float, battery: float, signal_quality: float, speed: float, altitude: float) -> void:
