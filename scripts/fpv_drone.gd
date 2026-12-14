@@ -56,6 +56,9 @@ func _physics_process(delta: float) -> void:
 		return
 	_age += delta
 
+	var look := GameSettings.stick_look(delta)
+	_yaw -= look.x
+	_pitch = clampf(_pitch - look.y, deg_to_rad(-75.0), deg_to_rad(60.0))
 	var roll_input := Input.get_axis("move_right", "move_left")
 	_roll = lerpf(_roll, roll_input * deg_to_rad(35.0), clampf(4.0 * delta, 0.0, 1.0))
 	throttle = clampf(throttle + Input.get_axis("move_back", "move_forward") * 0.7 * delta, 0.0, 1.0)

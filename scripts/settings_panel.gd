@@ -6,6 +6,8 @@ extends PanelContainer
 signal closed
 
 var _sens: HSlider
+var _stick: HSlider
+var _invert: CheckButton
 var _fov: HSlider
 var _volume: HSlider
 var _fullscreen: CheckButton
@@ -23,6 +25,12 @@ func _ready() -> void:
 	box.add_child(title)
 
 	_sens = _slider(box, "Mouse sensitivity", 0.0005, 0.006, 0.0001, GameSettings.mouse_sensitivity)
+	_stick = _slider(box, "Controller look speed", 60.0, 360.0, 5.0, GameSettings.stick_sensitivity)
+	_invert = CheckButton.new()
+	_invert.text = "Invert look (up/down)"
+	_invert.button_pressed = GameSettings.invert_y
+	_invert.toggled.connect(func(_on: bool) -> void: _apply())
+	box.add_child(_invert)
 	_fov = _slider(box, "Field of view", 60.0, 100.0, 1.0, GameSettings.fov)
 	_volume = _slider(box, "Volume", 0.0, 1.0, 0.01, GameSettings.master_volume)
 
@@ -56,10 +64,17 @@ func _slider(parent: Container, label: String, lo: float, hi: float, step: float
 
 func _apply() -> void:
 	GameSettings.mouse_sensitivity = _sens.value
+	GameSettings.stick_sensitivity = _stick.value
+	GameSettings.invert_y = _invert.button_pressed
 	GameSettings.fov = _fov.value
 	GameSettings.master_volume = _volume.value
 	GameSettings.fullscreen = _fullscreen.button_pressed
 	GameSettings.apply()
+
+
+## Puts keyboard/controller focus on the first control, so the D-pad works.
+func focus_first() -> void:
+	_sens.grab_focus()
 
 
 func close() -> void:

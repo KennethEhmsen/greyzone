@@ -2,6 +2,12 @@ extends Node
 ## Registers the input actions in code, so the project runs without touching
 ## Project Settings. Move them into Project > Project Settings > Input Map
 ## whenever you want players to rebind keys from the editor.
+##
+## Every action also has a gamepad binding (Xbox names; PlayStation in
+## brackets): left stick move, right stick look, RT [R2] fire, LT [L2] aim,
+## A [Cross] jump, B [Circle] crouch, X [Square] reload, Y [Triangle] FPV
+## drone, RB [R1] grenade, LB [L1] switch weapon, L3 sprint, Start pause.
+## Menus use the D-pad or left stick and A to press.
 
 const KEY_ACTIONS := {
 	"move_forward": [KEY_W],
@@ -16,6 +22,7 @@ const KEY_ACTIONS := {
 	"grenade": [KEY_G],
 	"weapon_rifle": [KEY_1],
 	"weapon_launcher": [KEY_2],
+	"switch_weapon": [KEY_Q],
 	"pause": [KEY_ESCAPE],
 }
 
@@ -23,6 +30,34 @@ const MOUSE_ACTIONS := {
 	"fire": MOUSE_BUTTON_LEFT,
 	"aim": MOUSE_BUTTON_RIGHT,
 }
+
+
+const JOY_BUTTONS := {
+	"jump": JOY_BUTTON_A,
+	"crouch": JOY_BUTTON_B,
+	"reload": JOY_BUTTON_X,
+	"toggle_drone": JOY_BUTTON_Y,
+	"grenade": JOY_BUTTON_RIGHT_SHOULDER,
+	"switch_weapon": JOY_BUTTON_LEFT_SHOULDER,
+	"sprint": JOY_BUTTON_LEFT_STICK,
+	"pause": JOY_BUTTON_START,
+}
+
+## [axis, direction] pairs. Sticks and triggers.
+const JOY_AXES := {
+	"move_left": [JOY_AXIS_LEFT_X, -1.0],
+	"move_right": [JOY_AXIS_LEFT_X, 1.0],
+	"move_forward": [JOY_AXIS_LEFT_Y, -1.0],
+	"move_back": [JOY_AXIS_LEFT_Y, 1.0],
+	"look_left": [JOY_AXIS_RIGHT_X, -1.0],
+	"look_right": [JOY_AXIS_RIGHT_X, 1.0],
+	"look_up": [JOY_AXIS_RIGHT_Y, -1.0],
+	"look_down": [JOY_AXIS_RIGHT_Y, 1.0],
+	"fire": [JOY_AXIS_TRIGGER_RIGHT, 1.0],
+	"aim": [JOY_AXIS_TRIGGER_LEFT, 1.0],
+}
+
+const STICK_DEADZONE := 0.2
 
 
 func _ready() -> void:
@@ -37,10 +72,24 @@ func _ready() -> void:
 		var ev := InputEventMouseButton.new()
 		ev.button_index = MOUSE_ACTIONS[action]
 		InputMap.action_add_event(action, ev)
+	for action: String in JOY_BUTTONS:
+		_ensure_action(action, false)
+		var ev := InputEventJoypadButton.new()
+		ev.button_index = JOY_BUTTONS[action]
+		InputMap.action_add_event(action, ev)
+	for action: String in JOY_AXES:
+		_ensure_action(action, false)
+		InputMap.action_set_deadzone(action, STICK_DEADZONE)
+		var ev := InputEventJoypadMotion.new()
+		ev.axis = JOY_AXES[action][0]
+		ev.axis_value = JOY_AXES[action][1]
+		InputMap.action_add_event(action, ev)
 
 
-func _ensure_action(action: String) -> void:
-	if InputMap.has_action(action):
-		InputMap.action_erase_events(action)
-	else:
+## Creates the action, or clears it when `reset` is true (the first binding
+## pass), so running this twice doesn't stack duplicate events.
+func _ensure_action(action: String, reset := true) -> void:
+	if not InputMap.has_action(action):
 		InputMap.add_action(action)
+	elif reset:
+		InputMap.action_erase_events(action)

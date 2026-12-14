@@ -75,6 +75,12 @@ func _process(delta: float) -> void:
 	camera.fov = lerpf(camera.fov, GameSettings.fov * zoom if aiming else GameSettings.fov, clampf(10.0 * delta, 0.0, 1.0))
 	_throw_cooldown -= delta
 	if active:
+		var look := GameSettings.stick_look(delta) * (0.5 if aiming else 1.0)
+		if look != Vector2.ZERO:
+			rotate_y(-look.x)
+			head.rotation.x = clampf(head.rotation.x - look.y, deg_to_rad(-85.0), deg_to_rad(85.0))
+		if Input.is_action_just_pressed("switch_weapon"):
+			select(Slot.LAUNCHER if slot == Slot.RIFLE else Slot.RIFLE)
 		if Input.is_action_just_pressed("weapon_rifle"):
 			select(Slot.RIFLE)
 		elif Input.is_action_just_pressed("weapon_launcher"):
