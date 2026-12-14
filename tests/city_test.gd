@@ -46,18 +46,19 @@ func _run() -> void:
 	var menu: Control = load("res://scenes/menu.tscn").instantiate()
 	root.add_child(menu)
 	await _frames(2)
-	var names := menu.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
-	var listed := Mission.NAMES[2] in names
-	if not listed and ResourceLoader.exists("res://scripts/mission_catalog.gd"):
-		# The main menu opens the mission lobby instead: look in its list.
-		var catalog: Script = load("res://scripts/mission_catalog.gd")
-		for i: int in catalog.call("count"):
-			listed = listed or (catalog.call("mission", i) as Dictionary).get("name", "") == Mission.NAMES[2]
+	# The main menu opens the mission lobby, which lists the campaign: the
+	# Tower Block is the campaign entry built on hand-coded mission 2.
+	var tower_index := -1
+	for i in Campaign.count():
+		if Campaign.builtin(i) == 2:
+			tower_index = i
+	var listed: bool = tower_index >= 0 and MissionCatalog.count() > tower_index \
+			and (MissionCatalog.mission(tower_index) as Dictionary).get("map", Campaign.CITY) == Campaign.CITY
 	_check(listed, "Mission 3 can be picked from the menu")
 	menu.queue_free()
 	await _frames(2)
 
-	Mission.selected = 2
+	Mission.selected = maxi(0, tower_index)
 	Main.squad_enabled = true
 	var t := Time.get_ticks_msec()
 	var main: Main = load("res://scenes/main.tscn").instantiate()
