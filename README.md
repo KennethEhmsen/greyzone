@@ -165,6 +165,13 @@ Twenty missions in four acts on four maps; the full plan is in [docs/campaign.md
 | 5 | Counterbattery | farmland, dawn | three mortar teams on the rise shell the line; wreck each pit (grenade, rocket, drone, bomb) or kill its crew. Each barrage wears the line down, more with more teams firing; at 0% it fails | timed threat |
 | 6 | Breakout | farmland, day | our IFV ("Iron Six") drives to the tree line, through the village and up the rise, shooting enemies with its MG and waiting if you fall 45 m behind. Anti-tank teams fire rockets at it; three hits and it's lost | friendly armour |
 
+| 13 | Silent Crossing | forest and river, night | cross the river (knee deep at the ford in the west), silence the radio operator in the forester's camp, hold the camp for 75 s. An alert meter fills while they're fighting or searching for you; at 100% the alarm brings their reserve and drones | stealth |
+| 14 | The Bridge | forest and river, day | clear the bridge guard, plant charges on both piers (stand on each spot for 4 s), then get back to the south bank as their tank and IFV come down the forest road: the bridge blows. A tank across the river fails it | demolition |
+| 15 | Drone Hunters | forest and river, overcast | three drone teams (mast, operator, guards) in the woods keep launching drones at you. The compass follows their signal: vague far off, exact within 25 m. Wreck the mast or kill the operator | direction finder |
+| 16 | Forest Road | forest and river, dawn | get to the road bend before the column (IFV, two trucks, IFV) rolls; the first shot or hit halts it and its infantry dismounts. Destroy all four vehicles before one reaches the bridge | ambush |
+
+**Forest and river map** (`scenes/maps/forest_river.tscn`): 320 x 340 m of hilly woods (about 5,400 trees and 15,000 bushes, `scripts/maps/river_woods.gd`) cut by a winding river (`river_water.gd`, wade across it, knee deep at the ford), with a concrete road bridge (`river_bridge.gd`, can be blown), the forest road, a dug-in start line on our bank, and on theirs a forester's camp, a sawmill and two hides in the woods. Everything's laid out in `scripts/maps/river_layout.gd`; `tools/build_river_terrain.gd` makes its Terrain3D ground (`terrain/river_data`) and `tools/build_river_map.gd` the scene. The navigation mesh follows the hills (`river_level.gd`).
+
 Missions live in `scripts/campaign.gd` (the list: id, name, map, time, weather, briefing, par time) and `scripts/missions/` (one script per mission, extending `MissionScript`: it spawns the enemies and props and says when each objective is done). Missions 1, 2 and the city's Tower Block are hand-coded in `main.gd` and `mission.gd`. Time of day (night, dawn) and fog come from `Weather.setup_for_mission`. New radio lines can be added as text in a mission script; they play as subtitles with squelches until a voice file `assets/audio/radio/<id>.wav` exists.
 
 ## What's in it
@@ -384,6 +391,7 @@ godot --headless --path . -s tests/score_test.gd      # 58 scoring, best score, 
 godot --headless --path . -s tests/coop_test.gd       # 31 co-op checks over two games (starts tests/coop_client.gd itself)
 godot --headless --path . -s tests/controls_test.gd   # 20 key rebinding checks
 godot --headless --path . -s tests/missions_test.gd    # campaign list and Missions 3 to 6
+godot --headless --path . -s tests/river_test.gd       # forest and river map, Missions 13 to 16
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -426,7 +434,7 @@ Built in this order, one pull request per batch:
 - [x] **E. Drones and ground:** a bomb-drop drone, thermal view on the drone camera, craters you can take cover in
 - [x] **Key rebinding:** Settings > Controls, keyboard/mouse and controller, saved between runs
 - [ ] Later: more maps, real voice acting, Steam page
-- [ ] **Campaign:** 20 missions (see docs/campaign.md). Done: 1 to 6. Next: forest and river map (13 to 16), city missions (7 to 12), rail junction (17 to 20)
+- [ ] **Campaign:** 20 missions (see docs/campaign.md). Done: 1 to 6 and 13 to 16. Next: city missions (7 to 12), rail junction (17 to 20)
 
 Setting rules: fictional places, units and factions only, and no real people.
 See the project plan for the reasons.

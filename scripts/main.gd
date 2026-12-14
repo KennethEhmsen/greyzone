@@ -121,13 +121,20 @@ func _ready() -> void:
 		coop.main = self
 		add_child(coop)
 	director = _load_director(Mission.selected)
-	add_child((load(Campaign.MISSIONS[Mission.selected]["map"]) as PackedScene if director else MapScene).instantiate())
+	var map := (load(Campaign.MISSIONS[Mission.selected]["map"]) as PackedScene if director else MapScene).instantiate()
+	add_child(map)
+	# Where you start: the mission's choice, else the map's, else the farmland trench.
+	var start := PLAYER_SPAWN
+	if map.get("player_start") is Vector3:
+		start = map.get("player_start")
+	if director and director.player_start is Vector3:
+		start = director.player_start
 
 	hud = HudScript.new()
 	add_child(hud)
 
 	player = PlayerScene.instantiate()
-	player.position = PLAYER_SPAWN
+	player.position = start
 	if coop:
 		player.position += Coop.SPAWN_OFFSETS[clampi(Coop.players.get(multiplayer.get_unique_id(), {}).get("slot", 0), 0, Coop.SPAWN_OFFSETS.size() - 1)]
 	add_child(player)
@@ -140,7 +147,7 @@ func _ready() -> void:
 			f.callsign = m[0]
 			f.slot_offset = m[1]
 			f.leader = player
-			f.position = PLAYER_SPAWN + Vector3(signf(m[1].x) * 2.2, 0, 0.3)   # beside you in the trench
+			f.position = start + Vector3(signf(m[1].x) * 2.2, 0, 0.3)   # beside you in the trench
 			add_child(f)
 			squad.append(f)
 

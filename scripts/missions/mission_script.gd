@@ -23,6 +23,8 @@ var outro_line := "home"
 var farmland_civilians := true
 ## Hostile drones turning up every 45 to 75 s.
 var enemy_drones := true
+## Where the player starts (Vector3), or null for the map's own start.
+var player_start: Variant = null
 ## Armour you're expected to knock out (results screen).
 var armour_total := 0
 
@@ -146,8 +148,14 @@ func in_trench(p: Vector3) -> bool:
 	return p.z > -3.0 and p.z < 4.0 and absf(p.x) < 45.0
 
 
-## Height of the ground at `p` (terrain or whatever is below), for props.
+## The ground at `p`, for props: the Terrain3D surface where there is one,
+## otherwise whatever is below.
 func ground(p: Vector3) -> Vector3:
+	var terrain := main.find_child("Terrain3D", true, false)
+	if terrain:
+		var h: float = terrain.get("data").call("get_height", p)
+		if not is_nan(h):
+			return Vector3(p.x, h, p.z)
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 50.0, p + Vector3.DOWN * 50.0)
 	var hit := main.get_world_3d().direct_space_state.intersect_ray(q)
 	return hit["position"] if not hit.is_empty() else p
