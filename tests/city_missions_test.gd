@@ -58,7 +58,7 @@ func _run() -> void:
 	# --- Mission 7: Outskirts ---
 	var main := await _new_main("m07_outskirts")
 	var d: MissionScript = main.director
-	_check(d != null and main.city != null, "Mission 7 runs on the city map")
+	_check(d != null and main.city == null and d.level() != null and d.building("B10_N") != null, "Mission 7 runs on its own map, the town edge")
 	_check(main.mission.title() == "Mission 7: Outskirts", "it is called Mission 7: Outskirts")
 	var garrisoned := 0
 	for i in 3:
@@ -85,8 +85,8 @@ func _run() -> void:
 	main.player.global_position = d.roof.global_position + Vector3(0, d.roof.roof_y() + 0.2, 0)
 	await _frames(5)
 	_check(main.mission.index == 1, "on the roof: cover Wolf One")
-	d.guide.global_position = d.ROUTE[1]
-	var e := main.spawn_enemy(d.ROUTE[1] + Vector3(0, 0.1, -10))
+	d.guide.global_position = d.route[1]
+	var e := main.spawn_enemy(d.route[1] + Vector3(0, 0.1, -10))
 	e.add_to_group("overlook")
 	var g0: Vector3 = d.guide.global_position
 	await _frames(30)

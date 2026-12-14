@@ -50,6 +50,9 @@ func _ready() -> void:
 		# join by edge connections (few tiles, so it stays quick).
 		region.use_edge_connections = true
 		add_child(region)
+		# Ready on the next map update, not a few frames later, so people the
+		# mission places in start() land on the floors they're meant for.
+		NavigationServer3D.region_set_use_async_iterations(region.get_rid(), false)
 		_tiles[tile] = region
 		var path := _tile_path(tile)
 		if not save_nav and path != "" and ResourceLoader.exists(path):
@@ -64,7 +67,9 @@ func _ready() -> void:
 		if save_nav and path != "":
 			ResourceSaver.save(nav_mesh, path)
 	bake_ms = Time.get_ticks_msec() - start
-	NavigationServer3D.map_force_update.call_deferred(map)
+	# Now, so missions placing people in start() snap to this map, not to
+	# the last one still in the server (Next mission).
+	NavigationServer3D.map_force_update(map)
 
 
 func _tile_path(tile: Vector2i) -> String:
@@ -155,6 +160,27 @@ func _tile_mesh(tile: Vector2i) -> NavigationMesh:
 	return nav_mesh
 
 
+## Adds `node`'s colliders to `source`. Each parse starts its own data,
+## relative to the node it starts from, so it's parsed apart and moved into
+## place (parsing into `source` directly would keep only the last node).
+func _add_parsed(probe: NavigationMesh, source: NavigationMeshSourceGeometryData3D, node: Node) -> void:
+	var part := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(probe, part, node)
+	if not part.has_data():
+		return
+	var v := part.get_vertices()
+	var idx := part.get_indices()
+	var faces := PackedVector3Array()
+	faces.resize(idx.size())
+	for i in idx.size():
+		var k := idx[i] * 3
+		faces[i] = Vector3(v[k], v[k + 1], v[k + 2])
+	var xf := Transform3D.IDENTITY
+	if node is Node3D:
+		xf = global_transform.affine_inverse() * (node as Node3D).global_transform
+	source.add_faces(faces, xf)
+
+
 ## The props' colliders (near `area`, or all when it's empty) plus the
 ## Terrain3D ground, for baking.
 func _source(area: AABB) -> NavigationMeshSourceGeometryData3D:
@@ -168,9 +194,9 @@ func _source(area: AABB) -> NavigationMeshSourceGeometryData3D:
 		if area.size != Vector3.ZERO and child.get_child_count() > 0 and child.has_meta("container"):
 			for item in child.get_children():
 				if item is Node3D and flat.has_point(Vector2((item as Node3D).global_position.x, (item as Node3D).global_position.z)):
-					NavigationServer3D.parse_source_geometry_data(probe, source, item)
+					_add_parsed(probe, source, item)
 		else:
-			NavigationServer3D.parse_source_geometry_data(probe, source, child)
+			_add_parsed(probe, source, child)
 	var terrain := find_child("Terrain3D", true, false)
 	if terrain and terrain.has_method("generate_nav_mesh_source_geometry"):
 		var box := nav_bounds if area.size == Vector3.ZERO else area

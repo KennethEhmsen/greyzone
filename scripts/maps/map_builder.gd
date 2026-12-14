@@ -163,3 +163,50 @@ func box(parent: Node, at: Vector3, size: Vector3, yaw := 0.0, material: Materia
 	col.owner = root
 	mi.owner = root
 	return body
+
+
+var _materials := {}
+
+
+## A plain matte material in `colour`, shared by every prop that asks for it.
+func paint(colour: Color) -> StandardMaterial3D:
+	if not _materials.has(colour):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = colour
+		m.roughness = 0.95
+		_materials[colour] = m
+	return _materials[colour]
+
+
+## A row of `count` lock-up garages (3.2 m wide each) from `at`, doors
+## facing +Z turned by `yaw`. Some doors hang open or are gone.
+func garages(parent: Node, at: Vector3, count: int, yaw := 0.0, garage_seed := 1) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = garage_seed
+	var along := Vector3(cos(yaw), 0, -sin(yaw))
+	var front := Vector3(sin(yaw), 0, cos(yaw))
+	var concrete := paint(Color(0.55, 0.53, 0.5))
+	for i in count:
+		var c := at + along * (i * 3.2)
+		box(parent, c, Vector3(3.1, 2.4, 6.0), yaw, concrete)
+		var door := MeshInstance3D.new()
+		var mesh := BoxMesh.new()
+		mesh.size = Vector3(2.6, 2.0, 0.06)
+		door.mesh = mesh
+		var colours := [Color(0.25, 0.32, 0.22), Color(0.3, 0.2, 0.15), Color(0.22, 0.27, 0.35), Color(0.4, 0.38, 0.33)]
+		door.material_override = paint(colours[rng.randi() % colours.size()])
+		var open := rng.randf() < 0.25
+		var p := c + front * 3.02
+		door.position = Vector3(p.x, ground(p.x, p.z) + (2.15 if open else 1.0), p.z)
+		door.rotation = Vector3(-PI / 2.0 if open else 0.0, yaw, 0.0)
+		if rng.randf() > 0.1:
+			add(parent, door)
+
+
+## A low wall (yard walls, the clinic's fence base) from `a` to `b`.
+func wall(parent: Node, a: Vector3, b: Vector3, height := 1.6, colour := Color(0.62, 0.6, 0.56)) -> void:
+	var flat := Vector3(b.x - a.x, 0, b.z - a.z)
+	var yaw := atan2(-flat.x, -flat.z) + PI / 2.0
+	var n := maxi(1, ceili(flat.length() / 12.0))
+	for i in n:
+		box(parent, a + flat * ((i + 0.5) / n), Vector3(flat.length() / n, height, 0.3), yaw, paint(colour))

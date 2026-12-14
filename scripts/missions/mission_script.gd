@@ -196,6 +196,15 @@ func on_roof_of(b: CityBuilding) -> bool:
 ## the yards (the markers Tower Block uses).
 func city_civilians() -> void:
 	if main.city == null:
+		# A generated town map: villagers at its Civ1, Civ2... spots.
+		for p in numbered("Civ", []):
+			var v := Civilian.new()
+			v.position = p
+			v.wander_radius = 4.0
+			v.rotation.y = randf() * TAU
+			main.add_child(v)
+			v.harmed.connect(main._on_civilian_harmed)
+			main._register_civilian(v)
 		return
 	for m in main.city.markers("civilian_spawn"):
 		var civ := Civilian.new()

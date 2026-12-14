@@ -455,6 +455,16 @@ and keep farmland coordinates as fallbacks.
 | 4 Casevac | m04_shelled_street: one shelled village street, two blocks of flats | close |
 | 5 Counterbattery | m05_ridges: sunflower fields, village in a dip, mortars behind a ridge 400 m out | big |
 | 6 Breakout | m06_orchard_road: orchard, tree line, second village, trenches on a rise | medium |
+| 7 Outskirts | m07_city_edge: allotments, garage rows, ring road, three panel blocks | medium |
+| 8 Rooftops | m08_boulevard: lime-lined boulevard, Block 14 to the hotel tower | medium |
+| 9 Tower Block, 10 Supply Run | the city (city.tscn) | big |
+| 11 Hospital | m11_clinic: walled clinic compound, mortuary, ambulance bays | close |
+| 12 The Square | m12_square: town hall, memorial, church, three streets north | medium |
+
+Buildings on these maps are `CityBuilding`s found by name (`building("Clinic")`).
+Navigation tiles include every prop and building floor (each node's colliders
+are parsed on their own and merged; parsing straight into one source keeps
+only the last node).
 
 ## Benchmark
 

@@ -103,6 +103,8 @@ func _run() -> void:
 	# --- Mission 4: Casevac ---
 	main = await _new_main(3)
 	d = main.director
+	main.player.max_health = 1e6  # the garrison is close on the street map
+	main.player.health = 1e6
 	_check(main.weather.kind == Weather.Kind.OVERCAST, "Mission 4 is overcast")
 	_check(d.medics.size() == 2 and d.medics.all(func(m: Civilian) -> bool: return m.follow == main.player), "the two aid-post medics follow you")
 	_check(d.wounded.size() == 2 and d.wounded.all(func(f: Friendly) -> bool: return f.is_down() and f.needs_medic), "two wounded wait for a medic")

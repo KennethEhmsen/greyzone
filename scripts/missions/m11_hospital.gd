@@ -13,6 +13,8 @@ const WAVE_EVERY := 30.0
 const PATIENTS := 6
 const MAX_LOST := 3
 
+var yard := YARD
+var evac := EVAC
 var patients: Array[Civilian] = []
 var ambulance: SupplyTruck
 var hold_left := HOLD_TIME
@@ -39,13 +41,15 @@ func setup(_m: Main) -> void:
 
 
 func start() -> void:
+	yard = spot("Yard", YARD)
+	evac = spot("Evac", EVAC)
 	city_civilians()
 	# The wounded, lying low in the yard, and two medics with them.
 	for i in PATIENTS + 2:
 		var civ := Civilian.new()
 		civ.role = Civilian.Role.MEDIC if i >= PATIENTS else Civilian.Role.VILLAGER
 		civ.wander_radius = 0.0
-		civ.position = YARD + Vector3(-6 + (i % 4) * 4, 0.1, -3 + (i / 4) * 5)
+		civ.position = yard + Vector3(-6 + (i % 4) * 4, 0.1, -3 + (i / 4) * 5)
 		civ.rotation.y = randf() * TAU
 		main.add_child(civ)
 		civ.harmed.connect(main._on_civilian_harmed)
@@ -55,9 +59,9 @@ func start() -> void:
 			civ.add_to_group("patient")
 			patients.append(civ)
 	# Raiders: in the yard and on the two lower floors of the clinic.
-	for p: Vector3 in [YARD + Vector3(10, 0.1, 4), YARD + Vector3(-12, 0.1, 6), YARD + Vector3(2, 0.1, 12), EVAC + Vector3(8, 0.1, 0)]:
+	for p in numbered("Raider", [YARD + Vector3(10, 0.1, 4), YARD + Vector3(-12, 0.1, 6), YARD + Vector3(2, 0.1, 12), EVAC + Vector3(8, 0.1, 0)]):
 		enemy(p, Enemy.Role.RIFLEMAN, "raiders", PI)
-	garrison(building(CLINIC), "raiders", 1, 1, 2)
+	garrison(building("Clinic") if level() else building(CLINIC), "raiders", 1, 1, 2)
 
 
 func patients_alive() -> Array[Civilian]:
@@ -102,9 +106,9 @@ func send_wave() -> void:
 	message("Enemy coming from the north!", 2.5)
 	for i in 4 + waves:
 		var role := Enemy.Role.MACHINE_GUNNER if i == 0 and waves >= 2 else Enemy.Role.RIFLEMAN
-		var e := enemy(Vector3(-84 + randf_range(-30, 30), 0.1, randf_range(-236, -230)), role, "wave", 0.0)
+		var e := enemy(spot("WaveFrom", Vector3(-84, 0.1, -233)) + Vector3(randf_range(-30, 30), 0, randf_range(-3, 3)), role, "wave", 0.0)
 		if role == Enemy.Role.RIFLEMAN:
-			e.assault_point = YARD + Vector3(randf_range(-12, 12), 0, randf_range(-8, 4))
+			e.assault_point = yard + Vector3(randf_range(-12, 12), 0, randf_range(-8, 4))
 
 
 func _load_patients() -> void:
@@ -138,14 +142,14 @@ func on_objective(s: int) -> void:
 		main.add_child(ambulance)
 		main._register(ambulance)
 		ambulance.remove_from_group("objective_truck")
-		ambulance.global_position = EVAC
+		ambulance.global_position = evac
 		ambulance.rotation.y = PI * 0.5
 		for c in patients_alive():
 			c.working = false
 			c.follow = ambulance
 			c.follow_distance = 2.0
 		for c in main.get_children():
-			if c is Civilian and c.role == Civilian.Role.MEDIC and c.global_position.distance_to(YARD) < 20.0:
+			if c is Civilian and c.role == Civilian.Role.MEDIC and c.global_position.distance_to(yard) < 20.0:
 				(c as Civilian).working = false
 				(c as Civilian).follow = ambulance
 				(c as Civilian).follow_distance = 4.0
@@ -157,6 +161,6 @@ func objective_position(s: int) -> Variant:
 			return nearest_enemy("raiders")
 		1:
 			var e: Variant = nearest_enemy("wave")
-			return e if e != null else YARD
+			return e if e != null else yard
 		_:
-			return EVAC
+			return evac
