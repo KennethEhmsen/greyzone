@@ -25,6 +25,7 @@ static func explode(world: Node3D, pos: Vector3, radius: float, damage: float, s
 			amount *= 0.25
 		target.call("damage", amount, source)
 	_flash(world, pos, radius)
+	Sounds.play_3d(world, Sounds.EXPLOSION, pos, 4.0, 0.1, 800.0)
 
 
 static func _flash(world: Node3D, pos: Vector3, radius: float) -> void:

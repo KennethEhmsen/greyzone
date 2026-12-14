@@ -30,6 +30,7 @@ func _ready() -> void:
 	_tree_line(-40.0)
 	_tree_line(-125.0)
 	_village()
+	_bake_navigation()
 
 
 func _environment() -> void:
@@ -123,12 +124,12 @@ func _house(pos: Vector3, w: float, d: float, damaged: bool, yaw: float) -> void
 	add_child(root)
 	var h := 3.0
 	var t := 0.3
-	var door := 1.4
+	var door := 1.8
 	var side_w := (w - door) / 2.0
 	# Front wall with a door gap.
 	_box(Vector3(-(door / 2.0 + side_w / 2.0), h / 2.0, d / 2.0), Vector3(side_w, h, t), WALL, 0.0, root)
 	_box(Vector3(door / 2.0 + side_w / 2.0, h / 2.0, d / 2.0), Vector3(side_w, h, t), WALL, 0.0, root)
-	_box(Vector3(0, h - 0.4, d / 2.0), Vector3(door, 0.8, t), WALL, 0.0, root)
+	_box(Vector3(0, h - 0.2, d / 2.0), Vector3(door, 0.4, t), WALL, 0.0, root)
 	# Back wall: shot through on damaged houses.
 	if damaged:
 		_box(Vector3(-w / 4.0, h / 2.0, -d / 2.0), Vector3(w / 2.0, h, t), WALL, 0.0, root)
@@ -143,6 +144,24 @@ func _house(pos: Vector3, w: float, d: float, damaged: bool, yaw: float) -> void
 		_box(Vector3(sx, h - 0.4, 0), Vector3(t, 0.8, 1.6), WALL, 0.0, root)
 	if not damaged:
 		_box(Vector3(0, h + 0.15, 0), Vector3(w + 0.6, 0.3, d + 0.6), ROOF, 0.0, root)
+
+
+## Bakes a navigation mesh from every static collider in the level, so enemies
+## can path around houses, trenches and trees. Done at load time because the
+## map is generated in code; once the map is a hand-built scene, bake it in the editor.
+func _bake_navigation() -> void:
+	var nav_mesh := NavigationMesh.new()
+	nav_mesh.geometry_parsed_geometry_type = NavigationMesh.PARSED_GEOMETRY_STATIC_COLLIDERS
+	nav_mesh.agent_radius = 0.5
+	nav_mesh.agent_height = 2.0
+	nav_mesh.agent_max_climb = 0.5
+	nav_mesh.filter_baking_aabb = AABB(Vector3(-80, -2, -150), Vector3(160, 14, 170))
+	var source := NavigationMeshSourceGeometryData3D.new()
+	NavigationServer3D.parse_source_geometry_data(nav_mesh, source, self)
+	NavigationServer3D.bake_from_source_geometry_data(nav_mesh, source)
+	var region := NavigationRegion3D.new()
+	region.navigation_mesh = nav_mesh
+	add_child(region)
 
 
 # --- primitive helpers -------------------------------------------------------

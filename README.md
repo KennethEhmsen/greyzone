@@ -13,7 +13,12 @@ and surviving enemy drones you hear before you see.
 ## Run it
 
 1. Install Godot 4.8 (standard build, not .NET) from godotengine.org.
-2. In the Project Manager, click **Import**, pick this folder's `project.godot`, then press **F5**.
+2. Optional, for the Rust ballistics: install Rust 1.94 or newer (rustup.rs), then run `cargo build` in the `rust` folder.
+3. In the Project Manager, click **Import**, pick this folder's `project.godot`, then press **F5**.
+
+If you skip step 2, the game still runs, using the GDScript ballistics. Godot
+will print "GDExtension dynamic library not found" in the Output panel; that's
+expected until you build the Rust library.
 
 ## Controls
 
@@ -32,9 +37,10 @@ and surviving enemy drones you hear before you see.
 ## What's in it
 
 - **Soldier:** walk, sprint, crouch and jump, plus mouse look and aim-down-sights zoom.
-- **Rifle:** hitscan with a 30-round magazine, a 2.2 s reload, spread and climbing recoil.
+- **Rifle:** 30-round magazine, 2.2 s reload, spread and climbing recoil. Bullets follow a real path with drop and air drag (880 m/s, zeroed at about 100 m) and take time to arrive, so you lead moving targets at range. Every 4th round is a tracer. The path is computed in Rust when the library is built.
 - **FPV drone:** simplified angle-mode flight, 120 s battery and a 300 m range. The video link degrades with distance and when terrain blocks it. It explodes on impact or on command. Your soldier stays exposed while you fly.
-- **Enemy riflemen:** patrol, spot you in a 120° view cone with line of sight, hear you up close and hear drones at 30 m. They shoot with accuracy that drops with distance, crouching and fast drones.
+- **Enemy riflemen:** they patrol and path around houses and trenches on a navigation mesh. They spot you in a 120° view cone with line of sight, hear you up close and hear drones at 30 m. When you hit them, they run to the nearest spot you can't see, crouch for a few seconds, then push toward where they last saw you. When one spots you, it calls out and squad mates within 45 m come looking. In a firefight, one rifleman at a time circles round to your flank while the others keep shooting. Bullets that pass within 1.5 m of them send them to cover too. They shoot with accuracy that drops with distance, crouching and fast drones.
+- **Sound:** rifle shots, distant enemy shots, explosions, footsteps and reload, all synthesized by `tools/gen_sounds.py` (original, no licence issues). Rerun it to tweak them.
 - **Enemy drones:** one arrives every 45 to 75 s from the north. It loiters, then dives at you. Its motor whine is generated in code and plays in 3D audio. One bullet brings it down.
 - **Explosions:** damage falls off with distance, and anything behind cover takes only 25%, so the trench matters.
 - **Map:** your trench line in the south, then farmland with cover, two tree lines, and a six-house village. All of it is built from boxes in `scripts/level.gd`.
@@ -43,6 +49,10 @@ and surviving enemy drones you hear before you see.
 
 ```
 scenes/main.tscn        entry scene (just runs main.gd)
+scenes/player.tscn      soldier + camera + rifle (edit meshes, camera, muzzle here)
+scenes/enemy.tscn       rifleman: collision, model, muzzle flash, NavigationAgent3D
+scenes/fpv_drone.tscn   player drone and its 20 degree uptilt camera
+scenes/enemy_drone.tscn hostile drone and its 3D buzz player
 scripts/main.gd         spawns everything, switches soldier <-> drone, restart
 scripts/player.gd       soldier controller and health
 scripts/weapon.gd       rifle
@@ -50,15 +60,23 @@ scripts/fpv_drone.gd    player drone
 scripts/enemy.gd        rifleman AI
 scripts/enemy_drone.gd  hostile drone AI with procedural buzz
 scripts/effects.gd      explosions and impact marks
+scripts/sounds.gd       sound effect helpers
+scripts/ballistics.gd   bullet paths (calls Rust, GDScript fallback)
+rust/                   godot-rust (gdext) extension: Ballistics class
+greyzone.gdextension    tells Godot where the Rust library is
+assets/audio/           generated placeholder sounds
+tools/gen_sounds.py     sound generator (Python + numpy)
 scripts/level.gd        grey-box map
 scripts/hud.gd          HUD and FPV video-noise shader
 scripts/input_setup.gd  input actions (autoload)
 tests/smoke_test.gd     headless test of the core systems
 ```
 
-Everything is built in code, so there are no hand-made scenes to break yet.
-Once the feel is right, turn the player, enemies and drones into `.tscn`
-scenes in the editor so you can tune them visually.
+The soldier, rifle, enemies and drones are scenes: open them in the editor to
+swap placeholder meshes for real models, move the camera or muzzle, or tune
+the exported numbers (speeds, damage, battery, sight range) in the Inspector.
+The map and HUD are still built in code (`level.gd`, `hud.gd`), which is fine
+for grey-boxing; the map becomes a hand-built scene in the vertical slice.
 
 ## Test
 
@@ -66,18 +84,23 @@ scenes in the editor so you can tune them visually.
 godot --headless --path . -s tests/smoke_test.gd
 ```
 
-The test checks 15 things, including movement, firing, reload, hitscan damage,
-drone flight and detonation, enemy drone attacks and rifleman engagement.
-It exits with code 0 when all pass.
+The test checks 26 things, including movement, firing, reload, bullet damage,
+drone flight and detonation, navigation, cover seeking, bullet travel time, suppression, call-outs, flanking, ballistics (and that the
+Rust and GDScript versions match), enemy drone attacks and rifleman engagement.
+It exits with code 0 when all pass. Rust unit tests: `cargo test` in `rust/`.
 
 ## Phase 1 to-do before the gate
 
 - [ ] Play it with two friends and write down what's fun and what isn't
 - [ ] Tune drone handling (thrust, drag, rates) until it feels good with a mouse
-- [ ] Add a NavigationRegion3D and NavigationAgent3D so enemies path around houses
-- [ ] Port the ballistics to Rust with godot-rust (gdext) to prove the workflow
-- [ ] Add placeholder sounds (CC0 from Freesound) for gunfire and explosions
-- [ ] Add cover-seeking to enemy AI
+- [x] Enemies path around houses (navigation mesh)
+- [x] Port the ballistics to Rust with godot-rust (gdext)
+- [x] Placeholder sounds for gunfire, explosions, footsteps and reload
+- [x] Cover-seeking enemy AI
+- [x] Bullet travel time, tracers and suppression
+- [x] Enemies call out to each other and flank
+- [x] Turn player, enemies and drones into editable .tscn scenes
+- [ ] Phase 1 gate: 10 minutes of play with friends, then start the vertical slice
 
 Setting rules: fictional places, units and factions only, and no real people.
 See the project plan for the reasons.

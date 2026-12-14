@@ -1,12 +1,13 @@
 extends Node3D
 ## Wires the prototype together: builds the level, spawns the soldier,
-## enemies and enemy drones, and switches control between soldier and drone.
+## enemies and enemy drones from their scenes in scenes/, and switches control
+## between soldier and drone.
 
 const LevelScript := preload("res://scripts/level.gd")
-const PlayerScript := preload("res://scripts/player.gd")
-const EnemyScript := preload("res://scripts/enemy.gd")
-const EnemyDroneScript := preload("res://scripts/enemy_drone.gd")
-const FpvDroneScript := preload("res://scripts/fpv_drone.gd")
+const PlayerScene := preload("res://scenes/player.tscn")
+const EnemyScene := preload("res://scenes/enemy.tscn")
+const EnemyDroneScene := preload("res://scenes/enemy_drone.tscn")
+const FpvDroneScene := preload("res://scenes/fpv_drone.tscn")
 const HudScript := preload("res://scripts/hud.gd")
 
 const PLAYER_SPAWN := Vector3(0, 0.1, 0)
@@ -33,14 +34,14 @@ func _ready() -> void:
 	hud = HudScript.new()
 	add_child(hud)
 
-	player = PlayerScript.new()
+	player = PlayerScene.instantiate()
 	player.position = PLAYER_SPAWN
 	add_child(player)
 	player.died.connect(_on_player_died)
 	player.damaged.connect(func(_amount: float) -> void: hud.flash_damage())
 
 	for p: Vector3 in ENEMY_SPAWNS:
-		var enemy: Enemy = EnemyScript.new()
+		var enemy: Enemy = EnemyScene.instantiate()
 		enemy.position = p
 		enemy.rotation.y = randf_range(-0.6, 0.6)
 		add_child(enemy)
@@ -83,7 +84,7 @@ func launch_drone() -> void:
 		hud.show_message("No drones left", 2.0)
 		return
 	drones_left -= 1
-	drone = FpvDroneScript.new()
+	drone = FpvDroneScene.instantiate()
 	var forward := -player.global_basis.z
 	drone.position = player.global_position + Vector3.UP * 1.7 + forward * 0.8
 	drone.rotation.y = player.rotation.y
@@ -96,7 +97,7 @@ func launch_drone() -> void:
 
 ## Spawns a hostile drone somewhere north, out of sight. Listen for it.
 func spawn_enemy_drone(at: Variant = null) -> EnemyDrone:
-	var d: EnemyDrone = EnemyDroneScript.new()
+	var d: EnemyDrone = EnemyDroneScene.instantiate()
 	if at is Vector3:
 		d.position = at
 	else:

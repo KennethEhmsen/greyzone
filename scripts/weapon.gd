@@ -1,8 +1,11 @@
 class_name Weapon
 extends Node3D
-## Hitscan rifle: magazine, reload, fire rate, spread and recoil.
-## Attach it under a Camera3D. Ballistics are a good first system to port to
-## Rust with godot-rust (gdext) once the feel is right.
+## Rifle: magazine, reload, fire rate, spread and recoil. Each bullet follows a
+## ballistic path with drop and drag (Rust when built, see scripts/ballistics.gd)
+## and travels along it in real time: the path is precomputed, then raycast
+## piece by piece as the bullet flies, so distant targets get hit a moment later.
+## Every few rounds is a visible tracer. Bullets passing close to an enemy
+## suppress it. Attach this node under a Camera3D.
 
 signal fired
 
@@ -12,8 +15,23 @@ signal fired
 @export var reserve_ammo := 150
 @export var reload_time := 2.2
 @export var max_distance := 400.0
+@export var muzzle_velocity := 880.0   ## m/s
+@export var drag := 0.0011             ## quadratic drag factor, 1/m
+@export var zero_angle := 0.0012       ## radians of barrel lift, zeroes the rifle at about 100 m
 @export var hip_spread := 0.012   ## radians
 @export var aim_spread := 0.002   ## radians
+@export var tracer_every := 4       ## every Nth round is a tracer, 0 = none
+@export var suppression_radius := 1.5  ## metres; near misses inside this suppress enemies
+
+const STEP := 1.0 / 240.0   ## seconds between trajectory points
+
+## A bullet in flight.
+class Bullet:
+	var path: PackedVector3Array
+	var index := 0
+	var age := 0.0
+	var tracer: MeshInstance3D
+	var suppressed := {}   ## instance ids of enemies already suppressed by this bullet
 
 var ammo := 0
 var reloading := false
@@ -23,8 +41,11 @@ var owner_body: CollisionObject3D
 var _cooldown := 0.0
 var _reload_left := 0.0
 var _kick := 0.0
-var _mesh: MeshInstance3D
-var _flash: OmniLight3D
+@onready var _mesh: MeshInstance3D = $Model
+@onready var _flash: OmniLight3D = $MuzzleFlash
+var _bullets: Array[Bullet] = []
+var _rounds_fired := 0
+var _tracer_mat: StandardMaterial3D
 
 const HIP_POS := Vector3(0.2, -0.2, -0.5)
 const AIM_POS := Vector3(0.0, -0.12, -0.38)
@@ -32,22 +53,7 @@ const AIM_POS := Vector3(0.0, -0.12, -0.38)
 
 func _ready() -> void:
 	ammo = mag_size
-	_mesh = MeshInstance3D.new()
-	var box := BoxMesh.new()
-	box.size = Vector3(0.05, 0.08, 0.5)
-	_mesh.mesh = box
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.12, 0.13, 0.11)
-	_mesh.material_override = mat
 	_mesh.position = HIP_POS
-	add_child(_mesh)
-
-	_flash = OmniLight3D.new()
-	_flash.light_color = Color(1.0, 0.8, 0.5)
-	_flash.omni_range = 5.0
-	_flash.light_energy = 0.0
-	_flash.position = Vector3(0.18, -0.12, -0.85)
-	add_child(_flash)
 
 
 func _process(delta: float) -> void:
@@ -82,23 +88,107 @@ func try_fire() -> bool:
 	var spread := aim_spread if aiming else hip_spread
 	var basis := cam.global_basis
 	var dir := (-basis.z + basis.x * randf_range(-spread, spread) + basis.y * randf_range(-spread, spread)).normalized()
-	var from := cam.global_position
-	var query := PhysicsRayQueryParameters3D.create(from, from + dir * max_distance)
-	if owner_body:
-		query.exclude = [owner_body.get_rid()]
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if not hit.is_empty():
-		var collider: Object = hit["collider"]
-		if collider.has_method("damage"):
-			collider.call("damage", damage, owner_body)
-		else:
-			Effects.impact_mark(_world_root(), hit["position"])
+	dir = dir.rotated(basis.x, zero_angle)
+	_spawn_bullet(cam.global_position, dir * muzzle_velocity)
 
 	if owner_body and owner_body.has_method("add_recoil"):
 		var scale := 0.5 if aiming else 1.0
 		owner_body.call("add_recoil", randf_range(0.012, 0.02) * scale, randf_range(-0.006, 0.006) * scale)
+	Sounds.play_2d(self, Sounds.RIFLE_SHOT, -4.0)
 	fired.emit()
 	return true
+
+
+func _spawn_bullet(from: Vector3, velocity: Vector3) -> void:
+	var b := Bullet.new()
+	b.path = BallisticsHelper.trajectory(from, velocity, drag, 9.8, STEP, max_distance)
+	_rounds_fired += 1
+	if tracer_every > 0 and _rounds_fired % tracer_every == 0:
+		b.tracer = _make_tracer()
+	_bullets.append(b)
+	# Advance by a frame right away so point-blank shots land this frame.
+	if _advance(b, get_physics_process_delta_time()):
+		_finish(b)
+
+
+func _physics_process(delta: float) -> void:
+	for b in _bullets.duplicate():
+		if _advance(b, delta):
+			_finish(b)
+
+
+## Moves a bullet along its path. Returns true when it hit something or ran out of range.
+func _advance(b: Bullet, delta: float) -> bool:
+	b.age += delta
+	var target := mini(int(b.age / STEP), b.path.size() - 1)
+	var space := get_world_3d().direct_space_state
+	for i in range(b.index + 1, target + 1):
+		var a := b.path[i - 1]
+		var c := b.path[i]
+		_suppress_near(b, a, c)
+		var query := PhysicsRayQueryParameters3D.create(a, c)
+		if owner_body:
+			query.exclude = [owner_body.get_rid()]
+		var hit := space.intersect_ray(query)
+		if not hit.is_empty():
+			_on_hit(hit)
+			return true
+	b.index = target
+	if b.tracer and b.index > 0:
+		var pos := b.path[b.index]
+		var dir := (pos - b.path[b.index - 1]).normalized()
+		b.tracer.global_position = pos
+		if absf(dir.dot(Vector3.UP)) < 0.99:
+			b.tracer.look_at(pos + dir, Vector3.UP)
+	return b.index >= b.path.size() - 1
+
+
+func _on_hit(hit: Dictionary) -> void:
+	var collider: Object = hit["collider"]
+	if collider.has_method("damage"):
+		collider.call("damage", damage, owner_body)
+	else:
+		Effects.impact_mark(_world_root(), hit["position"])
+
+
+func _finish(b: Bullet) -> void:
+	_bullets.erase(b)
+	if b.tracer:
+		b.tracer.queue_free()
+
+
+## Tells enemies the bullet passed close by (once per enemy per bullet).
+func _suppress_near(b: Bullet, a: Vector3, c: Vector3) -> void:
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var enemy := node as Node3D
+		if enemy == null or b.suppressed.has(enemy.get_instance_id()):
+			continue
+		var chest := enemy.global_position + Vector3.UP * 1.3
+		var closest := Geometry3D.get_closest_point_to_segment(chest, a, c)
+		if closest.distance_to(chest) < suppression_radius and enemy.has_method("suppress"):
+			b.suppressed[enemy.get_instance_id()] = true
+			enemy.call("suppress", owner_body.global_position if owner_body else a)
+
+
+func _make_tracer() -> MeshInstance3D:
+	if _tracer_mat == null:
+		_tracer_mat = StandardMaterial3D.new()
+		_tracer_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_tracer_mat.albedo_color = Color(1.0, 0.55, 0.2)
+	var tracer := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.025, 0.025, 1.6)
+	tracer.mesh = box
+	tracer.material_override = _tracer_mat
+	tracer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_world_root().add_child(tracer)
+	tracer.global_position = Vector3(0, -1000, 0)   # hidden until its first step
+	return tracer
+
+
+## Number of bullets still in flight (used by tests).
+func bullets_in_flight() -> int:
+	return _bullets.size()
 
 
 func reload() -> void:
@@ -106,6 +196,7 @@ func reload() -> void:
 		return
 	reloading = true
 	_reload_left = reload_time
+	Sounds.play_2d(self, Sounds.RELOAD, -6.0, 0.0)
 
 
 func _finish_reload() -> void:
