@@ -9,7 +9,7 @@ extends SceneTree
 var _failures := 0
 
 ## Asset folders made for this game (no third-party licence needed).
-const OWN_ASSETS := ["materials", "shaders", "textures"]
+const OWN_ASSETS := ["materials", "shaders", "story", "textures"]
 ## Addons that are for the editor only and must never ship.
 const DEV_ONLY := ["godot_ai"]
 

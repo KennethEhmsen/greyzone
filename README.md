@@ -47,6 +47,7 @@ controller button by default; you can give them one there.
 | Left mouse | fire | F | abandon, back to the soldier |
 | Right mouse | scope (rifle 4x, sniper 8x) | | |
 | B (hold) | binoculars (8x, can't fire) | | |
+| N | night vision goggles on/off (scopes and the drone camera go green too) | | |
 | V or mouse wheel | sniper scope 8x / 12x / 18x | | |
 | R | reload | | |
 | 1 / 2 / 3 | rifle / launcher / sniper rifle | | |
@@ -507,6 +508,8 @@ godot --headless --path . -s tests/perf_test.gd       # 8 draw distance and no-s
 godot --headless --path . -s tests/music_test.gd      # 18 music player checks, and every campaign radio line has a voice
 godot --headless --path . -s tests/frontend_test.gd   # 36 splash, warnings, first-run setup, title, menu, confirm and display checks
 godot --headless --path . -s tests/legal_test.gd      # 28 notices, licences page, export preset, About and crash-log checks
+godot --headless --path . -s tests/story_test.gd      # 28 prologue, act intro, debrief, ending, credits roll and Extras checks
+godot --headless --path . -s tests/night_test.gd      # 14 night lighting and night vision goggle checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -583,7 +586,11 @@ pull requests. Phases:
   (`scripts/about_panel.gd`; **draft until Kenneth approves it**). Export presets leave out `addons/godot_ai`. The game writes log files, and
   after a run that didn't close properly (exported builds only) the menu says so once, with the log folder (`scripts/crash_guard.gd`).
   `tests/legal_test.gd` fails if an addon or asset folder is missing from the notices
-- [ ] Phase 3, story frame (S1 to S7)
+- [ ] **Phase 3, story frame:** the story is drafted in `docs/story.md` (S1, **waiting for Kenneth's OK**). Built from it: a 5-card prologue before
+  Mission 1 (S2), an intro card with a drawn map of the front (`scripts/front_map.gd`) when each act starts (S3), a debrief line on the results
+  screen after a win (S5), and after Mission 20 the ending cards, rolling credits and a "Campaign complete" screen with your totals (S6). Each plays
+  once (`user://story.cfg`); Extras in the menu replays them. Card player: `scripts/story_cards.gd`, texts: `scripts/story.gd`. Still to do: the
+  lobby briefing map (S4) and the voices (S7, after the text is approved)
 - [ ] Phase 4, tutorial and accessibility (T1 to T3, A1 to A6)
 - [ ] Phase 5, Kenneth's play-test (P1 to P5), then visual pass (V) and Steam (C)
 

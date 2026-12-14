@@ -112,5 +112,8 @@ Music and radio voices  (assets/audio/music, assets/audio/radio)
   Generated with Suno (https://suno.com) on a paid plan, which grants
   commercial use of the output.
 
+Story pictures  (assets/story)
+  In-game screenshots of Grey Zone.
+
 Other sound effects  (assets/audio)
   Made for Grey Zone (synthesised in code).

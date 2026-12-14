@@ -89,6 +89,7 @@ var wave := 0               ## waves sent so far
 var _wave_timer := 12.0
 var ifv: ArmouredVehicle
 var weather: Weather
+var night_vision: NightVision
 var civilians_harmed := 0
 var armour_destroyed := 0
 var elapsed := 0.0
@@ -259,6 +260,11 @@ func _ready() -> void:
 		weather.setup_for_mission(self, mission.info())
 	else:
 		weather.setup(self, Weather.resolve(GameSettings.weather), mission_id == 1)
+	night_vision = NightVision.new()
+	add_child(night_vision)
+	if weather.night:
+		get_tree().create_timer(3.0, false).timeout.connect(func() -> void:
+			hud.show_message("Night. Press %s for night vision goggles." % KeyBindings.hint("night_vision"), 6.0))
 
 	radio = Radio.new()
 	radio.process_mode = Node.PROCESS_MODE_ALWAYS   # the sign-off plays over the results screen
