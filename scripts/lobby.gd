@@ -179,10 +179,16 @@ func _build_kit(parent: Container) -> void:
 func select_mission(index: int) -> void:
 	selected = clampi(index, 0, MissionCatalog.count() - 1)
 	var m := MissionCatalog.mission(selected)
-	var open := ScoreBoard.is_unlocked(selected)
+	var built := MissionCatalog.is_available(selected)
+	var open := ScoreBoard.is_unlocked(selected) and built
 	_title.text = "%02d  %s" % [m["number"], m["name"]]
 	_info.text = "Act %d    %s    Par time %d:%02d" % [m["act"], String(m["time"]).capitalize(), int(m["par_time"]) / 60, int(m["par_time"]) % 60]
-	_briefing.text = m["briefing"] if open else "Locked. Complete the mission before it to open this one."
+	if not built:
+		_briefing.text = "Coming soon: this mission isn't built yet."
+	elif not open:
+		_briefing.text = "Locked. Complete the mission before it to open this one."
+	else:
+		_briefing.text = m["briefing"]
 	var best := ScoreBoard.best(m["id"])
 	if best.is_empty():
 		_best.text = "Best score: none yet"
@@ -202,7 +208,7 @@ func change_item(key: String, step: int) -> bool:
 
 
 func deploy() -> void:
-	if not ScoreBoard.is_unlocked(selected):
+	if not ScoreBoard.is_unlocked(selected) or not MissionCatalog.is_available(selected):
 		return
 	Mission.selected = selected
 	Loadout.save()
@@ -218,10 +224,13 @@ func back_to_menu() -> void:
 func _refresh_missions() -> void:
 	for i in _mission_buttons.size():
 		var m := MissionCatalog.mission(i)
-		var open := ScoreBoard.is_unlocked(i)
+		var built := MissionCatalog.is_available(i)
+		var open := ScoreBoard.is_unlocked(i) and built
 		var best := ScoreBoard.best(m["id"])
 		var tail := ""
-		if not open:
+		if not built:
+			tail = "   [coming soon]"
+		elif not open:
 			tail = "   [locked]"
 		elif not best.is_empty():
 			tail = "   %s  %d" % [best["rank"], best["best"]]
@@ -245,7 +254,7 @@ func _first_open_mission() -> int:
 	# The furthest mission you've opened that you haven't finished yet.
 	var pick := 0
 	for i in MissionCatalog.count():
-		if ScoreBoard.is_unlocked(i):
+		if ScoreBoard.is_unlocked(i) and MissionCatalog.is_available(i):
 			pick = i
 			if not ScoreBoard.is_completed(MissionCatalog.id_of(i)):
 				break

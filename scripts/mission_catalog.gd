@@ -16,6 +16,7 @@ const DEFAULTS := {
 }
 
 static var _cache: Array = []
+static var _campaign: Script = null
 
 
 static func missions() -> Array:
@@ -24,6 +25,7 @@ static func missions() -> Array:
 		if ResourceLoader.exists(CAMPAIGN_PATH):
 			var script := load(CAMPAIGN_PATH) as Script
 			if script:
+				_campaign = script
 				source = script.get_script_constant_map().get("MISSIONS", [])
 		if source.is_empty():
 			source = _built_in()
@@ -59,9 +61,22 @@ static func index_of(id: String) -> int:
 	return -1
 
 
+## Whether the mission is built and playable. Campaign.available(i) decides
+## when campaign.gd has it; listed-but-unbuilt missions show as coming soon.
+static func is_available(index: int) -> bool:
+	missions()
+	if _campaign == null or index < 0 or index >= count():
+		return index >= 0 and index < count()
+	for m: Dictionary in _campaign.get_script_method_list():
+		if m["name"] == "available":
+			return bool(_campaign.call("available", index))
+	return true
+
+
 ## Forget the cached list (tests, or after campaign.gd changes).
 static func reload() -> void:
 	_cache.clear()
+	_campaign = null
 
 
 static func _built_in() -> Array:
