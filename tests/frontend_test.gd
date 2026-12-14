@@ -42,6 +42,7 @@ func _run() -> void:
 	_check(ProjectSettings.get_setting("application/run/main_scene") == TitleScreen.SCENE, "it starts on the title screen")
 	var splash: String = ProjectSettings.get_setting("application/boot_splash/image", "")
 	_check(splash != "" and ResourceLoader.exists(splash), "with our own boot splash")
+	_check(int(ProjectSettings.get_setting("application/boot_splash/minimum_display_time", 0)) == 3000, "the splash stays up for 3 seconds")
 	_check(ResourceLoader.exists(MenuBackdrop.IMAGE) and ResourceLoader.exists("res://assets/ui/logo.png"), "the logo and backdrop picture are there")
 	_check(ResourceLoader.exists(UiTheme.FONT) and FileAccess.file_exists("res://assets/ui/fonts/OFL.txt"), "the Inter font ships with its licence")
 

@@ -13,6 +13,7 @@ boot_splash/bg_color=Color(0, 0, 0, 1)
 boot_splash/image="res://assets/ui/splash.png"
 boot_splash/show_image=true
 boot_splash/use_filter=true
+boot_splash/minimum_display_time=3000
 run/main_scene="res://scenes/title.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 

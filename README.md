@@ -505,7 +505,7 @@ godot --headless --path . -s tests/city_test.gd       # 32 city, stairs, navigat
 godot --headless --path . -s tests/flow_test.gd       # 27 Next mission, demo, loading screen, credits, mixer and subtitle checks
 godot --headless --path . -s tests/perf_test.gd       # 8 draw distance and no-stall checks on the city map
 godot --headless --path . -s tests/music_test.gd      # 18 music player checks, and every campaign radio line has a voice
-godot --headless --path . -s tests/frontend_test.gd   # 35 splash, warnings, first-run setup, title, menu, confirm and display checks
+godot --headless --path . -s tests/frontend_test.gd   # 36 splash, warnings, first-run setup, title, menu, confirm and display checks
 godot --headless --path . -s tests/legal_test.gd      # 28 notices, licences page, export preset, About and crash-log checks
 ```
 
