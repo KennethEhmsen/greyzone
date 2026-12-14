@@ -16,6 +16,14 @@ static var fullscreen := false
 ## whether they throw grenades.
 static var difficulty := 1
 const DIFFICULTY_NAMES: Array[String] = ["Easy", "Normal", "Hard"]
+## 0 Low, 1 Medium, 2 High, 3 Ultra: grass, shadows, ambient occlusion.
+static var quality := 2
+const QUALITY_NAMES: Array[String] = ["Low", "Medium", "High", "Ultra"]
+static var render_scale := 1.0   ## 0.5 to 1; below 1 the 3D view is upscaled with AMD FSR
+static var vsync := true
+static var max_fps := 0          ## 0 = no limit
+const MAX_FPS_CHOICES: Array[int] = [0, 30, 60, 120, 144]
+static var show_fps := false
 static var _loaded := false
 
 
@@ -39,6 +47,11 @@ static func load_settings() -> void:
 	fullscreen = cfg.get_value("video", "fullscreen", fullscreen)
 	master_volume = cfg.get_value("audio", "master_volume", master_volume)
 	difficulty = clampi(cfg.get_value("game", "difficulty", difficulty), 0, 2)
+	quality = clampi(cfg.get_value("video", "quality", quality), 0, 3)
+	render_scale = clampf(cfg.get_value("video", "render_scale", render_scale), 0.5, 1.0)
+	vsync = cfg.get_value("video", "vsync", vsync)
+	max_fps = cfg.get_value("video", "max_fps", max_fps)
+	show_fps = cfg.get_value("video", "show_fps", show_fps)
 
 
 static func save_settings() -> void:
@@ -50,6 +63,11 @@ static func save_settings() -> void:
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("audio", "master_volume", master_volume)
 	cfg.set_value("game", "difficulty", difficulty)
+	cfg.set_value("video", "quality", quality)
+	cfg.set_value("video", "render_scale", render_scale)
+	cfg.set_value("video", "vsync", vsync)
+	cfg.set_value("video", "max_fps", max_fps)
+	cfg.set_value("video", "show_fps", show_fps)
 	cfg.save(PATH)
 
 
@@ -68,13 +86,46 @@ static func enemy_grenade_interval() -> float:
 	return [0.0, 28.0, 16.0][difficulty]
 
 
-## Pushes volume and window mode to the engine. The player reads sensitivity and FOV every frame.
+## Grass round you: [radius in metres, clumps per square metre] for the quality.
+static func grass_settings() -> Vector2:
+	return [Vector2(18, 3), Vector2(28, 5), Vector2(38, 7), Vector2(50, 8)][quality]
+
+
+## Pushes volume, window, frame rate and graphics settings to the engine and the
+## running level. The player reads sensitivity and FOV every frame.
 static func apply() -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(master_volume, 0.0001)))
+	Engine.max_fps = max_fps
 	if DisplayServer.get_name() != "headless":
 		var mode := DisplayServer.WINDOW_MODE_FULLSCREEN if fullscreen else DisplayServer.WINDOW_MODE_WINDOWED
 		if DisplayServer.window_get_mode() != mode:
 			DisplayServer.window_set_mode(mode)
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree:
+		apply_graphics(tree)
+
+
+## Quality and render scale for whatever level is loaded.
+static func apply_graphics(tree: SceneTree) -> void:
+	var vp := tree.root
+	vp.scaling_3d_scale = render_scale
+	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if render_scale < 0.99 else Viewport.SCALING_3D_MODE_BILINEAR
+	vp.msaa_3d = Viewport.MSAA_2X if quality >= 3 else Viewport.MSAA_DISABLED
+	vp.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA if quality >= 1 else Viewport.SCREEN_SPACE_AA_DISABLED
+	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096, 8192][quality], true)
+	var scene := tree.current_scene
+	if scene == null:
+		return
+	for env_node in scene.find_children("*", "WorldEnvironment", true, false):
+		var env := (env_node as WorldEnvironment).environment
+		if env:
+			env.ssao_enabled = quality >= 2
+			env.glow_enabled = quality >= 1
+	for sun in scene.find_children("*", "DirectionalLight3D", true, false):
+		(sun as DirectionalLight3D).directional_shadow_max_distance = [80.0, 140.0, 200.0, 300.0][quality]
+	var g := grass_settings()
+	tree.call_group("grass", "set_quality", g.x, g.y)
 
 
 ## Right-stick look for this frame, in radians: x is yaw, y is pitch.

@@ -106,6 +106,7 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Landscape:** photo-scanned ground (ambientCG Ground037, graded into grass, wet mud and dry straw by `tools/make_terrain_textures.py`) with dry patches and colour shifts across the fields; a sky shader with drifting clouds and a sun glow (`assets/shaders/sky.gdshader`); AgX tone mapping, haze that blues the distance, soft shadows and a little bloom.
 - **Wind-blown grass:** a carpet of thin grass blades round you, out to about 38 m, planted in 10 m chunks that follow you as you move (`scripts/props/grass_field.gd`, `assets/shaders/grass.gdshader`). Gusts roll across the field, the blades turn straw-coloured on dry patches, there is none on the mud or in houses, and a blast clears it from its crater. Lower `density` or `radius` on the map's Grass node if your GPU struggles.
 - **Broadleaf trees:** the field and village trees are grown in code (`scripts/props/tree_builder.gd`): a crooked trunk forking into limbs and twigs, clumps of leaf cards (`tools/gen_leaves.py`) that shade like one round crown and sway in the wind. Six shapes, shared by every tree, under 900 triangles each.
+- **Graphics settings:** quality Low / Medium / High / Ultra (how far and how thick the grass grows, shadow distance and resolution, ambient occlusion, anti-aliasing), render scale 50 to 100% with AMD FSR upscaling, frame rate limit, V-sync and an FPS counter. Settings has two columns now: game and controls on the left, video on the right.
 - **Difficulty:** Easy, Normal or Hard in Settings. It scales enemy bullet damage (x0.55 / x1 / x1.5) and accuracy (x0.7 / x1 / x1.25), and how often they throw grenades. Saved with the other settings.
 - **Hands:** gloved hands and olive sleeves hold the rifle, the sniper rifle and the launcher, and your arm swings up and throws when you throw a grenade (the gun drops out of view for half a second). They're built from simple shapes in `scripts/fp_hands.gd`, so change colours or sizes there.
 - **Prone (Z / D-pad down):** lie down and stay down until you press Z, jump or crouch. You crawl slowly, can't sprint or jump, enemies aim at a much smaller target, and your shots are steadier (less spread and recoil; crouching helps a little too).
@@ -212,6 +213,17 @@ trenches, village and road come from `tools/build_terrain.gd`.
 - The invisible `Ground/BattlefieldFloor` box under the flat area keeps the
   navigation mesh bake simple; keep it if you sculpt only outside the battlefield.
 
+## Windows build
+
+`export_presets.cfg` has a Windows and a Linux preset, so Project > Export works once
+you've installed the export templates (Editor > Manage Export Templates > Download).
+Build the Rust extension first (`cargo build --release` in `rust/`).
+
+GitHub can also build it for you: `.github/workflows/build-windows.yml` runs when you start
+it by hand (Actions > Build Windows > Run workflow), push a tag like `v0.1.0`, or push a
+branch named `release/<anything>`. The zipped game is attached to the run under Artifacts.
+Tests and tools are left out of the build.
+
 ## Credits and asset licences
 
 - **PYROLUX Lite** by gennai (free for commercial use, no credit required, no redistribution of the pack on its own), `addons/pyrolux_fx`: explosions and fires.
@@ -274,7 +286,18 @@ It exits with code 0 when all pass. Rust unit tests: `cargo test` in `rust/`.
 - [x] Richer sound effects and voiced radio chatter
 - [x] Hand grenades and a shoulder-fired launcher with destructible walls
 - [x] Controller support
-- [ ] Steam "Coming soon" page and a free itch.io demo
+- [ ] Steam "Coming soon" page and a free itch.io demo (the Windows build is ready: see "Windows build")
+
+## Review, 14 Dec: what's still missing
+
+Built in this order, one pull request per batch:
+
+- [x] **A. Settings and builds:** graphics quality, render scale, FPS limit and counter; a Windows build on GitHub Actions
+- [ ] **B. Soldiering:** two friendly squad mates who follow and fight, stamina for sprinting, vaulting low walls, a rifle-butt melee
+- [ ] **C. Campaign:** Mission 2 (hold the trench at dusk against waves and armour), mission select, checkpoints, results stats (kills, accuracy, time)
+- [ ] **D. Battlefield:** weather and time of day, an enemy machine gunner, an enemy sniper with scope glint, mortar barrages with a warning whistle
+- [ ] **E. Drones and ground:** a bomb-drop drone, thermal view on the drone camera, craters you can take cover in
+- [ ] Later: key rebinding, co-op (GodotSteam), more maps, real voice acting, Steam page
 
 Setting rules: fictional places, units and factions only, and no real people.
 See the project plan for the reasons.

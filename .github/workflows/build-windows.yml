@@ -1,0 +1,59 @@
+# Builds a playable Windows version of the game (for the itch.io demo or for
+# friends to test) and attaches it to the run as a zip.
+# Runs when you start it by hand (Actions > Build Windows > Run workflow),
+# push a tag like v0.1.0, or push a branch named release/<anything>.
+name: Build Windows
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+    branches: ["release/**"]
+
+env:
+  GODOT_VERSION: "4.8"
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Build the Rust extension
+        working-directory: rust
+        run: cargo build --release
+
+      - name: Download Godot and the export templates
+        shell: pwsh
+        run: |
+          $v = "${{ env.GODOT_VERSION }}"
+          $base = "https://github.com/godotengine/godot/releases/download/$v-stable"
+          Invoke-WebRequest "$base/Godot_v$v-stable_win64.exe.zip" -OutFile godot.zip
+          Expand-Archive godot.zip -DestinationPath godot
+          Invoke-WebRequest "$base/Godot_v$v-stable_export_templates.tpz" -OutFile templates.zip
+          Expand-Archive templates.zip -DestinationPath tpl
+          $dest = "$env:APPDATA\Godot\export_templates\$v.stable"
+          New-Item -ItemType Directory -Force -Path $dest | Out-Null
+          Copy-Item tpl\templates\* $dest -Recurse
+          Remove-Item godot.zip, templates.zip
+          Remove-Item tpl -Recurse
+
+      - name: Import and export
+        shell: pwsh
+        run: |
+          $godot = (Get-ChildItem godot -Filter "*_console.exe" -Recurse | Select-Object -First 1).FullName
+          New-Item -ItemType Directory -Force -Path export\windows | Out-Null
+          & $godot --headless --path . --import 2>&1 | Select-Object -Last 20
+          & $godot --headless --path . --export-release "Windows Desktop" export/windows/GreyZone.exe 2>&1 | Select-Object -Last 40
+          if (-not (Test-Path export\windows\GreyZone.exe)) { throw "export failed" }
+          if (-not (Test-Path export\windows\GreyZone.pck)) { throw "no .pck" }
+          Get-ChildItem export\windows
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GreyZone-windows
+          path: export/windows
+          retention-days: 14

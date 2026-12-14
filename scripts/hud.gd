@@ -49,6 +49,9 @@ var _radio: Label
 var _end_buttons: VBoxContainer
 
 
+var fps_label: Label   ## frame counter, shown when Settings > Show FPS is on
+
+
 func _ready() -> void:
 	add_to_group("hud")
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -126,6 +129,10 @@ func _ready() -> void:
 	full_map.mode = TacticalMap.Mode.FULL
 	add_child(full_map)
 
+	fps_label = _label("", 16)
+	fps_label.position = Vector2(8, 4)
+	fps_label.add_theme_color_override("font_color", Color(0.7, 1.0, 0.7))
+
 	_build_pause_menu()
 	_build_end_screen()
 
@@ -148,6 +155,9 @@ func _process(delta: float) -> void:
 		if _message_time <= 0.0:
 			_message.text = ""
 	_damage.color.a = move_toward(_damage.color.a, 0.0, delta * 1.2)
+	fps_label.visible = GameSettings.show_fps
+	if fps_label.visible:
+		fps_label.text = "%d FPS" % Engine.get_frames_per_second()
 
 
 func show_message(text: String, seconds := 3.0) -> void:
