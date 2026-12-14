@@ -178,9 +178,10 @@ func _look_for_targets() -> void:
 	var candidates: Array[Node] = []
 	candidates.append_array(get_tree().get_nodes_in_group("player"))
 	candidates.append_array(get_tree().get_nodes_in_group("player_drone"))
+	candidates.append_array(get_tree().get_nodes_in_group("friendly"))
 	for c in candidates:
 		var t := c as Node3D
-		if t == null or (t.get("is_dead") == true):
+		if t == null or (t.get("is_dead") == true) or (t is Friendly and (t as Friendly).state != Friendly.State.FOLLOW and (t as Friendly).state != Friendly.State.COMBAT):
 			continue
 		var dist := global_position.distance_to(t.global_position)
 		if dist > sight_range or dist >= best_dist:
@@ -362,7 +363,8 @@ func _set_crouch(value: bool) -> void:
 
 
 func _target_valid() -> bool:
-	return _target != null and is_instance_valid(_target) and _target.get("is_dead") != true
+	return _target != null and is_instance_valid(_target) and _target.get("is_dead") != true \
+			and not (_target is Friendly and (_target as Friendly).state >= Friendly.State.DOWN)
 
 
 func _face(point: Vector3) -> void:

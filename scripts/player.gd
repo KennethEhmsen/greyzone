@@ -23,6 +23,7 @@ const BANDAGE_TIME := 4.0
 const BANDAGE_HEAL := 40.0
 var start_bandages := 3
 var bandaging := 0.0   ## seconds left on the bandage being applied
+var _patient: Node3D    ## the downed squad mate being bandaged, or null for yourself
 ## Sniper scope sway, and holding your breath (sprint key while scoped).
 const BREATH_MAX := 5.0
 var breath := BREATH_MAX   ## seconds of held breath left
@@ -31,6 +32,28 @@ var _gasp := 0.0           ## after running out: shakier for a while
 var _sway_t := 0.0
 ## Lean (Q / E): -1 left, 0 upright, 1 right, eased. Your head slides out
 ## sideways and tilts; a wall right beside you stops it.
+## Sprinting and jumping tire you; run out and you can't sprint until you've
+## got some of it back.
+const STAMINA_MAX := 8.0
+const STAMINA_REGEN := 1.4      ## per second, once you've stopped sprinting for a moment
+const JUMP_STAMINA := 0.8
+var stamina := STAMINA_MAX
+var exhausted := false
+var _stamina_rest := 0.0
+## Vaulting: jump at a low wall, sandbags or a fence and you climb over it.
+const VAULT_MIN := 0.35
+const VAULT_MAX := 1.3
+const VAULT_TIME := 0.5
+var vaulting := 0.0   ## seconds left in a vault
+var _vault_from := Vector3.ZERO
+var _vault_to := Vector3.ZERO
+var _vault_top := 0.0
+## Melee (T / right stick click): a rifle-butt strike at whoever is right in front of you.
+const MELEE_RANGE := 2.0
+const MELEE_DAMAGE := 120.0
+const MELEE_COOLDOWN := 0.9
+var _melee_cooldown := 0.0
+var _melee_anim := 0.0
 const LEAN_OFFSET := 0.4
 const LEAN_ROLL := 0.2
 var lean := 0.0
@@ -138,6 +161,12 @@ func _process(delta: float) -> void:
 	_update_bandage(delta, active)
 	_update_sway(delta, active)
 	_throw_cooldown -= delta
+	_melee_cooldown -= delta
+	# The gun jabs forward and comes back during a melee strike.
+	_melee_anim = maxf(_melee_anim - delta, 0.0)
+	var jab := sin(clampf(_melee_anim / 0.35, 0.0, 1.0) * PI)
+	weapon.get_node("Model").position.z = -0.3 * jab
+	weapon.get_node("Model").rotation.x = 0.5 * jab
 	if active:
 		var look := GameSettings.stick_look(delta) * look_scale()
 		if look != Vector2.ZERO:
@@ -169,6 +198,8 @@ func _process(delta: float) -> void:
 				launcher.reload()
 		if Input.is_action_just_pressed("grenade"):
 			throw_grenade()
+		if Input.is_action_just_pressed("melee"):
+			melee()
 
 	# Recover part of the recoil so sustained fire climbs but single shots settle.
 	if _recoil_to_recover > 0.0:
@@ -178,6 +209,9 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if vaulting > 0.0:
+		_update_vault(delta)
+		return
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 
@@ -191,9 +225,11 @@ func _physics_process(delta: float) -> void:
 			set_prone(false)   # get up: jump stands, crouch rises to a crouch
 		if not prone:
 			_set_crouch(Input.is_action_pressed("crouch"))
-		wants_sprint = Input.is_action_pressed("sprint") and input_dir.y < 0.0 and not prone
+		wants_sprint = Input.is_action_pressed("sprint") and input_dir.y < 0.0 and not prone and not exhausted
 		if Input.is_action_just_pressed("jump") and is_on_floor() and not crouching and not prone:
-			velocity.y = jump_velocity
+			if not try_vault():
+				velocity.y = jump_velocity
+				_use_stamina(JUMP_STAMINA)
 	var steady := 0.45 if prone else (0.75 if crouching else 1.0)
 	rifle.steady = steady
 	sniper.steady = steady
@@ -205,6 +241,7 @@ func _physics_process(delta: float) -> void:
 		speed = crouch_speed
 	elif wants_sprint and not weapon.aiming:
 		speed = sprint_speed
+	_update_stamina(delta, speed == sprint_speed and input_dir != Vector2.ZERO)
 
 	var dir := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
 	var accel := 12.0 if is_on_floor() else 2.0
@@ -221,6 +258,111 @@ func _physics_process(delta: float) -> void:
 	var eye := PRONE_EYE if prone else (CROUCH_EYE if crouching else STAND_EYE)
 	head.position.y = lerpf(head.position.y, eye, clampf(10.0 * delta, 0.0, 1.0))
 	_update_lean(delta, controls_enabled and not is_dead and not prone and not wants_sprint)
+
+
+func _use_stamina(amount: float) -> void:
+	stamina = maxf(stamina - amount, 0.0)
+	_stamina_rest = 1.0
+	if stamina <= 0.0:
+		exhausted = true
+
+
+func _update_stamina(delta: float, sprinting: bool) -> void:
+	if sprinting:
+		_use_stamina(delta)
+		return
+	_stamina_rest -= delta
+	if _stamina_rest <= 0.0:
+		stamina = minf(stamina + STAMINA_REGEN * delta * (1.6 if crouching else 1.0), STAMINA_MAX)
+	if exhausted and stamina >= STAMINA_MAX * 0.35:
+		exhausted = false
+
+
+## Jump pressed in front of something low (sandbags, a fence, a low wall):
+## climb over it instead of jumping into it. Returns true if a vault started.
+func try_vault() -> bool:
+	var space := get_world_3d().direct_space_state
+	var fwd := -global_basis.z
+	fwd.y = 0.0
+	fwd = fwd.normalized()
+	var feet := global_position
+	var ex: Array[RID] = [get_rid()]
+	# Something in front at knee height...
+	var q := PhysicsRayQueryParameters3D.create(feet + Vector3.UP * (VAULT_MIN + 0.05), feet + Vector3.UP * (VAULT_MIN + 0.05) + fwd * 1.1, 1, ex)
+	var hit := space.intersect_ray(q)
+	if hit.is_empty() or (hit["collider"] as Node).is_in_group("damageable"):
+		return false
+	var dist: float = (hit["position"] - feet).dot(fwd)
+	# ...but nothing at head height above it...
+	q = PhysicsRayQueryParameters3D.create(feet + Vector3.UP * (VAULT_MAX + 0.5), feet + Vector3.UP * (VAULT_MAX + 0.5) + fwd * (dist + 1.4), 1, ex)
+	if not space.intersect_ray(q).is_empty():
+		return false
+	# ...find its top, and solid ground on the far side.
+	q = PhysicsRayQueryParameters3D.create(feet + fwd * (dist + 0.25) + Vector3.UP * (VAULT_MAX + 0.4), feet + fwd * (dist + 0.25), 1, ex)
+	var top := space.intersect_ray(q)
+	if top.is_empty():
+		return false
+	var height: float = top["position"].y - feet.y
+	if height < VAULT_MIN or height > VAULT_MAX:
+		return false
+	var land_xz := feet + fwd * (dist + 1.3)
+	q = PhysicsRayQueryParameters3D.create(land_xz + Vector3.UP * (height + 0.5), land_xz + Vector3.DOWN * 3.0, 1, ex)
+	var land := space.intersect_ray(q)
+	if land.is_empty() or land["position"].y > feet.y + height - 0.2:
+		return false   # no room on the other side (or it's a thick block, not a wall)
+	_vault_from = feet
+	_vault_to = land["position"] + Vector3.UP * 0.02
+	_vault_top = feet.y + height + 0.25
+	vaulting = VAULT_TIME
+	velocity = Vector3.ZERO
+	_use_stamina(JUMP_STAMINA)
+	Sounds.play_2d(self, Sounds.THROW, -10.0, 0.1)
+	return true
+
+
+func _update_vault(delta: float) -> void:
+	vaulting = maxf(vaulting - delta, 0.0)
+	var t := 1.0 - vaulting / VAULT_TIME
+	var p := _vault_from.lerp(_vault_to, smoothstep(0.0, 1.0, t))
+	# Up over the top, then down the other side.
+	var arc := sin(clampf(t * 1.25, 0.0, 1.0) * PI * 0.5) if t < 0.8 else 1.0 - (t - 0.8) / 0.2
+	p.y = lerpf(lerpf(_vault_from.y, _vault_to.y, t), _vault_top, clampf(arc, 0.0, 1.0))
+	global_position = p
+	head.position.y = lerpf(head.position.y, CROUCH_EYE, clampf(10.0 * delta, 0.0, 1.0))
+	if vaulting <= 0.0:
+		global_position = _vault_to
+		velocity = -global_basis.z * 2.0
+
+
+## Rifle-butt strike at the first person or breakable thing right in front.
+## Returns what was hit, or null.
+func melee() -> Node:
+	if _melee_cooldown > 0.0 or bandaging > 0.0 or vaulting > 0.0:
+		return null
+	_melee_cooldown = MELEE_COOLDOWN
+	_melee_anim = 0.35
+	Sounds.play_2d(self, Sounds.THROW, -6.0, 0.1)
+	var from := camera.global_position
+	var space := get_world_3d().direct_space_state
+	# A fan of short rays, so you don't have to aim it exactly.
+	for yaw in [0.0, -0.25, 0.25]:
+		for pitch in [0.0, -0.35]:
+			var dir := (-camera.global_basis.z).rotated(Vector3.UP, yaw).rotated(camera.global_basis.x, pitch)
+			var q := PhysicsRayQueryParameters3D.create(from, from + dir * MELEE_RANGE, 0xFFFFFFFF, [get_rid()])
+			var hit := space.intersect_ray(q)
+			if hit.is_empty():
+				continue
+			var target := hit["collider"] as Node
+			while target and not target.has_method("damage"):
+				target = target.get_parent()
+			if target == null:
+				continue
+			target.call("damage", MELEE_DAMAGE, self)
+			Sounds.play_3d(get_parent() as Node3D, Sounds.BREAK_SOFT, hit["position"], 0.0, 0.1, 30.0)
+			if target.is_in_group("enemy") or target.is_in_group("friendly"):
+				get_tree().call_group("hud", "hit_marker", float(target.get("health")) <= 0.0)
+			return target
+	return null
 
 
 ## One footstep per stride, matched to the ground (grass, mud, wooden floors);
@@ -276,7 +418,15 @@ func set_prone(value: bool) -> void:
 ## Starts putting on a bandage. Returns false when you have none, are at full
 ## health, or are already bandaging.
 func start_bandage() -> bool:
-	if bandages <= 0 or bandaging > 0.0 or health >= max_health or is_dead:
+	if bandages <= 0 or bandaging > 0.0 or is_dead:
+		return false
+	# A downed squad mate right here comes first: patch him up instead.
+	_patient = null
+	for f in get_tree().get_nodes_in_group("friendly"):
+		if f.call("is_down") and global_position.distance_to((f as Node3D).global_position) < 2.5:
+			_patient = f
+			break
+	if _patient == null and health >= max_health:
 		return false
 	bandages -= 1
 	bandaging = BANDAGE_TIME
@@ -290,10 +440,18 @@ func _update_bandage(delta: float, active: bool) -> void:
 	if not active:
 		bandaging = 0.0   # interrupted (drone flight, death): the bandage is lost
 		return
+	if _patient and (not is_instance_valid(_patient) or global_position.distance_to(_patient.global_position) > 3.0):
+		bandaging = 0.0   # walked off (or he's gone): the bandage is lost
+		_patient = null
+		return
 	bandaging -= delta
 	if bandaging <= 0.0:
 		bandaging = 0.0
-		health = minf(health + BANDAGE_HEAL, max_health)
+		if _patient:
+			_patient.call("revive")
+			_patient = null
+		else:
+			health = minf(health + BANDAGE_HEAL, max_health)
 
 
 ## Sniper scope sway: a slow figure-eight drift that grows with the zoom.

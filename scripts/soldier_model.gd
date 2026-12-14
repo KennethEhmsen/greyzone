@@ -20,6 +20,8 @@ const HEIGHT := 1.8   ## metres; the model is 1.65 m
 const MODEL_HEIGHT := 1.65
 const BLEND := 0.2
 
+## A coloured band round both upper arms (squad mates wear blue); clear = none.
+var armband := Color(0, 0, 0, 0)
 var _anim: AnimationPlayer
 var _body: Node3D
 var _action := ""
@@ -37,7 +39,36 @@ func _ready() -> void:
 	_body.add_child(_anim)
 	_anim.root_node = NodePath("..")
 	_anim.add_animation_library("", _shared_library())
+	if armband.a > 0.0:
+		_add_armbands()
 	play_idle()
+
+
+func _add_armbands() -> void:
+	var skel := _body.find_children("*", "Skeleton3D", true, false)
+	if skel.is_empty():
+		return
+	var skeleton := skel[0] as Skeleton3D
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = armband
+	mat.emission_enabled = true
+	mat.emission = armband * 0.4
+	var band := CylinderMesh.new()
+	band.top_radius = 0.068
+	band.bottom_radius = 0.068
+	band.height = 0.07
+	band.radial_segments = 10
+	band.material = mat
+	for bone in ["LeftUpperArm", "RightUpperArm"]:
+		if skeleton.find_bone(bone) < 0:
+			continue
+		var at := BoneAttachment3D.new()
+		at.bone_name = bone
+		skeleton.add_child(at)
+		var m := MeshInstance3D.new()
+		m.mesh = band
+		m.position = Vector3(0, 0.1, 0)
+		at.add_child(m)
 
 
 static func _shared_library() -> AnimationLibrary:

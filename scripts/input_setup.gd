@@ -35,6 +35,7 @@ const KEY_ACTIONS := {
 	"scope_zoom": [KEY_V],
 	"map": [KEY_M],
 	"bandage": [KEY_H],
+	"melee": [KEY_T],
 }
 
 const MOUSE_ACTIONS := {
@@ -58,6 +59,7 @@ const JOY_BUTTONS := {
 	"scope_zoom": JOY_BUTTON_DPAD_RIGHT,
 	"map": JOY_BUTTON_BACK,
 	"bandage": JOY_BUTTON_DPAD_LEFT,
+	"melee": JOY_BUTTON_RIGHT_STICK,
 }
 
 ## [axis, direction] pairs. Sticks and triggers.

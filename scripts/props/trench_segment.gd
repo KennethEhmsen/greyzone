@@ -54,3 +54,20 @@ func _rebuild() -> void:
 		for z: float in [-0.94, 0.94]:
 			PropBuilder.box(self, Vector3(x, 0.5, z), Vector3(0.1, 1.0, 0.08), "planks", Vector3.ZERO, false)
 		x += 2.0
+	_add_climb_links()
+
+
+## Navigation links over the parapet and the parados every 4 m, on navigation
+## layer 2: squad mates (whose agents use that layer) know they can climb out
+## of the trench here and vault it (see friendly.gd). Enemies don't use them.
+func _add_climb_links() -> void:
+	var x := -length / 2.0 + 1.5
+	while x < length / 2.0 - 1.0:
+		for side: Array in [[-0.3, -3.2], [0.3, 3.0]]:
+			var link := NavigationLink3D.new()
+			link.bidirectional = true
+			link.navigation_layers = 2
+			link.start_position = Vector3(x, 0.0, side[0])
+			link.end_position = Vector3(x, 0.0, side[1])
+			add_child(link)
+		x += 4.0
