@@ -247,9 +247,10 @@ func update_soldier(health: float, ammo: int, reserve: int, reloading: bool, dro
 	var ammo_text := "RELOADING" if reloading else "%d / %d" % [ammo, reserve]
 	if weapon_line == "":
 		weapon_line = "RIFLE  " + ammo_text
-	var heal := "" if bandages < 0 else "   BANDAGES %d [H]" % bandages
-	_status.text = "HEALTH %d%s\n%s\nGRENADES %d   [G] throw\nDRONES %d   [F] launch%s" % [roundi(health), heal, weapon_line, grenades, drones_left,
-			"" if bombers < 0 else "   BOMBER %d [J]" % bombers]
+	var heal := "" if bandages < 0 else "   BANDAGES %d [%s]" % [bandages, KeyBindings.hint("bandage")]
+	_status.text = "HEALTH %d%s\n%s\nGRENADES %d   [%s] throw\nDRONES %d   [%s] launch%s" % [roundi(health), heal, weapon_line,
+			grenades, KeyBindings.hint("grenade"), drones_left, KeyBindings.hint("toggle_drone"),
+			"" if bombers < 0 else "   BOMBER %d [%s]" % [bombers, KeyBindings.hint("toggle_bomber")]]
 
 
 func update_drone(throttle: float, battery: float, signal_quality: float, speed: float, altitude: float, controls := "[LMB] detonate   [RMB] thermal   [F] abandon") -> void:

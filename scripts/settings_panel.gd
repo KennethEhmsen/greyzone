@@ -18,6 +18,10 @@ var _scale: HSlider
 var _max_fps: OptionButton
 var _vsync: CheckButton
 var _show_fps: CheckButton
+var _columns: HBoxContainer
+var _controls: ControlsPanel
+var _controls_button: Button
+var _title: Label
 
 
 func _ready() -> void:
@@ -26,12 +30,13 @@ func _ready() -> void:
 	outer.add_theme_constant_override("separation", 14)
 	add_child(outer)
 
-	var title := Label.new()
-	title.text = "SETTINGS"
-	title.add_theme_font_size_override("font_size", 28)
-	outer.add_child(title)
+	_title = Label.new()
+	_title.text = "SETTINGS"
+	_title.add_theme_font_size_override("font_size", 28)
+	outer.add_child(_title)
 
 	var columns := HBoxContainer.new()
+	_columns = columns
 	columns.add_theme_constant_override("separation", 40)
 	outer.add_child(columns)
 	var box := VBoxContainer.new()
@@ -50,6 +55,12 @@ func _ready() -> void:
 	_stick = _slider(box, "Controller look speed", 60.0, 360.0, 5.0, GameSettings.stick_sensitivity)
 	_invert = _check(box, "Invert look (up/down)", GameSettings.invert_y)
 	_volume = _slider(box, "Volume", 0.0, 1.0, 0.01, GameSettings.master_volume)
+	_controls_button = Button.new()
+	_controls_button.text = "Controls (rebind keys and buttons)..."
+	_controls_button.custom_minimum_size = Vector2(0, 40)
+	_controls_button.pressed.connect(show_controls)
+	box.add_child(_controls_button)
+	Sounds.hook_button(_controls_button)
 
 	# Right: video.
 	_quality = _options(video, "Graphics quality (grass, shadows, ambient occlusion)", GameSettings.QUALITY_NAMES, GameSettings.quality)
@@ -63,10 +74,14 @@ func _ready() -> void:
 	_vsync = _check(video, "V-sync", GameSettings.vsync)
 	_show_fps = _check(video, "Show FPS", GameSettings.show_fps)
 
+	_controls = ControlsPanel.new()
+	_controls.visible = false
+	outer.add_child(_controls)
+
 	var back := Button.new()
 	back.text = "Back"
 	back.custom_minimum_size = Vector2(0, 44)
-	back.pressed.connect(close)
+	back.pressed.connect(_on_back)
 	outer.add_child(back)
 	Sounds.hook_button(back)
 
@@ -129,11 +144,43 @@ func _apply() -> void:
 
 
 ## Puts keyboard/controller focus on the first control, so the D-pad works.
+## Always opens on the main settings page.
 func focus_first() -> void:
+	_show_main_page()
 	_difficulty.grab_focus()
 
 
+## Swaps the settings columns for the Controls (rebinding) page.
+func show_controls() -> void:
+	_columns.visible = false
+	_controls.visible = true
+	_title.text = "SETTINGS  >  CONTROLS"
+	_controls.focus_first()
+
+
+func is_controls_open() -> bool:
+	return _controls.visible
+
+
+func _show_main_page() -> void:
+	if _controls.is_listening():
+		_controls.cancel_listening()
+	_controls.visible = false
+	_columns.visible = true
+	_title.text = "SETTINGS"
+
+
+func _on_back() -> void:
+	if _controls.visible:
+		_show_main_page()
+		_controls_button.grab_focus()
+	else:
+		close()
+
+
 func close() -> void:
+	_show_main_page()
 	GameSettings.save_settings()
+	KeyBindings.save_bindings()
 	visible = false
 	closed.emit()

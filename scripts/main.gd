@@ -187,7 +187,10 @@ func _ready() -> void:
 
 	_enemy_drone_timer = first_enemy_drone_delay
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	hud.show_message("RMB scope   B binoculars   Z prone   H bandage   M map   R reload   1/2/3 rifle/launcher/sniper   G grenade   F FPV drone   Esc pause", 7.0)
+	var k := KeyBindings.hint
+	hud.show_message("%s scope   %s binoculars   %s prone   %s bandage   %s map   %s reload   %s/%s/%s rifle/launcher/sniper   %s grenade   %s FPV drone   Esc pause" % [
+			k.call("aim"), k.call("binoculars"), k.call("prone"), k.call("bandage"), k.call("map"), k.call("reload"),
+			k.call("weapon_rifle"), k.call("weapon_launcher"), k.call("weapon_sniper"), k.call("grenade"), k.call("toggle_drone")], 7.0)
 	get_tree().create_timer(8.0, false).timeout.connect(func() -> void:
 		hud.show_message(Mission.BRIEFINGS[mission_id] if mission_id > 0 else "Civilians are still in the village. Check your target: hitting one fails the mission.", 6.0))
 
@@ -225,9 +228,12 @@ func quit_to_menu() -> void:
 
 func _process(delta: float) -> void:
 	if drone:
-		var controls := "[LMB] detonate   [RMB] thermal   [F] abandon"
+		var fire := KeyBindings.hint("fire")
+		var aim := KeyBindings.hint("aim")
+		var exit_key := KeyBindings.hint("toggle_drone")
+		var controls := "[%s] detonate   [%s] thermal   [%s] abandon" % [fire, aim, exit_key]
 		if drone.bomber:
-			controls = "[LMB] drop bomb (%d left)   [RMB] thermal   [F] %s" % [drone.bombs, "land it" if drone.can_recover() else "abandon"]
+			controls = "[%s] drop bomb (%d left)   [%s] thermal   [%s] %s" % [fire, drone.bombs, aim, exit_key, "land it" if drone.can_recover() else "abandon"]
 		hud.update_drone(drone.throttle, drone.battery, drone.signal_quality, drone.speed(), drone.altitude(), controls)
 		if ThermalView.on:
 			_thermal_refresh -= delta
