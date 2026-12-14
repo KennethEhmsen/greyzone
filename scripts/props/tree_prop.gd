@@ -3,8 +3,16 @@ class_name TreeProp
 extends Node3D
 ## A tree: a solid trunk you can take cover behind and a canopy bullets pass
 ## through. Pick a kind and height in the Inspector; the seed varies the shape.
+## The juniper kinds use the modelled trees from the forest pack (Renard Noir,
+## MIT); a blast that snaps their trunk topples the whole tree.
 
-enum Kind { BROADLEAF, PINE, DEAD }
+enum Kind { BROADLEAF, PINE, DEAD, JUNIPER, JUNIPER_DEAD }
+
+const JUNIPER_MESHES := {
+	Kind.JUNIPER: preload("res://assets/foliage/meshes/juniper.res"),
+	Kind.JUNIPER_DEAD: preload("res://assets/foliage/meshes/juniper_dead.res"),
+}
+const JUNIPER_MODEL_HEIGHT := 7.6
 
 @export var kind := Kind.BROADLEAF:
 	set(v):
@@ -32,6 +40,9 @@ func _rebuild() -> void:
 	rng.seed = shape_seed
 	var h := height
 	var trunk_r := 0.12 + h * 0.025
+	if JUNIPER_MESHES.has(kind):
+		_juniper(rng)
+		return
 	var trunk := PropBuilder.cylinder(self, Vector3(0, h / 2.0, 0), trunk_r * 0.6, trunk_r, h, "bark", Vector3.ZERO, true, 8)
 	Destruction.make_breakable(trunk, 60.0 + h * 15.0)
 	trunk.set_meta("on_break", _on_trunk_broken)
@@ -59,6 +70,38 @@ func _rebuild() -> void:
 				var branch := PropBuilder.cylinder(self, base + dir * len / 2.0, trunk_r * 0.2, trunk_r * 0.45, len,
 						"bark", Vector3.ZERO, false, 6)
 				branch.basis = Basis(Quaternion(Vector3.UP, dir))
+
+
+## A juniper model on an invisible trunk collider. Scaled to `height`, turned
+## by the seed so neighbours don't look cloned.
+func _juniper(rng: RandomNumberGenerator) -> void:
+	var s := height / JUNIPER_MODEL_HEIGHT
+	var pivot := Node3D.new()   # the tree falls around its base
+	pivot.name = "Model"
+	add_child(pivot)
+	var model := MeshInstance3D.new()
+	model.mesh = JUNIPER_MESHES[kind]
+	model.scale = Vector3.ONE * s
+	model.rotation.y = rng.randf() * TAU
+	pivot.add_child(model)
+	var trunk := PropBuilder.cylinder(self, Vector3(0, height * 0.3, 0), 0.22 * s, 0.32 * s, height * 0.6, "bark", Vector3.ZERO, true, 8)
+	for child in trunk.get_children():
+		if child is MeshInstance3D:
+			(child as MeshInstance3D).visible = false   # no chunks: the model topples instead
+	Destruction.make_breakable(trunk, 60.0 + height * 15.0)
+	trunk.set_meta("on_break", _topple.bind(pivot))
+	trunk.set_meta("break_sound", Sounds.BREAK_WOOD)
+
+
+## The juniper falls over, away from nothing in particular, and stays down.
+func _topple(pivot: Node3D) -> void:
+	if not is_instance_valid(pivot) or not pivot.is_inside_tree():
+		return
+	var axis := Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized()
+	if axis.is_zero_approx():
+		axis = Vector3.RIGHT
+	var fallen := Quaternion(axis, deg_to_rad(84.0)) * pivot.quaternion
+	pivot.create_tween().tween_property(pivot, "quaternion", fallen, 1.6).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 
 
 ## A blast that snaps the trunk leaves a splintered stump.

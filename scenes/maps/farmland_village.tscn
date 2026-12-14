@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://scenes/props/supply_truck.tscn" id="14_q0k4g"]
 [ext_resource type="Script" path="res://scripts/supply_truck.gd" id="15_kx1of"]
 [ext_resource type="PackedScene" path="res://scenes/props/sandbag_wall.tscn" id="16_xmlqe"]
+[ext_resource type="Script" path="res://scripts/props/vegetation.gd" id="veg_script"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_pwc4u"]
 sky_top_color = Color(0.42, 0.47, 0.53, 1)
@@ -284,21 +285,21 @@ transform = Transform3D(0.921061, 0, 0.38941833, 0, 1, 0, -0.38941833, 0, 0.9210
 [node name="Tree" type="Node3D" parent="Field" unique_id=265586973 instance=ExtResource("9_27epy")]
 transform = Transform3D(0.17868102, 0, 0.98390704, 0, 1, 0, -0.98390704, 0, 0.17868102, -22, 0, -18)
 script = ExtResource("10_jmecn")
-kind = 2
+kind = 4
 height = 5.3730736
 shape_seed = 2909825474
 
 [node name="Node3D24" type="Node3D" parent="Field" unique_id=347272742 instance=ExtResource("9_27epy")]
 transform = Transform3D(0.76510036, 0, 0.64391106, 0, 1, 0, -0.64391106, 0, 0.76510036, 31, 0, -52)
 script = ExtResource("10_jmecn")
-kind = 2
+kind = 4
 height = 6.4068804
 shape_seed = 2476763468
 
 [node name="Node3D25" type="Node3D" parent="Field" unique_id=2016463316 instance=ExtResource("9_27epy")]
 transform = Transform3D(0.9954047, 0, 0.09575701, 0, 1, 0, -0.09575701, 0, 0.9954047, -38, 0, -60)
 script = ExtResource("10_jmecn")
-kind = 2
+kind = 4
 height = 6.219778
 shape_seed = 2036424335
 
@@ -322,7 +323,7 @@ shape_seed = 291959383
 [node name="Node3D2" type="Node3D" parent="TreeLine40" unique_id=1680210818 instance=ExtResource("9_27epy")]
 transform = Transform3D(-0.54461306, 0, 0.8386874, 0, 1, 0, -0.8386874, 0, -0.54461306, -64.832634, 0, -37.982464)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 5.026658
 shape_seed = 1075912106
 
@@ -353,7 +354,7 @@ shape_seed = 1440668340
 [node name="Node3D7" type="Node3D" parent="TreeLine40" unique_id=1042681924 instance=ExtResource("9_27epy")]
 transform = Transform3D(-0.9940694, 0, 0.10874744, 0, 1, 0, -0.10874744, 0, -0.9940694, -45.84108, 0, -41.48132)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 6.0592027
 shape_seed = 1387199663
 
@@ -378,7 +379,7 @@ shape_seed = 1975617225
 [node name="Node3D11" type="Node3D" parent="TreeLine40" unique_id=923487996 instance=ExtResource("9_27epy")]
 transform = Transform3D(0.7679447, 0, -0.64051616, 0, 1, 0, 0.64051616, 0, 0.7679447, -32.10764, 0, -37.780502)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 7.6072345
 shape_seed = 102688944
 
@@ -397,7 +398,7 @@ shape_seed = 1056185752
 [node name="Node3D14" type="Node3D" parent="TreeLine40" unique_id=619480360 instance=ExtResource("9_27epy")]
 transform = Transform3D(-0.051868506, 0, -0.99865395, 0, 1, 0, 0.99865395, 0, -0.051868506, -21.207273, 0, -37.258175)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 5.1735005
 shape_seed = 2958563921
 
@@ -410,7 +411,7 @@ shape_seed = 2853331570
 [node name="Node3D16" type="Node3D" parent="TreeLine40" unique_id=1301324551 instance=ExtResource("9_27epy")]
 transform = Transform3D(-0.99607843, 0, -0.08847464, 0, 1, 0, 0.08847464, 0, -0.99607843, -13.027954, 0, -41.007595)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 6.7032623
 shape_seed = 314869270
 
@@ -423,7 +424,7 @@ shape_seed = 3145502518
 [node name="Node3D18" type="Node3D" parent="TreeLine40" unique_id=951677543 instance=ExtResource("9_27epy")]
 transform = Transform3D(-0.8115252, 0, 0.5843173, 0, 1, 0, -0.5843173, 0, -0.8115252, -6.2297373, 0, -41.68809)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 5.9430447
 shape_seed = 3402896256
 
@@ -460,7 +461,7 @@ shape_seed = 928766086
 [node name="Node3D24" type="Node3D" parent="TreeLine40" unique_id=183548205 instance=ExtResource("9_27epy")]
 transform = Transform3D(-0.3283265, 0, -0.9445643, 0, 1, 0, 0.9445643, 0, -0.3283265, 11.000398, 0, -37.46465)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 5.8308215
 shape_seed = 3824847126
 
@@ -473,14 +474,14 @@ shape_seed = 492623185
 [node name="Node3D26" type="Node3D" parent="TreeLine40" unique_id=1362305975 instance=ExtResource("9_27epy")]
 transform = Transform3D(0.99126476, 0, -0.13188718, 0, 1, 0, 0.13188718, 0, 0.99126476, 18.275661, 0, -38.752655)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 6.9811854
 shape_seed = 3799303660
 
 [node name="Node3D27" type="Node3D" parent="TreeLine40" unique_id=748538940 instance=ExtResource("9_27epy")]
 transform = Transform3D(-0.56879306, 0, -0.8224807, 0, 1, 0, 0.8224807, 0, -0.56879306, 21.71719, 0, -40.68558)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 6.659385
 shape_seed = 4082743648
 
@@ -523,14 +524,14 @@ shape_seed = 1939389809
 [node name="Node3D34" type="Node3D" parent="TreeLine40" unique_id=1143160103 instance=ExtResource("9_27epy")]
 transform = Transform3D(-0.8295566, 0, 0.5584227, 0, 1, 0, -0.5584227, 0, -0.8295566, 49.279316, 0, -41.675716)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 7.3044615
 shape_seed = 2489900080
 
 [node name="Node3D35" type="Node3D" parent="TreeLine40" unique_id=1949342729 instance=ExtResource("9_27epy")]
 transform = Transform3D(0.91374785, 0, 0.40628183, 0, 1, 0, -0.40628183, 0, 0.91374785, 52.720818, 0, -40.116722)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 6.3518906
 shape_seed = 115691435
 
@@ -549,21 +550,21 @@ shape_seed = 3292794197
 [node name="Node3D38" type="Node3D" parent="TreeLine40" unique_id=1296309676 instance=ExtResource("9_27epy")]
 transform = Transform3D(0.71303374, 0, 0.70112973, 0, 1, 0, -0.70112973, 0, 0.71303374, 63.37869, 0, -42.611782)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 5.514252
 shape_seed = 393842517
 
 [node name="Node3D39" type="Node3D" parent="TreeLine40" unique_id=802936113 instance=ExtResource("9_27epy")]
 transform = Transform3D(0.9692531, 0, 0.24606584, 0, 1, 0, -0.24606584, 0, 0.9692531, 65.54215, 0, -37.504215)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 8.191027
 shape_seed = 1018710945
 
 [node name="Node3D40" type="Node3D" parent="TreeLine40" unique_id=321216925 instance=ExtResource("9_27epy")]
 transform = Transform3D(-0.12166554, 0, 0.9925712, 0, 1, 0, -0.9925712, 0, -0.12166554, 68.57281, 0, -40.732624)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 5.8781652
 shape_seed = 1446462938
 
@@ -572,14 +573,14 @@ shape_seed = 1446462938
 [node name="Tree" type="Node3D" parent="TreeLine125" unique_id=1491023206 instance=ExtResource("9_27epy")]
 transform = Transform3D(-0.20204863, 0, -0.9793755, 0, 1, 0, 0.9793755, 0, -0.20204863, -70.7778, 0, -122.90869)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 8.163927
 shape_seed = 2413757564
 
 [node name="Node3D2" type="Node3D" parent="TreeLine125" unique_id=2060932768 instance=ExtResource("9_27epy")]
 transform = Transform3D(0.83483946, 0, -0.5504934, 0, 1, 0, 0.5504934, 0, 0.83483946, -66.78184, 0, -122.45967)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 6.354266
 shape_seed = 1145521808
 
@@ -598,7 +599,7 @@ shape_seed = 851724746
 [node name="Node3D5" type="Node3D" parent="TreeLine125" unique_id=541212922 instance=ExtResource("9_27epy")]
 transform = Transform3D(-0.8138349, 0, 0.5810961, 0, 1, 0, -0.5810961, 0, -0.8138349, -56.600574, 0, -125.095)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 6.2314024
 shape_seed = 4228049312
 
@@ -617,7 +618,7 @@ shape_seed = 1907122172
 [node name="Node3D8" type="Node3D" parent="TreeLine125" unique_id=2101217736 instance=ExtResource("9_27epy")]
 transform = Transform3D(0.014103434, 0, -0.9999005, 0, 1, 0, 0.9999005, 0, 0.014103434, -46.64352, 0, -126.7961)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 5.3915577
 shape_seed = 4212642151
 
@@ -648,7 +649,7 @@ shape_seed = 3266710098
 [node name="Node3D13" type="Node3D" parent="TreeLine125" unique_id=1444275205 instance=ExtResource("9_27epy")]
 transform = Transform3D(-0.30372003, 0, -0.95276135, 0, 1, 0, 0.95276135, 0, -0.30372003, -29.562498, 0, -127.66327)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 5.193606
 shape_seed = 4192325797
 
@@ -661,7 +662,7 @@ shape_seed = 1206580533
 [node name="Node3D15" type="Node3D" parent="TreeLine125" unique_id=1427909991 instance=ExtResource("9_27epy")]
 transform = Transform3D(-0.9416935, 0, 0.336472, 0, 1, 0, -0.336472, 0, -0.9416935, -22.971853, 0, -126.18895)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 7.391403
 shape_seed = 825417561
 
@@ -686,14 +687,14 @@ shape_seed = 3738045463
 [node name="Node3D19" type="Node3D" parent="TreeLine125" unique_id=513647542 instance=ExtResource("9_27epy")]
 transform = Transform3D(-0.47658956, 0, 0.87912595, 0, 1, 0, -0.87912595, 0, -0.47658956, -10.701365, 0, -127.96897)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 7.5270424
 shape_seed = 1689587603
 
 [node name="Node3D20" type="Node3D" parent="TreeLine125" unique_id=1332977162 instance=ExtResource("9_27epy")]
 transform = Transform3D(-0.45867458, 0, 0.8886043, 0, 1, 0, -0.8886043, 0, -0.45867458, -8.300648, 0, -124.86978)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 7.5363846
 shape_seed = 1109279341
 
@@ -706,7 +707,7 @@ shape_seed = 2259205636
 [node name="Node3D22" type="Node3D" parent="TreeLine125" unique_id=341537703 instance=ExtResource("9_27epy")]
 transform = Transform3D(0.60389376, 0, 0.79706484, 0, 1, 0, -0.79706484, 0, 0.60389376, -0.28904068, 0, -122.17585)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 7.361654
 shape_seed = 964205651
 
@@ -749,7 +750,7 @@ shape_seed = 1763679927
 [node name="Node3D29" type="Node3D" parent="TreeLine125" unique_id=1732538037 instance=ExtResource("9_27epy")]
 transform = Transform3D(-0.5242251, 0, 0.8515797, 0, 1, 0, -0.8515797, 0, -0.5242251, 24.315687, 0, -127.680786)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 5.862823
 shape_seed = 3694630567
 
@@ -780,7 +781,7 @@ shape_seed = 1406455371
 [node name="Node3D34" type="Node3D" parent="TreeLine125" unique_id=990146310 instance=ExtResource("9_27epy")]
 transform = Transform3D(0.99923444, 0, 0.039121803, 0, 1, 0, -0.039121803, 0, 0.99923444, 44.231747, 0, -127.49671)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 8.352566
 shape_seed = 3595625257
 
@@ -811,7 +812,7 @@ shape_seed = 4266532523
 [node name="Node3D39" type="Node3D" parent="TreeLine125" unique_id=1578424725 instance=ExtResource("9_27epy")]
 transform = Transform3D(-0.1963118, 0, -0.9805415, 0, 1, 0, 0.9805415, 0, -0.1963118, 62.36841, 0, -123.73561)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 5.4281473
 shape_seed = 65621115
 
@@ -824,7 +825,7 @@ shape_seed = 2037274430
 [node name="Node3D41" type="Node3D" parent="TreeLine125" unique_id=57505674 instance=ExtResource("9_27epy")]
 transform = Transform3D(-0.98339355, 0, -0.18148601, 0, 1, 0, 0.18148601, 0, -0.98339355, 68.72556, 0, -123.00977)
 script = ExtResource("10_jmecn")
-kind = 1
+kind = 3
 height = 8.690323
 shape_seed = 3741794212
 
@@ -921,3 +922,6 @@ transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.82533
 
 [node name="Node3D20" type="Node3D" parent="Village" unique_id=1488733845 instance=ExtResource("7_s3512")]
 transform = Transform3D(0.4535961, 0, 0.8912074, 0, 1, 0, -0.8912074, 0, 0.4535961, 17.2, 0, -93.2)
+
+[node name="Vegetation" type="Node3D" parent="."]
+script = ExtResource("veg_script")
