@@ -28,6 +28,10 @@ const ARMOUR := 140.0
 @export var main_gun_damage := 110.0
 
 var dead := false
+## When set, the vehicle drives (nose first) towards this point at
+## `advance_speed` m/s, firing as it comes, and stops there.
+var advance_to: Variant = null
+@export var advance_speed := 2.5
 var _model: Node3D
 var _turret: Node3D
 var _body: StaticBody3D
@@ -98,6 +102,17 @@ func _find_suffix(root: Node, suffix: String) -> Node3D:
 func _physics_process(delta: float) -> void:
 	if dead:
 		return
+	if advance_to is Vector3:
+		var to: Vector3 = advance_to - global_position
+		to.y = 0.0
+		if to.length() > 0.5:
+			rotation.y = lerp_angle(rotation.y, atan2(-to.x, -to.z), minf(1.0, delta * 0.6))
+			global_position += -global_basis.z * minf(advance_speed * delta, to.length())
+			var terrain := get_tree().current_scene.find_child("Terrain3D", true, false) if get_tree().current_scene else null
+			if terrain:
+				var h: float = terrain.get("data").call("get_height", global_position)
+				if not is_nan(h):
+					global_position.y = h
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player == null or player.is_dead:
 		return

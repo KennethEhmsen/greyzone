@@ -61,7 +61,7 @@ func _run() -> void:
 	root.add_child(menu)
 	await _frames(3)
 	var focused := root.gui_get_focus_owner()
-	_check(focused is Button and (focused as Button).text == "Start mission", "main menu focuses Start, so A starts the game")
+	_check(focused is Button and (focused as Button).text == Mission.NAMES[0], "main menu focuses Mission 1, so A starts the game")
 	menu.queue_free()
 	await _frames(2)
 

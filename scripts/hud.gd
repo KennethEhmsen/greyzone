@@ -7,6 +7,7 @@ extends CanvasLayer
 signal resume_pressed
 signal restart_pressed
 signal menu_pressed
+signal continue_pressed   ## "Continue from checkpoint" on the end screen
 
 const FEED_SHADER := """
 shader_type canvas_item;
@@ -295,16 +296,25 @@ func _build_end_screen() -> void:
 	buttons.add_theme_constant_override("separation", 10)
 	column.add_child(buttons)
 	_end_buttons = buttons
+	_menu_button(buttons, "Continue from checkpoint", func() -> void: continue_pressed.emit())
 	_menu_button(buttons, "Play again", func() -> void: restart_pressed.emit())
 	_menu_button(buttons, "Main menu", func() -> void: menu_pressed.emit())
 
 
-func show_end_screen(title: String, stats: String) -> void:
+## `continues` > 0 shows "Continue from checkpoint (n left)" first.
+func show_end_screen(title: String, stats: String, continues := 0) -> void:
 	_end_title.text = title
 	_end_stats.text = stats
 	_end.visible = true
 	_pause.visible = false
-	_end_buttons.get_child(0).grab_focus()
+	var cont := _end_buttons.get_child(0) as Button
+	cont.visible = continues > 0
+	cont.text = "Continue from checkpoint (%d left)" % continues
+	(cont if continues > 0 else _end_buttons.get_child(1) as Button).grab_focus()
+
+
+func hide_end_screen() -> void:
+	_end.visible = false
 
 
 func is_end_screen_open() -> bool:

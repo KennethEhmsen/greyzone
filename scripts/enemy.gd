@@ -28,6 +28,9 @@ enum State { PATROL, COMBAT, COVER, SEARCH, FLANK, DEAD }
 @export var flank_distance := 14.0
 
 var state := State.PATROL
+## Attackers (Mission 2's waves) push towards this point instead of patrolling
+## their post, and patrol round it once there. null = stay at the post.
+var assault_point: Variant = null
 var patrol_points: Array[Vector3] = []
 var crouching := false
 
@@ -93,6 +96,9 @@ func _physics_process(delta: float) -> void:
 
 	var move := Vector3.ZERO
 	match state:
+		State.PATROL when assault_point is Vector3 and _flat(assault_point - global_position).length() > 4.0:
+			_set_crouch(false)
+			move = _steer_to(assault_point, walk_speed * 1.2)
 		State.PATROL:
 			_set_crouch(false)
 			var point := patrol_points[_patrol_index]
