@@ -15,7 +15,13 @@ extends CharacterBody3D
 signal killed
 
 enum State { PATROL, COMBAT, COVER, SEARCH, FLANK, DEAD }
+## RIFLEMAN: the default. MACHINE_GUNNER: long bursts that pin you down,
+## less accurate, tougher, stays put and never throws grenades. SNIPER:
+## sees much further, fires slowly and rarely misses; his scope glints
+## (a bright flicker at his head) while he's lining you up.
+enum Role { RIFLEMAN, MACHINE_GUNNER, SNIPER }
 
+@export var role := Role.RIFLEMAN
 @export var health := 100.0
 @export var sight_range := 55.0
 @export var hearing_range := 10.0
@@ -28,6 +34,9 @@ enum State { PATROL, COMBAT, COVER, SEARCH, FLANK, DEAD }
 @export var flank_distance := 14.0
 
 var state := State.PATROL
+var _burst_left := 0
+var _glint: MeshInstance3D
+var aiming_at_player := 0.0   ## seconds a sniper has been lining you up
 ## Attackers (Mission 2's waves) push towards this point instead of patrolling
 ## their post, and patrol round it once there. null = stay at the post.
 var assault_point: Variant = null
@@ -78,11 +87,57 @@ func _ready() -> void:
 		(child as Node3D).visible = false
 	_model = SoldierModel.new()
 	_visual.add_child(_model)
+	match role:
+		Role.MACHINE_GUNNER:
+			health = 140.0
+			sight_range = 75.0
+			shot_damage = 7.0
+			walk_speed = 1.6
+			run_speed = 3.5
+			_grenade_timer = INF
+		Role.SNIPER:
+			health = 80.0
+			sight_range = 150.0
+			shot_damage = 55.0
+			_grenade_timer = INF
+			_glint = MeshInstance3D.new()
+			var quad := QuadMesh.new()
+			quad.size = Vector2(0.35, 0.35)
+			var mat := StandardMaterial3D.new()
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.albedo_color = Color(1.0, 0.97, 0.85, 0.95)
+			mat.no_depth_test = false
+			var tex := GradientTexture2D.new()
+			tex.fill = GradientTexture2D.FILL_RADIAL
+			tex.fill_from = Vector2(0.5, 0.5)
+			tex.fill_to = Vector2(1.0, 0.5)
+			var g := Gradient.new()
+			g.set_color(0, Color(1, 1, 1, 1))
+			g.set_color(1, Color(1, 1, 1, 0))
+			tex.gradient = g
+			mat.albedo_texture = tex
+			quad.material = mat
+			_glint.mesh = quad
+			_glint.position = Vector3(0.15, 1.55, -0.45)
+			_glint.visible = false
+			_glint.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			add_child(_glint)
 
 
 func _physics_process(delta: float) -> void:
 	_muzzle.light_energy = move_toward(_muzzle.light_energy, 0.0, delta * 40.0)
+	if _glint:
+		var lining_up := state == State.COMBAT and _target is Player
+		if not lining_up:
+			aiming_at_player = 0.0
+		_glint.visible = lining_up and sin(Time.get_ticks_msec() * 0.012) > -0.2
+		var s := 0.7 + 0.5 * absf(sin(Time.get_ticks_msec() * 0.005))
+		_glint.scale = Vector3.ONE * s
 	if state == State.DEAD:
+		if _glint:
+			_glint.visible = false
 		return
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
@@ -114,13 +169,15 @@ func _physics_process(delta: float) -> void:
 				if _shot_timer <= 0.0:
 					_shoot()
 				_lost_time += delta
+				if role == Role.SNIPER and _target is Player:
+					aiming_at_player += delta
 				if _lost_time > 0.5:
 					_try_grenade()
 				if _lost_time > 1.5:
 					_start_search()
 				else:
 					_flank_timer -= delta
-					if _flank_timer <= 0.0:
+					if _flank_timer <= 0.0 and role == Role.RIFLEMAN:
 						_flank_timer = randf_range(6.0, 10.0)
 						_try_flank()
 		State.COVER:
@@ -190,7 +247,7 @@ func _look_for_targets() -> void:
 		if t == null or (t.get("is_dead") == true) or (t is Friendly and (t as Friendly).state != Friendly.State.FOLLOW and (t as Friendly).state != Friendly.State.COMBAT):
 			continue
 		var dist := global_position.distance_to(t.global_position)
-		if dist > sight_range or dist >= best_dist:
+		if dist > sight_range * Weather.sight_scale or dist >= best_dist:
 			continue
 		var is_drone := t.is_in_group("player_drone")
 		var heard := dist < (drone_hearing_range if is_drone else hearing_range)
@@ -278,7 +335,19 @@ func _aim_point(t: Node3D) -> Vector3:
 
 
 func _shoot() -> void:
-	_shot_timer = randf_range(0.45, 1.1)
+	match role:
+		Role.MACHINE_GUNNER:
+			if _burst_left <= 0:
+				_burst_left = randi_range(6, 10)
+			_burst_left -= 1
+			_shot_timer = 0.09 if _burst_left > 0 else randf_range(1.2, 2.0)
+		Role.SNIPER:
+			if aiming_at_player < 2.5 and _target is Player:
+				_shot_timer = 0.2   # still lining up: the glint gives him away first
+				return
+			_shot_timer = randf_range(4.5, 6.5)
+		_:
+			_shot_timer = randf_range(0.45, 1.1)
 	_muzzle.light_energy = 3.0
 	_model.play_shot()
 	Civilian.alarm_near(get_tree(), global_position, 70.0)
@@ -286,7 +355,12 @@ func _shoot() -> void:
 	if not _can_see(_target):
 		return
 	var dist := global_position.distance_to(_target.global_position)
-	var chance := clampf(0.75 - dist / 120.0, 0.08, 0.75) * GameSettings.enemy_accuracy_scale()
+	var chance := clampf(0.75 - dist / 120.0, 0.08, 0.75)
+	if role == Role.MACHINE_GUNNER:
+		chance = clampf(0.4 - dist / 160.0, 0.05, 0.4)
+	elif role == Role.SNIPER:
+		chance = clampf(0.8 - dist / 500.0, 0.35, 0.8)
+	chance *= GameSettings.enemy_accuracy_scale()
 	if _target.get("crouching") == true:
 		chance *= 0.6
 	if _target.is_in_group("player_drone"):
@@ -297,6 +371,7 @@ func _shoot() -> void:
 		# A miss still snaps past close by: the crack you hear before the shot.
 		var side := Vector3(randf_range(-1.0, 1.0), randf_range(0.2, 1.0), randf_range(-1.0, 1.0)).normalized() * randf_range(1.0, 2.5)
 		Sounds.play_3d(get_parent() as Node3D, Sounds.BULLET_CRACKS.pick_random(), _target.global_position + side, -3.0, 0.1, 40.0)
+		(_target as Player).suppress([0.18, 0.12, 0.45][role])
 
 
 ## You've ducked out of sight: lob a grenade at where you were last seen,

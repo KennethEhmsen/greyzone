@@ -66,6 +66,12 @@ func _process(_delta: float) -> void:
 		_build(_queue.pop_front())
 
 
+## Stronger gusts (rain and storms). 0.22 is a breezy summer day.
+func set_wind(strength: float) -> void:
+	if _material:
+		_material.set_shader_parameter("wind_strength", strength)
+
+
 ## Settings changed: replant with a new reach and thickness.
 func set_quality(new_radius: float, new_density: float) -> void:
 	if is_equal_approx(new_radius, radius) and is_equal_approx(new_density, density):

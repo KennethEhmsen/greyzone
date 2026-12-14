@@ -32,7 +32,11 @@ func _run() -> void:
 
 	var player: Player = main.player
 	_check(player != null and player.is_on_floor(), "player spawns and lands on the ground")
-	_check(get_nodes_in_group("enemy").size() == 5, "five enemies spawned")
+	_check(get_nodes_in_group("enemy").size() == 7, "seven enemies spawned (five riflemen, a machine gunner, a sniper)")
+	# The rest of this test is about riflemen: the specialists stay out of it.
+	for e in get_nodes_in_group("enemy"):
+		if (e as Enemy).role != Enemy.Role.RIFLEMAN:
+			e.free()
 
 	# Rifle
 	var ammo_before := player.weapon.ammo

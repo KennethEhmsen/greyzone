@@ -6,6 +6,7 @@ const PROPS := ["house", "tree", "trench_segment", "supply_truck", "hay_bale", "
 const ENEMY_SPAWNS := [
 	Vector3(-12, 0.1, -76), Vector3(6, 0.1, -80), Vector3(20, 0.1, -74),
 	Vector3(-24, 0.1, -92), Vector3(2, 0.1, -98),
+	Vector3(-4, 0.1, -70), Vector3(30, 0.1, -150),   # machine gunner, sniper
 ]
 
 var _failures := 0

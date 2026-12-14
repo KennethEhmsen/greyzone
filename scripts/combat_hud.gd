@@ -26,6 +26,8 @@ var stamina := 1.0
 var exhausted := false
 ## Friendly soldiers to tag: [{"pos": Vector3 (head), "name": String, "down": bool}]. Set by main.gd.
 var friendlies: Array = []
+## How suppressed you are, 0..1 (dark, shaky screen edges). Set by main.gd.
+var suppression := 0.0
 
 
 ## Bearing of a world direction, clockwise from north (-Z).
@@ -77,6 +79,21 @@ func _draw_friendlies(font: Font) -> void:
 			draw_string(font, at + Vector2(-60, -14), label, HORIZONTAL_ALIGNMENT_CENTER, 120, 14, col)
 
 
+## Dark bands closing in from the screen edges while you're under fire.
+func _draw_suppression() -> void:
+	var a := clampf(suppression, 0.0, 1.0)
+	var steps := 8
+	for i in steps:
+		var t := float(i) / steps
+		var w := size.x * 0.16 * a * (1.0 - t)
+		var h := size.y * 0.16 * a * (1.0 - t)
+		var col := Color(0, 0, 0, 0.11 * a)
+		draw_rect(Rect2(0, 0, w, size.y), col)
+		draw_rect(Rect2(size.x - w, 0, w, size.y), col)
+		draw_rect(Rect2(0, 0, size.x, h), col)
+		draw_rect(Rect2(0, size.y - h, size.x, h), col)
+
+
 ## Your shot hit an enemy; `kill` makes the marker red.
 func hit_marker(kill := false) -> void:
 	_hit_left = HIT_TIME
@@ -120,6 +137,8 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var c := size / 2.0
 	var font := get_theme_default_font()
+	if suppression > 0.02:
+		_draw_suppression()
 	_draw_compass(font)
 	_draw_friendlies(font)
 	if stamina < 0.999:

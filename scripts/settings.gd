@@ -24,6 +24,8 @@ static var vsync := true
 static var max_fps := 0          ## 0 = no limit
 const MAX_FPS_CHOICES: Array[int] = [0, 30, 60, 120, 144]
 static var show_fps := false
+## Weather.Kind: 0 random, 1 clear, 2 overcast, 3 rain.
+static var weather := 0
 static var _loaded := false
 
 
@@ -52,6 +54,7 @@ static func load_settings() -> void:
 	vsync = cfg.get_value("video", "vsync", vsync)
 	max_fps = cfg.get_value("video", "max_fps", max_fps)
 	show_fps = cfg.get_value("video", "show_fps", show_fps)
+	weather = clampi(cfg.get_value("game", "weather", weather), 0, 3)
 
 
 static func save_settings() -> void:
@@ -68,6 +71,7 @@ static func save_settings() -> void:
 	cfg.set_value("video", "vsync", vsync)
 	cfg.set_value("video", "max_fps", max_fps)
 	cfg.set_value("video", "show_fps", show_fps)
+	cfg.set_value("game", "weather", weather)
 	cfg.save(PATH)
 
 
