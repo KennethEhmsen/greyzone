@@ -39,6 +39,7 @@ const KEY_ACTIONS := {
 	"melee": [KEY_T],
 	"night_vision": [KEY_N],
 	"squad_orders": [KEY_TAB],
+	"third_person": [KEY_F5],
 }
 
 const MOUSE_ACTIONS := {

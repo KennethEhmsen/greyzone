@@ -29,6 +29,9 @@ var _squad_names: Label
 var _difficulty: OptionButton
 var _unlock_all: CheckBox
 var _deploy: Button
+var _soldier: PanelContainer
+var _soldier_panel: AvatarPanel
+var _soldier_button: Button
 
 
 func _ready() -> void:
@@ -70,6 +73,7 @@ func _ready() -> void:
 	bottom.alignment = BoxContainer.ALIGNMENT_END
 	page.add_child(bottom)
 	_button(bottom, "Back", back_to_menu)
+	_soldier_button = _button(bottom, "Your soldier...", open_soldier)
 	_deploy = _button(bottom, "DEPLOY", deploy)
 	_deploy.custom_minimum_size = Vector2(260, 56)
 
@@ -77,6 +81,41 @@ func _ready() -> void:
 	preselect = -1
 	select_mission(start)
 	_mission_buttons[selected].grab_focus.call_deferred()
+
+
+## The Soldier page over the lobby: your look and call sign.
+func open_soldier() -> void:
+	if _soldier == null:
+		_soldier = PanelContainer.new()
+		_soldier.name = "SoldierPage"
+		add_child(_soldier)
+		_soldier.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		_soldier.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_soldier.grow_vertical = Control.GROW_DIRECTION_BOTH
+		var m := MarginContainer.new()
+		for side in ["left", "right", "top", "bottom"]:
+			m.add_theme_constant_override("margin_" + side, 24)
+		_soldier.add_child(m)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 12)
+		m.add_child(v)
+		_soldier_panel = AvatarPanel.new()
+		_soldier_panel.custom_minimum_size = Vector2(760, 0)
+		v.add_child(_soldier_panel)
+		var done := _button(v, "Done", close_soldier)
+		done.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_soldier.visible = true
+	_soldier_panel.focus_first()
+
+
+func close_soldier() -> void:
+	if _soldier:
+		_soldier.visible = false
+	_soldier_button.grab_focus()
+
+
+func is_soldier_open() -> bool:
+	return _soldier != null and _soldier.visible
 
 
 # --- columns ------------------------------------------------------------------

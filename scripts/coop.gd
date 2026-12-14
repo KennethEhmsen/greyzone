@@ -18,7 +18,7 @@ const SPAWN_OFFSETS: Array[Vector3] = [Vector3.ZERO, Vector3(-3, 0, 1), Vector3(
 static var active := false
 static var hosting := false
 static var my_name := "Soldier"
-## peer id -> {"name": String, "ready": bool, "slot": int}
+## peer id -> {"name": String, "ready": bool, "slot": int, "look": Avatar dict}
 static var players := {}
 ## Chosen by the host when the mission starts.
 static var mission_index := 0
@@ -35,7 +35,8 @@ static func host(tree: SceneTree, port := DEFAULT_PORT) -> Error:
 	tree.get_multiplayer().multiplayer_peer = peer
 	active = true
 	hosting = true
-	players = {1: {"name": my_name, "ready": true, "slot": 0}}
+	Avatar.ensure_loaded()
+	players = {1: {"name": my_name, "ready": true, "slot": 0, "look": Avatar.to_dict()}}
 	return OK
 
 
@@ -74,6 +75,20 @@ static func is_client() -> bool:
 
 static func player_name(peer_id: int) -> String:
 	return players.get(peer_id, {}).get("name", "Player %d" % peer_id)
+
+
+## A team mate's avatar as they sent it, kept to known bodies and colours.
+static func clean_look(look: Dictionary) -> Dictionary:
+	var keep := Avatar.to_dict()
+	Avatar.apply_dict({"body": "cole", "uniform": "standard", "armband": "green", "callsign": "Soldier"})
+	Avatar.apply_dict(look)
+	var out := Avatar.to_dict()
+	Avatar.apply_dict(keep)
+	return out
+
+
+static func player_look(peer_id: int) -> Dictionary:
+	return players.get(peer_id, {}).get("look", {})
 
 
 static func clean_name(text: String) -> String:

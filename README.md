@@ -49,6 +49,7 @@ controller button by default; you can give them one there.
 | B (hold) | binoculars (8x, can't fire) | | |
 | N | night vision goggles on/off (scopes and the drone camera go green too) | | |
 | Tab | squad orders menu (1 to 7 or D-pad + A) | | |
+| F5 | third-person view (aiming goes back to your own eyes) | | |
 | V or mouse wheel | sniper scope 8x / 12x / 18x | | |
 | R | reload | | |
 | 1 / 2 / 3 | rifle / launcher / sniper rifle | | |
@@ -264,6 +265,7 @@ is rebaked. Loading the city takes a few seconds.
 - **Checkpoints:** the start of the mission and every objective you reach are checkpoints. Killed, you can continue from the last one (three times per mission) with the kit you had there; the battle carries on where it was. The results screen names the mission and counts the checkpoints used.
 - **Squad mates:** 2 to 8 soldiers picked in the lobby (`Main.SQUAD`: Wolf Three to Wolf Eight, medics Doc and Patch; `scripts/friendly.gd`, `scenes/friendly.tscn`). They hold the rifle in both hands (a separate AK on a TwoBoneIK3D arm rig in `soldier_model.gd`, kneeling through `kneel_modifier.gd`) and keep it up while there's fighting. They move in a wedge that follows where you go, not where you look, so turning on the spot doesn't send them running round you, and they step out of your line of fire. In a fight each finds cover near his place, peeks out for 3 to 5 round bursts, reloads after 30 and calls contacts by clock direction. They climb in and out of trenches, hop low rims and get low when you do. Medics (white armbands) run to a downed mate and get him up in 5 s, and patch you up (+60) when you're under 60 % within 25 m. You can still patch a mate yourself with H. Left 90 s, a downed mate is lost.
 - **Squad orders (Tab):** opens an orders menu (`scripts/squad_orders.gd`): 1 Follow, 2 Hold, 3 Move there (where you look), 4 Flank left, 5 Flank right (the riflemen swing out about 28 m to the side of the enemy you look at), 6 Suppress (8 s of fire that pins the enemy there), 7 Regroup. Number keys or D-pad + A pick; the medics don't flank or suppress.
+- **Your soldier (avatar):** pick a body (assault kit with helmet, or field shirt), a uniform colour (standard, olive, desert, urban grey, winter, night black), an armband colour and a call sign on the Soldier page (lobby "Your soldier...", Settings, or the pause menu's Settings). It is saved in `user://avatar.cfg` (`scripts/avatar.gd`, page `scripts/avatar_panel.gd`). In a mission you have that body: the first-person camera skips it (layer 11), but it casts a shadow, drones see it and F5 shows it in third person. In co-op every player sends their look when they join, so team mates see each other as they dressed (`RemoteSoldier.look`).
 - **Stamina:** sprinting and jumping tire you (8 s of sprint). Winded, you can't sprint until you've got a third of it back; a bar under the crosshair shows it.
 - **Vaulting:** jump at a waist-high wall, sandbags, a fence or a hay bale and you climb over it.
 - **Melee (T / right stick click):** a rifle-butt strike that drops a rifleman right in front of you.
@@ -495,6 +497,7 @@ godot --headless --path . -s tests/tactics_test.gd   # 20 enemy grenade, difficu
 godot --headless --path . -s tests/nature_test.gd    # 19 sky, ground, grass, tree and graphics-quality checks
 godot --headless --path . -s tests/squad_test.gd     # 20 squad mate, stamina, vault and melee checks
 godot --headless --path . -s tests/squad_ai_test.gd  # 16 checks: squad of 8, wedge, medics, orders menu
+godot --headless --path . -s tests/avatar_test.gd    # 21 checks: your soldier, Soldier page, body, third person, co-op look
 godot --headless --path . -s tests/campaign_test.gd  # 23 Mission 2, mission select and checkpoint checks
 godot --headless --path . -s tests/battlefield_test.gd # 24 weather, machine gunner, sniper, suppression and mortar checks
 godot --headless --path . -s tests/drones_test.gd     # 20 crater cover, bomber drone and thermal checks

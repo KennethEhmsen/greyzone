@@ -92,6 +92,17 @@ var prone := false       ## Z / D-pad down: lie down and stay down
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera
+
+## Your own body (your avatar), seen in third person, from drones and in
+## shadows; the first-person camera doesn't draw it.
+const BODY_LAYER := 1 << 10
+## The first-person guns and hands; the third-person camera doesn't draw them.
+const VIEW_LAYER := 1 << 11
+const THIRD_PERSON_OFFSET := Vector3(0.6, 0.35, 3.2)
+var third_person := false
+var body_model: SoldierModel
+var _tp_cam: Camera3D
+var _body_dead := false
 @onready var rifle: Weapon = $Head/Camera/Weapon
 @onready var weapon: Weapon = rifle
 var sniper: Weapon
@@ -144,7 +155,80 @@ func _ready() -> void:
 	launcher.owner_body = self
 	launcher.visible = false
 	camera.add_child(launcher)
+	camera.cull_mask &= ~BODY_LAYER
+	_tp_cam = Camera3D.new()
+	_tp_cam.name = "ThirdPersonCamera"
+	_tp_cam.cull_mask &= ~VIEW_LAYER
+	add_child(_tp_cam)
+	_make_body()
 
+
+## Your avatar's body, on its own layer.
+func _make_body() -> void:
+	if body_model:
+		body_model.queue_free()
+	body_model = Avatar.make_model()
+	body_model.name = "Body"
+	body_model.combat_ready = true
+	add_child(body_model)
+	_set_layers(body_model, BODY_LAYER)
+	_body_dead = false
+
+
+static func _set_layers(n: Node, mask: int) -> void:
+	if n is VisualInstance3D:
+		(n as VisualInstance3D).layers = mask
+	for c in n.get_children():
+		_set_layers(c, mask)
+
+
+## F5: third-person view (aiming always looks down your own sights).
+func set_third_person(on: bool) -> void:
+	third_person = on
+	if on:
+		for c in camera.get_children():
+			_set_layers(c, VIEW_LAYER)
+
+
+func _update_body(delta: float, aiming: bool) -> void:
+	if body_model == null:
+		return
+	if is_dead and not _body_dead:
+		_body_dead = true
+		body_model.play_death()
+	elif not is_dead and _body_dead:
+		_make_body()
+	if is_dead:
+		return
+	body_model.crouched = crouching
+	var speed := Vector2(velocity.x, velocity.z).length()
+	if speed > 0.4:
+		body_model.play_move(speed)
+	elif aiming:
+		body_model.play_aim()
+	else:
+		body_model.play_idle()
+	# Which camera: yours unless a drone or a cutscene has taken over.
+	var cam := get_viewport().get_camera_3d()
+	if cam != camera and cam != _tp_cam:
+		return
+	var want_tp := third_person and not aiming
+	if want_tp:
+		var pivot := head.global_position
+		var b := head.global_basis
+		var to := pivot + b * THIRD_PERSON_OFFSET
+		var q := PhysicsRayQueryParameters3D.create(pivot, to)
+		q.exclude = [get_rid()]
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty():
+			to = pivot + (hit["position"] - pivot) * 0.85
+		_tp_cam.global_position = _tp_cam.global_position.lerp(to, clampf(delta * 14.0, 0.0, 1.0)) if _tp_cam.current else to
+		_tp_cam.global_basis = b
+		_tp_cam.fov = camera.fov
+		if not _tp_cam.current:
+			_tp_cam.current = true
+	elif _tp_cam.current:
+		camera.current = true
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not controls_enabled or is_dead:
@@ -160,6 +244,9 @@ func _process(delta: float) -> void:
 	var active := controls_enabled and not is_dead
 	var binoculars := active and Input.is_action_pressed("binoculars")
 	var aiming := active and not binoculars and Input.is_action_pressed("aim")
+	if active and InputMap.has_action("third_person") and Input.is_action_just_pressed("third_person"):
+		set_third_person(not third_person)
+	_update_body(delta, aiming or binoculars)
 	var gun := slot != Slot.LAUNCHER
 	rifle.aiming = aiming and slot == Slot.RIFLE
 	sniper.aiming = aiming and slot == Slot.SNIPER
@@ -627,6 +714,9 @@ func damage(amount: float, source: Node = null) -> void:
 	if health <= 0.0:
 		is_dead = true
 		controls_enabled = false
+		if body_model and not _body_dead:
+			_body_dead = true
+			body_model.play_death()
 		died.emit()
 
 
@@ -644,6 +734,8 @@ func respawn(at: Transform3D, kit: Dictionary) -> void:
 	velocity = Vector3.ZERO
 	health = max_health
 	is_dead = false
+	if _body_dead:
+		_make_body()
 	controls_enabled = true
 	bandaging = 0.0
 	_patient = null

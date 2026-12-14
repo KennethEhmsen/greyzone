@@ -134,6 +134,8 @@ func _process(_delta: float) -> void:
 func _own_environment(level: Node) -> void:
 	for env_node in level.find_children("*", "WorldEnvironment", true, false):
 		var we := env_node as WorldEnvironment
+		if we.environment == null or we.environment.sky == null or not (we.environment.sky.sky_material is ShaderMaterial):
+			continue
 		_env = we.environment.duplicate() as Environment
 		_env.sky = _env.sky.duplicate() as Sky
 		_sky = _env.sky.sky_material.duplicate() as ShaderMaterial

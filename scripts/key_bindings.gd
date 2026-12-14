@@ -45,6 +45,7 @@ const ACTIONS: Array = [
 	["binoculars", "Binoculars"],
 	["night_vision", "Night vision goggles"],
 	["squad_orders", "Squad orders menu"],
+	["third_person", "Third-person view"],
 	["map", "Map"],
 	["toggle_drone", "FPV drone"],
 	["toggle_bomber", "Bomber drone"],

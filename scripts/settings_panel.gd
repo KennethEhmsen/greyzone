@@ -29,6 +29,8 @@ var _columns: HBoxContainer
 var _controls: ControlsPanel
 var _controls_button: Button
 var _about: AboutPanel
+var _avatar: AvatarPanel
+var _avatar_button: Button
 var _about_button: Button
 var _title: Label
 
@@ -73,6 +75,13 @@ func _ready() -> void:
 	_controls_button.pressed.connect(show_controls)
 	box.add_child(_controls_button)
 	Sounds.hook_button(_controls_button)
+	_avatar_button = Button.new()
+	_avatar_button.name = "SoldierButton"
+	_avatar_button.text = "Your soldier (look and call sign)..."
+	_avatar_button.custom_minimum_size = Vector2(0, 40)
+	_avatar_button.pressed.connect(show_avatar)
+	box.add_child(_avatar_button)
+	Sounds.hook_button(_avatar_button)
 	_about_button = Button.new()
 	_about_button.name = "AboutButton"
 	_about_button.text = "About, terms and privacy..."
@@ -112,6 +121,10 @@ func _ready() -> void:
 	_about = AboutPanel.new()
 	_about.visible = false
 	outer.add_child(_about)
+	_avatar = AvatarPanel.new()
+	_avatar.name = "SoldierPage"
+	_avatar.visible = false
+	outer.add_child(_avatar)
 
 	var back := Button.new()
 	back.text = "Back"
@@ -208,6 +221,18 @@ func show_about() -> void:
 	_about.focus_first()
 
 
+## Swaps the settings columns for the Soldier page (your avatar).
+func show_avatar() -> void:
+	_columns.visible = false
+	_avatar.visible = true
+	_title.text = "SETTINGS  >  YOUR SOLDIER"
+	_avatar.focus_first()
+
+
+func is_avatar_open() -> bool:
+	return _avatar.visible
+
+
 func is_about_open() -> bool:
 	return _about.visible
 
@@ -221,6 +246,7 @@ func _show_main_page() -> void:
 		_controls.cancel_listening()
 	_controls.visible = false
 	_about.visible = false
+	_avatar.visible = false
 	_columns.visible = true
 	_title.text = "SETTINGS"
 
@@ -232,6 +258,9 @@ func _on_back() -> void:
 	elif _about.visible:
 		_show_main_page()
 		_about_button.grab_focus()
+	elif _avatar.visible:
+		_show_main_page()
+		_avatar_button.grab_focus()
 	else:
 		close()
 

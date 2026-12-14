@@ -9,6 +9,11 @@ extends Node3D
 ## The model faces +Z; enemies look down -Z, so it is turned around here.
 
 const SCENE := preload("res://assets/cole/cole.scn")
+## The second body players can pick for their avatar: "Blake" by Manneko,
+## with his blue shirt dyed to a field shirt.
+const BLAKE_SCENE := "res://assets/Blake/blake.tscn"
+const BLAKE_HEIGHT := 1.89
+const UNIFORM_SHADER := "res://assets/shaders/soldier_uniform.gdshader"
 const ANIMS := {
 	"idle": "res://assets/cole/anims/idle.res",
 	"walk": "res://assets/cole/anims/walk.res",
@@ -35,6 +40,11 @@ const BLEND := 0.2
 
 ## A coloured band round both upper arms (squad mates wear blue); clear = none.
 var armband := Color(0, 0, 0, 0)
+## Which body: "cole" (everyone by default) or "blake" (avatars only).
+var body := "cole"
+## Uniform colour: multiplies the clothes' texture (white = as made).
+var uniform := Color.WHITE
+static var _tinted := {}
 var _anim: AnimationPlayer
 var _body: Node3D
 var _action := ""
@@ -57,20 +67,69 @@ static var _library: AnimationLibrary
 
 
 func _ready() -> void:
-	_body = SCENE.instantiate()
-	_body.rotation.y = PI
-	_body.scale = Vector3.ONE * HEIGHT / MODEL_HEIGHT
-	add_child(_body)
-	_anim = AnimationPlayer.new()
-	_anim.name = "AnimationPlayer"
-	_body.add_child(_anim)
-	_anim.root_node = NodePath("..")
-	_anim.add_animation_library("", _shared_library())
+	if body == "blake":
+		_make_blake()
+	else:
+		_body = SCENE.instantiate()
+		_body.rotation.y = PI
+		_body.scale = Vector3.ONE * HEIGHT / MODEL_HEIGHT
+		add_child(_body)
+		_anim = AnimationPlayer.new()
+		_anim.name = "AnimationPlayer"
+		_body.add_child(_anim)
+		_anim.root_node = NodePath("..")
+		_anim.add_animation_library("", _shared_library())
+		if uniform != Color.WHITE:
+			for mi: MeshInstance3D in _body.find_children("*", "MeshInstance3D", true, false):
+				if mi.material_override is BaseMaterial3D:
+					mi.material_override = _tint(mi.material_override as BaseMaterial3D, uniform)
+					continue
+				for i in mi.mesh.get_surface_count() if mi.mesh else 0:
+					var mat := mi.get_active_material(i)
+					if mat is BaseMaterial3D:
+						mi.set_surface_override_material(i, _tint(mat as BaseMaterial3D, uniform))
 	if armband.a > 0.0:
 		_add_armbands()
 	_add_kneel()
 	_add_rifle()
 	play_idle()
+
+
+## Blake with his own animations (same names as ours), the pistol put away
+## and the shirt dyed to the uniform colour.
+func _make_blake() -> void:
+	_body = (load(BLAKE_SCENE) as PackedScene).instantiate()
+	_body.rotation.y = PI
+	_body.scale = Vector3.ONE * HEIGHT / BLAKE_HEIGHT
+	add_child(_body)
+	_anim = _body.find_child("AnimationPlayer", true, false)
+	for mi: MeshInstance3D in _body.find_children("*", "MeshInstance3D", true, false):
+		if mi.skin:
+			mi.skeleton = NodePath("..")   # the pack leaves it empty: stuck in the A-pose
+	var gun := _body.find_child("mock_gun", true, false) as Node3D
+	if gun:
+		gun.visible = false
+	var shirt := _body.find_child("Blake_visual", true, false) as MeshInstance3D
+	if shirt:
+		var m := ShaderMaterial.new()
+		m.shader = load(UNIFORM_SHADER)
+		m.set_shader_parameter("albedo_tex", load("res://assets/Blake/Textures/Blake_ALBEDO.png"))
+		m.set_shader_parameter("normal_tex", load("res://assets/Blake/Textures/Blake_normal.png"))
+		m.set_shader_parameter("orm_tex", load("res://assets/Blake/Textures/Blake_AO-Roughness-Metalness.png"))
+		var olive := Color(0.30, 0.33, 0.21)
+		m.set_shader_parameter("shirt_color", Color(olive.r * uniform.r, olive.g * uniform.g, olive.b * uniform.b))
+		m.set_shader_parameter("trouser_tint", Color(0.72 * uniform.r, 0.74 * uniform.g, 0.58 * uniform.b))
+		shirt.material_override = m
+
+
+## A copy of `mat` with its colour multiplied by `tint` (one per tint).
+static func _tint(mat: BaseMaterial3D, tint: Color) -> BaseMaterial3D:
+	var key := "%s|%s" % [mat.get_instance_id(), tint.to_html()]
+	if not _tinted.has(key):
+		var m := mat.duplicate() as BaseMaterial3D
+		m.albedo_color = Color(mat.albedo_color.r * tint.r, mat.albedo_color.g * tint.g, mat.albedo_color.b * tint.b, mat.albedo_color.a)
+		_tinted[key] = m
+	return _tinted[key]
 
 
 func _skeleton() -> Skeleton3D:

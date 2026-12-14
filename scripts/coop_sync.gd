@@ -392,6 +392,7 @@ func _player_state(pos: Vector3, yaw: float, crouched: bool, dead: bool) -> void
 		r = RemoteSoldier.new()
 		r.peer_id = from
 		r.callsign = Coop.player_name(from)
+		r.look = Coop.player_look(from)
 		r.name = "Remote%d" % from
 		main.add_child(r)
 		remotes[from] = r
