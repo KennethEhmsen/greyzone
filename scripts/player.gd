@@ -1,7 +1,8 @@
 class_name Player
 extends CharacterBody3D
 ## First-person soldier: movement, mouse look, crouch, health, the rifle (1),
-## the shoulder-fired launcher (2) and hand grenades (G).
+## the shoulder-fired launcher (2), the sniper rifle (3) and hand grenades (G).
+## `weapon` is whichever gun is in your hands (the rifle or the sniper).
 ## Scene: scenes/player.tscn. The body mesh is on render layer 2, which the
 ## first-person camera hides, so you only see yourself from the drone.
 ## While the FPV drone is flown, `controls_enabled` is false and the body
@@ -16,15 +17,16 @@ signal damaged(amount: float)
 @export var jump_velocity := 4.5
 @export var max_health := 100.0
 @export var grenades := 4
-## Rifle scope (aim with the rifle) and binoculars (hold B / D-pad up).
+## Rifle scope (aim with a gun: 4x rifle, 8x sniper) and binoculars (hold B / D-pad up).
 enum Optic { NONE, SCOPE, BINOCULARS }
 const SCOPE_ZOOM := 4.0
+const SNIPER_ZOOM := 8.0
 const BINOCULAR_ZOOM := 8.0
 var optic := Optic.NONE
 var start_grenades := 4   ## what an ammo crate tops you up to
 @export var throw_speed := 15.0
 
-enum Slot { RIFLE, LAUNCHER }
+enum Slot { RIFLE, LAUNCHER, SNIPER }
 
 const STAND_HEIGHT := 1.8
 const CROUCH_HEIGHT := 1.1
@@ -39,7 +41,9 @@ var crouching := false
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera
-@onready var weapon: Weapon = $Head/Camera/Weapon
+@onready var rifle: Weapon = $Head/Camera/Weapon
+@onready var weapon: Weapon = rifle
+var sniper: Weapon
 @onready var _collider: CollisionShape3D = $Collision
 var _shape: CapsuleShape3D
 var _recoil_to_recover := 0.0
@@ -57,7 +61,11 @@ func _ready() -> void:
 	add_to_group("damageable")
 	health = max_health
 	_shape = _collider.shape as CapsuleShape3D
-	weapon.owner_body = self
+	rifle.owner_body = self
+	sniper = Weapon.make_sniper()
+	sniper.owner_body = self
+	sniper.visible = false
+	camera.add_child(sniper)
 	camera.current = true
 	launcher = Launcher.new()
 	launcher.owner_body = self
@@ -79,20 +87,17 @@ func _process(delta: float) -> void:
 	var active := controls_enabled and not is_dead
 	var binoculars := active and Input.is_action_pressed("binoculars")
 	var aiming := active and not binoculars and Input.is_action_pressed("aim")
-	weapon.aiming = aiming and slot == Slot.RIFLE
+	var gun := slot != Slot.LAUNCHER
+	rifle.aiming = aiming and slot == Slot.RIFLE
+	sniper.aiming = aiming and slot == Slot.SNIPER
 	launcher.aiming = aiming and slot == Slot.LAUNCHER
 	if binoculars:
 		optic = Optic.BINOCULARS
-	elif aiming and slot == Slot.RIFLE:
+	elif aiming and gun:
 		optic = Optic.SCOPE
 	else:
 		optic = Optic.NONE
-	var zoom := 1.0
-	match optic:
-		Optic.SCOPE:
-			zoom = 1.0 / SCOPE_ZOOM
-		Optic.BINOCULARS:
-			zoom = 1.0 / BINOCULAR_ZOOM
+	var zoom := 1.0 / zoom_level()
 	if aiming and slot == Slot.LAUNCHER:
 		zoom = 0.8
 	# Snap into the optic (a scope doesn't slide in), ease back out.
@@ -108,15 +113,17 @@ func _process(delta: float) -> void:
 			rotate_y(-look.x)
 			head.rotation.x = clampf(head.rotation.x - look.y, deg_to_rad(-85.0), deg_to_rad(85.0))
 		if Input.is_action_just_pressed("switch_weapon"):
-			select(Slot.LAUNCHER if slot == Slot.RIFLE else Slot.RIFLE)
+			next_weapon()
 		if Input.is_action_just_pressed("weapon_rifle"):
 			select(Slot.RIFLE)
 		elif Input.is_action_just_pressed("weapon_launcher"):
 			select(Slot.LAUNCHER)
+		elif Input.is_action_just_pressed("weapon_sniper"):
+			select(Slot.SNIPER)
 		if optic == Optic.BINOCULARS:
 			pass   # hands full: no firing through binoculars
-		elif slot == Slot.RIFLE:
-			if Input.is_action_pressed("fire"):
+		elif gun:
+			if Input.is_action_pressed("fire") if weapon.automatic else Input.is_action_just_pressed("fire"):
 				weapon.try_fire()
 			if Input.is_action_just_pressed("reload"):
 				weapon.reload()
@@ -215,13 +222,42 @@ func aim_point() -> Vector3:
 	return global_position + Vector3.UP * (0.8 if crouching else 1.3)
 
 
-## Switches between the rifle and the launcher.
+## Switches between the rifle, the launcher and the sniper rifle.
 func select(new_slot: Slot) -> void:
 	if new_slot == Slot.LAUNCHER and launcher.total() <= 0:
 		return
 	slot = new_slot
-	weapon.visible = slot == Slot.RIFLE
+	if slot != Slot.LAUNCHER:
+		weapon = sniper if slot == Slot.SNIPER else rifle
+	rifle.visible = slot == Slot.RIFLE
+	sniper.visible = slot == Slot.SNIPER
 	launcher.visible = slot == Slot.LAUNCHER
+
+
+## Q / left bumper: rifle, then sniper, then launcher (skipped when empty).
+func next_weapon() -> void:
+	match slot:
+		Slot.RIFLE:
+			select(Slot.SNIPER)
+		Slot.SNIPER:
+			select(Slot.LAUNCHER if launcher.total() > 0 else Slot.RIFLE)
+		_:
+			select(Slot.RIFLE)
+
+
+## Both guns, for ammo crates and stats.
+func guns() -> Array[Weapon]:
+	return [rifle, sniper]
+
+
+## How much the current view is magnified.
+func zoom_level() -> float:
+	match optic:
+		Optic.SCOPE:
+			return SNIPER_ZOOM if slot == Slot.SNIPER else SCOPE_ZOOM
+		Optic.BINOCULARS:
+			return BINOCULAR_ZOOM
+	return 1.0
 
 
 ## Throws a grenade where you're looking. Returns null when out of grenades.
@@ -249,9 +285,6 @@ func damage(amount: float, _source: Node = null) -> void:
 
 ## Slower turning while zoomed, so the view moves the same on screen.
 func look_scale() -> float:
-	match optic:
-		Optic.SCOPE:
-			return 1.0 / SCOPE_ZOOM
-		Optic.BINOCULARS:
-			return 1.0 / BINOCULAR_ZOOM
+	if optic != Optic.NONE:
+		return 1.0 / zoom_level()
 	return 0.5 if Input.is_action_pressed("aim") else 1.0

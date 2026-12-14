@@ -292,7 +292,8 @@ func _menu_button(parent: Container, text: String, action: Callable) -> void:
 	Sounds.hook_button(b)
 
 
-## Scope or binoculars view: 0 none, 1 scope, 2 binoculars (Player.Optic).
+## Scope or binoculars view: 0 none, 1 scope, 2 binoculars (Player.Optic),
+## 3 sniper scope.
 func set_optic(mode: int) -> void:
 	_optics.mode = mode as OpticsOverlay.Mode
 	_crosshair.visible = mode == 0

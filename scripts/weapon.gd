@@ -22,6 +22,10 @@ signal fired
 @export var aim_spread := 0.002   ## radians
 @export var tracer_every := 4       ## every Nth round is a tracer, 0 = none
 @export var suppression_radius := 1.5  ## metres; near misses inside this suppress enemies
+@export var automatic := true          ## false: one shot per trigger pull
+@export var recoil := 1.0              ## recoil multiplier
+@export var shot_volume_db := -4.0
+@export var shot_pitch := 1.0
 
 const STEP := 1.0 / 240.0   ## seconds between trajectory points
 
@@ -52,6 +56,43 @@ var _tracer_mat: StandardMaterial3D
 
 const HIP_POS := Vector3(0.2, -0.2, -0.5)
 const AIM_POS := Vector3(0.0, -0.12, -0.38)
+
+
+## A bolt-action sniper rifle: 5 rounds, one-shot kills, flat and fast,
+## zeroed at about 300 m, no tracers, wild from the hip. Scoped at 8x by Player.
+static func make_sniper() -> Weapon:
+	var w := Weapon.new()
+	w.name = "Sniper"
+	w.damage = 150.0
+	w.rpm = 45.0
+	w.automatic = false
+	w.mag_size = 5
+	w.reserve_ammo = 25
+	w.reload_time = 3.2
+	w.max_distance = 900.0
+	w.muzzle_velocity = 900.0
+	w.drag = 0.0005
+	w.zero_angle = 0.0021
+	w.hip_spread = 0.05
+	w.aim_spread = 0.0002
+	w.tracer_every = 0
+	w.suppression_radius = 3.0
+	w.recoil = 2.5
+	w.shot_volume_db = 0.0
+	w.shot_pitch = 0.8
+	var model := MeshInstance3D.new()
+	model.name = "Model"
+	model.mesh = load("res://assets/quaternius/meshes/sniper_rifle.res")
+	model.scale = Vector3.ONE * 0.8
+	w.add_child(model)
+	var flash := OmniLight3D.new()
+	flash.name = "MuzzleFlash"
+	flash.light_color = Color(1, 0.8, 0.5)
+	flash.light_energy = 0.0
+	flash.omni_range = 5.0
+	flash.position = Vector3(0.18, -0.12, -1.0)
+	w.add_child(flash)
+	return w
 
 
 func _ready() -> void:
@@ -89,7 +130,7 @@ func try_fire() -> bool:
 	Civilian.alarm_near(get_tree(), cam.global_position, 70.0)
 	_cooldown = 60.0 / rpm
 	_flash.light_energy = 3.0
-	_kick = 0.05
+	_kick = 0.05 * recoil
 
 	var spread := aim_spread if aiming else hip_spread
 	var basis := cam.global_basis
@@ -98,9 +139,9 @@ func try_fire() -> bool:
 	_spawn_bullet(cam.global_position, dir * muzzle_velocity)
 
 	if owner_body and owner_body.has_method("add_recoil"):
-		var scale := 0.5 if aiming else 1.0
+		var scale := (0.5 if aiming else 1.0) * recoil
 		owner_body.call("add_recoil", randf_range(0.012, 0.02) * scale, randf_range(-0.006, 0.006) * scale)
-	Sounds.play_2d(self, Sounds.RIFLE_SHOTS.pick_random(), -4.0)
+	Sounds.play_2d(self, Sounds.RIFLE_SHOTS.pick_random(), shot_volume_db, 0.03, shot_pitch)
 	fired.emit()
 	return true
 

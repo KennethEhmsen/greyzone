@@ -2,9 +2,10 @@ class_name OpticsOverlay
 extends Control
 ## What you see through the rifle scope or the binoculars: black all round
 ## the glass, a reticle with range marks in the scope, and the twin circles
-## and a ranging scale in the binoculars. Drawn, so no textures needed.
+## and a ranging scale in the binoculars, and a mil-dot reticle in the
+## sniper scope. Drawn, so no textures needed.
 
-enum Mode { NONE, SCOPE, BINOCULARS }
+enum Mode { NONE, SCOPE, BINOCULARS, SNIPER }
 
 var mode := Mode.NONE:
 	set(v):
@@ -42,6 +43,17 @@ func _draw() -> void:
 				var w := r * (0.06 if i % 2 == 0 else 0.035)
 				draw_line(Vector2(c.x - w, y), Vector2(c.x + w, y), ink, 1.5)
 			draw_circle(c, 2.0, Color(0.85, 0.1, 0.05))
+		Mode.SNIPER:
+			var r := s.y * 0.48
+			draw_arc(c, r + far / 2.0, 0.0, TAU, 128, black, far)
+			draw_arc(c, r, 0.0, TAU, 128, Color(0.04, 0.04, 0.04), 8.0)
+			var ink := Color(0.01, 0.01, 0.01, 0.95)
+			# Thin full-width crosshair, heavier outer posts, mil dots every 10%.
+			for dir: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.DOWN, Vector2.UP]:
+				draw_line(c + dir * r, c + dir * r * 0.55, ink, 4.0)
+				draw_line(c + dir * r * 0.55, c, ink, 1.0)
+				for i in range(1, 5):
+					draw_circle(c + dir * r * 0.1 * i, 2.5, ink)
 		Mode.BINOCULARS:
 			var r := s.y * 0.42
 			var off := Vector2(r * 0.62, 0)

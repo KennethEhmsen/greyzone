@@ -100,16 +100,16 @@ static func play_3d(world: Node3D, stream: AudioStream, pos: Vector3, volume_db 
 
 
 ## Non-positional one-shot for the listener's own sounds (own rifle, footsteps).
-static func play_2d(parent: Node, stream: AudioStream, volume_db := 0.0, pitch_jitter := 0.05) -> void:
+static func play_2d(parent: Node, stream: AudioStream, volume_db := 0.0, pitch_jitter := 0.05, pitch := 1.0) -> void:
 	if parent == null:
 		return
 	var p := AudioStreamPlayer.new()
 	p.stream = stream
 	p.volume_db = volume_db
-	p.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
+	p.pitch_scale = pitch * randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
 	parent.add_child(p)
 	p.play()
-	_free_later(p, stream.get_length())
+	_free_later(p, stream.get_length() / p.pitch_scale)
 
 
 ## Menu sounds: a tick when a button is pointed at or selected with the pad,

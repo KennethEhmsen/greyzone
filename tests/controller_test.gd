@@ -106,6 +106,8 @@ func _run() -> void:
 	_check(player.weapon.shots_fired > shots, "right trigger fires the rifle")
 
 	await _tap(JOY_BUTTON_LEFT_SHOULDER)
+	_check(player.slot == Player.Slot.SNIPER, "LB switches to the sniper rifle")
+	await _tap(JOY_BUTTON_LEFT_SHOULDER)
 	_check(player.slot == Player.Slot.LAUNCHER, "LB switches to the launcher")
 	await _tap(JOY_BUTTON_LEFT_SHOULDER)
 	_check(player.slot == Player.Slot.RIFLE, "LB switches back to the rifle")
