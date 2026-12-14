@@ -59,7 +59,9 @@ func _run() -> void:
 	await _frames(2)
 	var tinted := false
 	for mi: MeshInstance3D in cole.find_children("*", "MeshInstance3D", true, false):
-		var m := mi.get_surface_override_material(0) if mi.mesh and mi.mesh.get_surface_count() > 0 else null
+		var m: Material = mi.material_override
+		if m == null and mi.mesh and mi.mesh.get_surface_count() > 0:
+			m = mi.get_surface_override_material(0)
 		if m is BaseMaterial3D and (m as BaseMaterial3D).albedo_color.r > 1.0:
 			tinted = true
 	_check(tinted, "the assault body takes the uniform colour too")
