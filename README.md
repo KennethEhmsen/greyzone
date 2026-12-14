@@ -186,6 +186,7 @@ trenches, village and road come from `tools/build_terrain.gd`.
 - **Terrain3D** by Cory Petkovsek, Roope Palmroos and contributors (MIT), `addons/terrain_3d`.
 - **Sounds** from the Soundza Game Sound Pack (Soundza Standard License: free for commercial use, no redistribution of the files on their own), `addons/soundza_game_sfx_starter`.
 - **Forest vegetation** by Renard Noir (MIT), `assets/foliage`. `tools/import_assets.gd` turns its FBX models into the meshes in `assets/foliage/meshes`.
+- **Guns and tanks** by Quaternius (CC0), `assets/quaternius`: the AK you carry and the enemies' AKs, and the two burned-out tank wrecks in the field (`scenes/props/tank_wreck.tscn`; pick green or tan, burned or not, in the Inspector). `tools/import_assets.gd` bakes them into `assets/quaternius/meshes`; add more guns or tanks from the packs to its `QUATERNIUS` list.
 - **"Blake" model and animations** by Manoel da Rocha de Oliveira (Manneko). Free in games, no resale or redistribution of the model on its own; credit is optional but appreciated. `assets/Blake`.
 
 Keep the GitHub repository private: the Soundza and Blake licences don't allow sharing those files outside the game.
@@ -199,7 +200,7 @@ godot --headless --path . -s tests/map_test.gd       # 10 map, prop and navigati
 godot --headless --path . -s tests/audio_test.gd     # 11 sound and radio checks
 godot --headless --path . -s tests/weapons_test.gd   # 16 grenade, launcher and destruction checks
 godot --headless --path . -s tests/controller_test.gd # 12 gamepad checks
-godot --headless --path . -s tests/content_test.gd   # 10 vegetation and soldier model checks
+godot --headless --path . -s tests/content_test.gd   # 13 vegetation, soldier, gun and tank checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,

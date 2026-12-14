@@ -6,7 +6,7 @@ extends Node3D
 ## The model faces +Z; enemies look down -Z, so it is turned around here.
 
 const SCENE := preload("res://assets/Blake/blake.tscn")
-const GUN_MAT := preload("res://assets/Blake/Materials/gun.tres")
+const RIFLE := preload("res://assets/quaternius/meshes/ak_rifle_wood.res")   ## Quaternius, CC0
 const UNIFORM_SHADER := preload("res://assets/shaders/soldier_uniform.gdshader")
 const HEIGHT := 1.8   ## metres; the model is 1.89 m
 const BLEND := 0.2
@@ -35,13 +35,11 @@ func _ready() -> void:
 	pistol.visible = false
 	var rifle := MeshInstance3D.new()
 	rifle.name = "Rifle"
-	var box := BoxMesh.new()
-	box.size = Vector3(0.05, 0.09, 0.9)
-	rifle.mesh = box
-	rifle.material_override = GUN_MAT
-	rifle.position = Vector3(-0.105, 1.47, 0.48)
+	rifle.mesh = RIFLE
 	pistol.get_parent().add_child(rifle)
-	rifle.transform = pistol.transform * Transform3D(Basis(), rifle.position)
+	# The pistol mesh sits in its bone's frame with the barrel along +Z; the
+	# rifle mesh points its muzzle down -Z, so turn it round.
+	rifle.transform = pistol.transform * Transform3D(Basis(Vector3.UP, PI), Vector3(-0.105, 1.43, 0.48))
 	play_idle()
 
 

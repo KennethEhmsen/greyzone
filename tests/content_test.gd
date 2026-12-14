@@ -80,6 +80,22 @@ func _run() -> void:
 	await _frames(2)
 	_check(model.current().begins_with("dead"), "a killed soldier plays a death animation")
 
+	# Gun and tank packs.
+	var player: Node = load("res://scenes/player.tscn").instantiate()
+	var gun: MeshInstance3D = player.get_node("Head/Camera/Weapon/Model")
+	_check(gun.mesh.resource_path.ends_with("ak_rifle.res"), "you carry the AK model from the gun pack")
+	player.free()
+	_check(model.find_child("Rifle", true, false).mesh.resource_path.ends_with("ak_rifle_wood.res"), "enemy soldiers carry an AK too")
+	var wrecks := map.find_children("*", "TankWreck", true, false)
+	var space := map.get_world_3d().direct_space_state
+	var blocked := 0
+	for w: TankWreck in wrecks:
+		var from := w.global_position + Vector3(0, 1.0, 12)
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(from, w.global_position + Vector3(0, 1.0, 0)))
+		if not hit.is_empty() and hit["collider"].get_parent() == w and Sounds.impact_for(hit["collider"]) == Sounds.IMPACT_METAL:
+			blocked += 1
+	_check(wrecks.size() == 2 and blocked == 2, "two tank wrecks stop bullets and ring like metal")
+
 	print("\n%s: %d failure(s)" % ["OK" if _failures == 0 else "FAILED", _failures])
 	map.queue_free()
 	await _frames(3)

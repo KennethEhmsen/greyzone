@@ -114,6 +114,7 @@ func _run() -> void:
 	await _frames(5)
 	var far_enemy: Enemy = get_nodes_in_group("enemy")[0]
 	var aim_dir := -player.camera.global_basis.z
+	var aim_yaw := player.rotation.y
 	far_enemy.global_position = player.camera.global_position + aim_dir * 150.0 - Vector3.UP * 1.3
 	far_enemy.set_physics_process(false)
 	await _frames(2)
@@ -129,7 +130,14 @@ func _run() -> void:
 
 	# Near misses suppress
 	far_enemy._threat_pos = Vector3.ZERO
-	far_enemy.global_position += aim_dir.cross(Vector3.UP).normalized() * 1.2   # just to the side of the line of fire
+	# Undo the first shot's recoil (it kicks the aim up and sideways at random),
+	# then put the enemy just to the side of the actual line of fire.
+	player.rotation.y = aim_yaw
+	player.head.rotation.x = 0.0
+	player._recoil_to_recover = 0.0
+	await _frames(1)
+	aim_dir = -player.camera.global_basis.z
+	far_enemy.global_position = player.camera.global_position + aim_dir * 150.0 - Vector3.UP * 1.3 + aim_dir.cross(Vector3.UP).normalized() * 1.2
 	await _frames(2)
 	var hp_before_miss := far_enemy.health
 	player.weapon._cooldown = 0.0
