@@ -70,6 +70,41 @@ Any XInput, PlayStation or Switch Pro controller works (Godot maps them all to t
 
 Menus work with the D-pad or left stick and A. Settings has a controller look speed and an invert option.
 
+## Lobby and scoring
+
+**Play** on the main menu opens the mission lobby:
+
+- **Missions:** the campaign list, in order. The first is open; finishing a
+  mission opens the next. Each shows its best rank and score. Tick *Unlock all
+  missions* to skip ahead. The list comes from `MissionCatalog`, which reads
+  `scripts/campaign.gd` when it exists, so new missions appear without lobby changes.
+- **Briefing:** act, time of day, par time and your best score for the mission.
+- **Kit:** 25 kit points to spend: sniper rifle 3, grenade 1, rocket 2, FPV
+  drone 2, bomb-drop drone 3, bandage 1. The standard kit uses all 25; take
+  fewer drones to carry more grenades, or leave the sniper rifle behind.
+- **Squad:** solo, one or two AI squad mates. **Difficulty** also sets the score multiplier.
+
+**Scoring** (the running total is in the top right during the mission; the
+results screen shows the breakdown and rank):
+
+| What | Points |
+|---|---|
+| Kill / headshot / machine gunner or sniper | 100 / +50 / +50 |
+| Squad mate's kill | 25 |
+| Armour destroyed | 500 |
+| Objective | 250 each |
+| Mission complete | 1000 |
+| Accuracy (5+ shots) | up to 500 at 100% |
+| Each civilian unharmed | 50 |
+| Each squad mate alive | 200 |
+| Under par time | 2 per second, up to 600 |
+| Checkpoint used | -300 each |
+| Difficulty | Recruit x0.75, Regular x1, Veteran x1.5 |
+
+Headshots also do double damage. Rank is S, A, B, C or D, from how much of a
+very good run's points you earned beyond finishing; a failed mission ranks D
+and isn't saved. Best scores are in `user://scores.cfg`, the kit in `user://loadout.cfg`.
+
 ## Mission 1: Tree Line
 
 The game opens on a main menu (Mission 1, Mission 2, Settings, Quit). Mission 1 has four objectives, shown top right:
@@ -184,6 +219,12 @@ tests/armour_test.gd    tanks, wrecks, scope and binoculars
 tests/fx_test.gd        explosion and fire effects
 tests/sniper_test.gd    sniper rifle and its scope
 tests/hud_test.gd       compass, hit markers, map, bandages, scope sway
+scripts/lobby.gd        mission lobby: mission list, briefing, kit, squad, difficulty
+scripts/mission_catalog.gd  the mission list (reads scripts/campaign.gd if present)
+scripts/score.gd        points, breakdown and rank for one mission
+scripts/score_board.gd  best scores and unlocks (user://scores.cfg)
+scripts/loadout.gd      the kit and its point budget (user://loadout.cfg)
+tests/score_test.gd     scoring, unlocks, kit and lobby
 ```
 
 The soldier, rifle, enemies and drones are scenes: open them in the editor to
@@ -280,6 +321,7 @@ godot --headless --path . -s tests/squad_test.gd     # 20 squad mate, stamina, v
 godot --headless --path . -s tests/campaign_test.gd  # 23 Mission 2, mission select and checkpoint checks
 godot --headless --path . -s tests/battlefield_test.gd # 24 weather, machine gunner, sniper, suppression and mortar checks
 godot --headless --path . -s tests/drones_test.gd     # 20 crater cover, bomber drone and thermal checks
+godot --headless --path . -s tests/score_test.gd      # 56 scoring, best score, unlock, kit and lobby checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,

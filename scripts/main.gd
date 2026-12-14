@@ -11,6 +11,7 @@ const FriendlyScene := preload("res://scenes/friendly.tscn")
 ## Your squad: [callsign, spot next to you in your local space (+Z behind)].
 const SQUAD := [["Wolf Three", Vector3(-3, 0, 3)], ["Wolf Four", Vector3(3, 0, 4)]]
 static var squad_enabled := true   ## tests that need a quiet field turn the squad off
+static var squad_size := 2          ## how many squad mates come along (picked in the lobby)
 const EnemyDroneScene := preload("res://scenes/enemy_drone.tscn")
 const FpvDroneScene := preload("res://scenes/fpv_drone.tscn")
 const HudScript := preload("res://scripts/hud.gd")
@@ -59,6 +60,10 @@ var _thermal_refresh := 0.0
 @export var first_enemy_drone_delay := 40.0
 
 var player: Player
+var score: Score
+var score_hud: ScoreHud
+var new_best := false
+var catalog_index := 0   ## which MissionCatalog entry this is (scores are saved under its id)
 var hud: Hud
 var drone: FpvDrone = null
 var enemies_alive := 0
@@ -113,7 +118,7 @@ func _ready() -> void:
 	player.damaged.connect(_on_player_damaged)
 
 	if squad_enabled:
-		for m: Array in SQUAD:
+		for m: Array in SQUAD.slice(0, clampi(squad_size, 0, SQUAD.size())):
 			var f: Friendly = FriendlyScene.instantiate()
 			f.callsign = m[0]
 			f.slot_offset = m[1]
@@ -123,6 +128,7 @@ func _ready() -> void:
 			squad.append(f)
 
 	var mission_id := Mission.selected
+	catalog_index = Mission.selected
 	for p: Vector3 in (ENEMY_SPAWNS if mission_id == 0 else []):
 		spawn_enemy(p, Enemy.Role.RIFLEMAN).rotation.y = randf_range(-0.6, 0.6)
 	for sp: Array in (SPECIAL_SPAWNS if mission_id == 0 else []):
@@ -145,10 +151,19 @@ func _ready() -> void:
 		add_child(vehicle)
 		vehicle.destroyed.connect(func() -> void:
 			armour_destroyed += 1
+			score.add_armour()
 			hud.show_message("Enemy armour destroyed", 2.5))
 
 	truck = get_tree().get_first_node_in_group("objective_truck") as SupplyTruck
+	Loadout.apply(self)
 	_drones_at_start = drones_left
+
+	score = Score.new()
+	score.difficulty = GameSettings.difficulty
+	score.par_time = float(MissionCatalog.mission(catalog_index)["par_time"])
+	score_hud = ScoreHud.new()
+	add_child(score_hud)
+	score.changed.connect(score_hud.show_score)
 
 	mission = Mission.new(mission_id)
 	add_child(mission)
@@ -416,6 +431,7 @@ func _objective_met(goal: Mission.Goal) -> bool:
 
 
 func _on_objective_changed(text: String) -> void:
+	score.add_objective()
 	hud.set_objective(text)
 	_save_checkpoint()
 	hud.show_message("New objective", 2.0)
@@ -479,6 +495,7 @@ func send_wave() -> void:
 		add_child(ifv)
 		ifv.destroyed.connect(func() -> void:
 			armour_destroyed += 1
+			score.add_armour()
 			hud.show_message("IFV destroyed", 2.5))
 		hud.show_message("Wave 3: infantry and an IFV coming down the track. Stop it!", 4.0)
 	else:
@@ -497,7 +514,7 @@ func spawn_enemy(at: Vector3, role: Enemy.Role = Enemy.Role.RIFLEMAN, assault: V
 	if assault is Vector3:
 		enemy.assault_point = assault
 	add_child(enemy)
-	enemy.killed.connect(_on_enemy_killed)
+	enemy.killed.connect(_on_enemy_killed.bind(enemy))
 	enemies_alive += 1
 	enemies_total += 1
 	return enemy
@@ -579,13 +596,21 @@ func _distant_artillery() -> void:
 
 
 func _on_mission_completed() -> void:
+	score.add_objective()   # the last objective
 	radio.say("home")
 	_end_round("MISSION COMPLETE")
 
 
-func _on_enemy_killed() -> void:
+func _on_enemy_killed(enemy: Enemy = null) -> void:
 	enemies_alive -= 1
 	kills += 1
+	if enemy == null:
+		return
+	match Score.credit_for(enemy.killed_by):
+		Score.Credit.PLAYER:
+			score.add_kill(enemy.killed_by_headshot, enemy.role != Enemy.Role.RIFLEMAN)
+		Score.Credit.SQUAD:
+			score.add_squad_kill()
 
 
 ## Civilians are never targets: if the player hurts one, the mission fails.
@@ -607,9 +632,30 @@ func _end_round(title: String) -> void:
 	_round_over = true
 	hud.set_objective(mission.current_text())
 	var can_continue := player.is_dead and continues_left > 0 and not mission.done
-	hud.show_end_screen(title, stats_text(), continues_left if can_continue else 0)
+	finish_score()
+	new_best = ScoreBoard.record(MissionCatalog.id_of(catalog_index), score)
+	hud.show_end_screen(title, stats_text() + "\n\n" + score.summary_text(new_best), continues_left if can_continue else 0)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Fills in the end-of-mission facts: accuracy, time, who's still alive.
+func finish_score() -> void:
+	score.completed = mission.done
+	score.shots = 0
+	score.hits = 0
+	for w in player.guns():
+		score.shots += w.shots_fired
+		score.hits += w.hits
+	score.elapsed = elapsed
+	score.civilians_total = get_tree().get_nodes_in_group("civilian").size() + civilians_harmed
+	score.civilians_harmed = civilians_harmed
+	score.squad_total = squad.size()
+	score.squad_alive = squad.filter(func(f: Friendly) -> bool: return is_instance_valid(f) and f.state != Friendly.State.DEAD).size()
+	score.checkpoints_used = CONTINUES - continues_left
+	score.enemies_total = maxi(enemies_total, int(MissionCatalog.mission(catalog_index)["enemies"]))
+	score.armour_total = ARMOUR_SPAWNS.size() if mission.id == 0 else 1
+	score.objectives_total = mission.order().size()
 
 
 func stats_text() -> String:

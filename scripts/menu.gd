@@ -1,7 +1,8 @@
 extends Control
-## Main menu: start the mission, change settings, or quit.
+## Main menu: Play opens the mission lobby; settings; quit.
 
 const GAME_SCENE := "res://scenes/main.tscn"
+const LOBBY_SCENE := "res://scenes/lobby.tscn"
 
 var _buttons: VBoxContainer
 var _settings: SettingsPanel
@@ -38,8 +39,7 @@ func _ready() -> void:
 	_buttons = VBoxContainer.new()
 	_buttons.add_theme_constant_override("separation", 10)
 	column.add_child(_buttons)
-	var start := _button(Mission.NAMES[0], start_game.bind(0))
-	_button(Mission.NAMES[1], start_game.bind(1))
+	var start := _button("Play", open_lobby)
 	_button("Settings", _open_settings)
 	_button("Quit", func() -> void: get_tree().quit())
 
@@ -69,9 +69,14 @@ func _open_settings() -> void:
 
 func _on_settings_closed() -> void:
 	_buttons.visible = true
-	(_buttons.get_child(2) as Button).grab_focus()
+	(_buttons.get_child(1) as Button).grab_focus()
 
 
+func open_lobby() -> void:
+	get_tree().change_scene_to_file(LOBBY_SCENE)
+
+
+## Straight into a mission, skipping the lobby (tests).
 func start_game(mission_id := 0) -> void:
 	Mission.selected = mission_id
 	get_tree().change_scene_to_file(GAME_SCENE)

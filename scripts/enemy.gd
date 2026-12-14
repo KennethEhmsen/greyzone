@@ -36,6 +36,9 @@ enum Role { RIFLEMAN, MACHINE_GUNNER, SNIPER }
 var state := State.PATROL
 var _burst_left := 0
 var _glint: MeshInstance3D
+var killed_by: Node = null      ## whatever dealt the killing blow, for the score
+var killed_by_headshot := false
+var last_hit_head := false      ## set by Weapon just before a bullet's damage()
 var aiming_at_player := 0.0   ## seconds a sniper has been lining you up
 ## Attackers (Mission 2's waves) push towards this point instead of patrolling
 ## their post, and patrol round it once there. null = stay at the post.
@@ -463,7 +466,11 @@ func damage(amount: float, source: Node = null) -> void:
 	if state == State.DEAD:
 		return
 	health -= amount
+	var head := last_hit_head
+	last_hit_head = false
 	if health <= 0.0:
+		killed_by = source
+		killed_by_headshot = head
 		_die()
 		return
 	if source is Node3D and is_instance_valid(source):
@@ -476,6 +483,11 @@ func damage(amount: float, source: Node = null) -> void:
 		_cover_cooldown = 8.0
 	elif state == State.PATROL:
 		_start_search()
+
+
+## Whether a bullet hitting at `pos` hit the head (the top of the body).
+func is_head_hit(pos: Vector3) -> bool:
+	return pos.y - global_position.y > (1.05 if crouching else 1.5)
 
 
 func _die() -> void:
