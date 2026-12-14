@@ -33,6 +33,11 @@ window/size/viewport_height=900
 
 anti_aliasing/quality/msaa_3d=2
 
+[debug]
+
+file_logging/enable_file_logging=true
+file_logging/max_log_files=5
+
 [gui]
 
 theme/custom_font="res://assets/ui/fonts/Inter-Medium.otf"

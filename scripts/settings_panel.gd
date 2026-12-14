@@ -28,6 +28,8 @@ var _show_fps: CheckButton
 var _columns: HBoxContainer
 var _controls: ControlsPanel
 var _controls_button: Button
+var _about: AboutPanel
+var _about_button: Button
 var _title: Label
 
 
@@ -71,6 +73,13 @@ func _ready() -> void:
 	_controls_button.pressed.connect(show_controls)
 	box.add_child(_controls_button)
 	Sounds.hook_button(_controls_button)
+	_about_button = Button.new()
+	_about_button.name = "AboutButton"
+	_about_button.text = "About, terms and privacy..."
+	_about_button.custom_minimum_size = Vector2(0, 40)
+	_about_button.pressed.connect(show_about)
+	box.add_child(_about_button)
+	Sounds.hook_button(_about_button)
 
 	# Right: video.
 	_quality = _options(video, "Graphics quality (grass, shadows, ambient occlusion)", GameSettings.QUALITY_NAMES, GameSettings.quality)
@@ -100,6 +109,9 @@ func _ready() -> void:
 	_controls = ControlsPanel.new()
 	_controls.visible = false
 	outer.add_child(_controls)
+	_about = AboutPanel.new()
+	_about.visible = false
+	outer.add_child(_about)
 
 	var back := Button.new()
 	back.text = "Back"
@@ -188,6 +200,18 @@ func show_controls() -> void:
 	_controls.focus_first()
 
 
+## Swaps the settings columns for the About page (terms and privacy).
+func show_about() -> void:
+	_columns.visible = false
+	_about.visible = true
+	_title.text = "SETTINGS  >  ABOUT"
+	_about.focus_first()
+
+
+func is_about_open() -> bool:
+	return _about.visible
+
+
 func is_controls_open() -> bool:
 	return _controls.visible
 
@@ -196,6 +220,7 @@ func _show_main_page() -> void:
 	if _controls.is_listening():
 		_controls.cancel_listening()
 	_controls.visible = false
+	_about.visible = false
 	_columns.visible = true
 	_title.text = "SETTINGS"
 
@@ -204,6 +229,9 @@ func _on_back() -> void:
 	if _controls.visible:
 		_show_main_page()
 		_controls_button.grab_focus()
+	elif _about.visible:
+		_show_main_page()
+		_about_button.grab_focus()
 	else:
 		close()
 

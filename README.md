@@ -456,6 +456,7 @@ Tests and tools are left out of the build.
 
 ## Credits and asset licences
 
+- **Destroy Anything** by Blythe Rutherford (CC BY 4.0, credit required), `addons/destructible_maker`: only in Kenneth's own copy for now; Credits names it automatically when the folder is there.
 - **Inter** typeface by Rasmus Andersson (SIL Open Font License 1.1, licence in `assets/ui/fonts/OFL.txt`): all menu and HUD text.
 - **Logo** by Kenneth (`assets/ui/logo.png`, `assets/ui/emblem.png`).
 - **PYROLUX Lite** by gennai (free for commercial use, no credit required, no redistribution of the pack on its own), `addons/pyrolux_fx`: explosions and fires.
@@ -505,6 +506,7 @@ godot --headless --path . -s tests/flow_test.gd       # 27 Next mission, demo, l
 godot --headless --path . -s tests/perf_test.gd       # 8 draw distance and no-stall checks on the city map
 godot --headless --path . -s tests/music_test.gd      # 18 music player checks, and every campaign radio line has a voice
 godot --headless --path . -s tests/frontend_test.gd   # 35 splash, warnings, first-run setup, title, menu, confirm and display checks
+godot --headless --path . -s tests/legal_test.gd      # 28 notices, licences page, export preset, About and crash-log checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -575,7 +577,12 @@ pull requests. Phases:
   The main menu has Continue (your next unfinished mission), Campaign, Co-op, Settings, Credits and Quit. Quit, Restart mission and Quit to menu
   ask before they act. Settings gained display mode (windowed, borderless, fullscreen), window size and brightness. One UI theme and the Inter font
   everywhere (`scripts/ui_theme.gd`). Logo: Kenneth's stencil word mark (`assets/ui/logo.png`); the emblem alone is the game icon (`icon.png`, `icon.ico`)
-- [ ] Phase 2, legal (L1 to L6)
+- [x] **Phase 2, legal (L1 to L5; L6, keeping receipts, is Kenneth's):** `THIRD_PARTY_NOTICES.txt` lists every pack, author, licence and folder
+  (full MIT texts where the licence asks for them) and ships inside the game and beside the .exe. Credits > Licences shows it, then the Godot
+  Engine's licence and its built-in libraries. Settings > About has the version, a short end-user licence and the privacy note
+  (`scripts/about_panel.gd`; **draft until Kenneth approves it**). Export presets leave out `addons/godot_ai`. The game writes log files, and
+  after a run that didn't close properly (exported builds only) the menu says so once, with the log folder (`scripts/crash_guard.gd`).
+  `tests/legal_test.gd` fails if an addon or asset folder is missing from the notices
 - [ ] Phase 3, story frame (S1 to S7)
 - [ ] Phase 4, tutorial and accessibility (T1 to T3, A1 to A6)
 - [ ] Phase 5, Kenneth's play-test (P1 to P5), then visual pass (V) and Steam (C)

@@ -55,6 +55,11 @@ jobs:
           New-Item -ItemType Directory -Force -Path export\windows-demo | Out-Null
           & $godot --headless --path . --export-release "Windows Demo" export/windows-demo/GreyZoneDemo.exe 2>&1 | Select-Object -Last 20
           if (-not (Test-Path export\windows-demo\GreyZoneDemo.exe)) { throw "demo export failed" }
+          # Licences ship beside the .exe too, not only inside the game.
+          foreach ($d in "export\windows", "export\windows-demo") {
+            Copy-Item THIRD_PARTY_NOTICES.txt $d
+            Copy-Item assets\ui\fonts\OFL.txt "$d\Inter-OFL.txt"
+          }
 
       - uses: actions/upload-artifact@v4
         with:

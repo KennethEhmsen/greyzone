@@ -29,6 +29,7 @@ var _press: Label
 
 func _ready() -> void:
 	GameSettings.ensure_loaded()
+	CrashGuard.start(get_tree())
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.get_theme()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

@@ -10,6 +10,7 @@ var _settings: SettingsPanel
 var _credits: Credits
 var _settings_button: Button
 var _credits_button: Button
+var _header: Array[Control] = []   # logo, version and gap: hidden behind Settings and Credits
 
 
 func _ready() -> void:
@@ -42,6 +43,7 @@ func _ready() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 24)
 	column.add_child(gap)
+	_header = [logo, sub, gap]
 
 	_buttons = VBoxContainer.new()
 	_buttons.add_theme_constant_override("separation", 8)
@@ -67,10 +69,20 @@ func _ready() -> void:
 	_credits = Credits.new()
 	_credits.visible = false
 	_credits.closed.connect(func() -> void:
-		_buttons.visible = true
+		_show_page(false)
 		_credits_button.grab_focus())
 	column.add_child(_credits)
 	first.grab_focus.call_deferred()   # so a controller can start right away
+	CrashGuard.start(get_tree())
+	if CrashGuard.take_notice():
+		show_crash_notice.call_deferred()
+
+
+## After a crash: where the log is, with a button that opens that folder.
+func show_crash_notice() -> void:
+	var box := ConfirmBox.ask(self, CrashGuard.message(), "Open log folder", func() -> void:
+		OS.shell_open(CrashGuard.log_folder()), "Continue")
+	box.name = "CrashNotice"
 
 
 ## The campaign mission Continue opens: the next one you haven't finished,
@@ -105,19 +117,26 @@ func _button(text: String, action: Callable) -> Button:
 	return b
 
 
+## Settings and Credits take the whole column (logo and buttons hide).
+func _show_page(open: bool) -> void:
+	_buttons.visible = not open
+	for h in _header:
+		h.visible = not open
+
+
 func _open_settings() -> void:
-	_buttons.visible = false
+	_show_page(true)
 	_settings.visible = true
 	_settings.focus_first()
 
 
 func _open_credits() -> void:
-	_buttons.visible = false
+	_show_page(true)
 	_credits.open()
 
 
 func _on_settings_closed() -> void:
-	_buttons.visible = true
+	_show_page(false)
 	_settings_button.grab_focus()
 
 
