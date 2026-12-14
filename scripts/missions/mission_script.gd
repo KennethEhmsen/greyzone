@@ -139,8 +139,38 @@ func city() -> CityLevel:
 	return main.city
 
 
+## A climbable building on the city map, or on any map that has them
+## (the rail junction's station, signal box, grain elevator...).
 func building(building_name: String) -> CityBuilding:
-	return main.city.building(building_name) if main.city else null
+	if main.city:
+		return main.city.building(building_name)
+	return main.find_child(building_name, true, false) as CityBuilding
+
+
+## Whether the view (binoculars, scope or drone camera) is held on `p`: in
+## range, near the middle of the screen and not hidden behind something.
+func looking_at(p: Vector3, max_range := 250.0, centre := 0.18) -> bool:
+	if main.drone == null and player().optic == Player.Optic.NONE:
+		return false
+	var cam := main.get_viewport().get_camera_3d()
+	if cam == null or cam.global_position.distance_to(p) > max_range or cam.is_position_behind(p):
+		return false
+	var size := main.get_viewport().get_visible_rect().size
+	if (cam.unproject_position(p) - size * 0.5).length() > size.y * centre:
+		return false
+	var q := PhysicsRayQueryParameters3D.create(cam.global_position, p)
+	q.exclude = [player().get_rid()]
+	var hit := main.get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.is_empty() or (hit["position"] as Vector3).distance_to(p) < 4.0
+
+
+## Whether the player is on the roof of building `b`.
+func on_roof_of(b: CityBuilding) -> bool:
+	if b == null:
+		return false
+	var p := player().global_position
+	var local := b.to_local(p)
+	return p.y > b.global_position.y + b.roof_y() - 0.6 and absf(local.x) < b.width / 2.0 + 1.0 and absf(local.z) < b.depth / 2.0 + 1.0
 
 
 ## The city map's own civilians: the aid post crews and the people still in

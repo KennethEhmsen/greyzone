@@ -58,6 +58,8 @@ var barrages := 0
 @export var bombers_left := 1   ## the bomb-drop drone: fly it back (F near home) to use again
 var _thermal_refresh := 0.0
 @export var first_enemy_drone_delay := 40.0
+## Set by a mission while an enemy jammer stands: our drones can't fly.
+var drones_jammed := false
 
 var player: Player
 var score: Score
@@ -396,6 +398,9 @@ func _process(delta: float) -> void:
 ## Launches an FPV strike drone, or with `bomber` the bomb-drop drone.
 func launch_drone(bomber := false) -> void:
 	if player.is_dead or _round_over:
+		return
+	if drones_jammed:
+		hud.show_message("Drone link jammed", 2.0)
 		return
 	if bomber and bombers_left <= 0:
 		hud.show_message("Bomber drone lost", 2.0)
