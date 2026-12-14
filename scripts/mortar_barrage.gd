@@ -62,5 +62,11 @@ func _ground(p: Vector3) -> Vector3:
 	var world := get_parent() as Node3D
 	var space := world.get_world_3d().direct_space_state
 	var q := PhysicsRayQueryParameters3D.create(Vector3(p.x, 150.0, p.z), Vector3(p.x, -50.0, p.z))
-	var hit := space.intersect_ray(q)
-	return hit["position"] if hit else Vector3(p.x, 0.0, p.z)
+	for i in 4:   # look past soldiers and loose objects to the ground itself
+		var hit := space.intersect_ray(q)
+		if hit.is_empty():
+			break
+		if hit["collider"] is StaticBody3D or not (hit["collider"] is CollisionObject3D):
+			return hit["position"]
+		q.exclude = q.exclude + [hit["rid"]]
+	return Vector3(p.x, 0.0, p.z)

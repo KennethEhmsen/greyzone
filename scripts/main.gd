@@ -54,6 +54,8 @@ var _mortar_timer := -1.0   ## < 0: not armed yet
 var barrages := 0
 
 @export var drones_left := 3
+@export var bombers_left := 1   ## the bomb-drop drone: fly it back (F near home) to use again
+var _thermal_refresh := 0.0
 @export var first_enemy_drone_delay := 40.0
 
 var player: Player
@@ -97,6 +99,8 @@ var _wind: AudioStreamPlayer
 
 func _ready() -> void:
 	GameSettings.ensure_loaded()
+	CraterGround.clear()
+	ThermalView.on = false
 	add_child(MapScene.instantiate())
 
 	hud = HudScript.new()
@@ -197,6 +201,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("toggle_drone") and drone == null:
 		launch_drone()
+	elif event.is_action_pressed("toggle_bomber") and drone == null:
+		launch_drone(true)
 	elif event.is_action_pressed("map") and drone == null and not get_tree().paused:
 		hud.toggle_map()
 
@@ -219,7 +225,15 @@ func quit_to_menu() -> void:
 
 func _process(delta: float) -> void:
 	if drone:
-		hud.update_drone(drone.throttle, drone.battery, drone.signal_quality, drone.speed(), drone.altitude())
+		var controls := "[LMB] detonate   [RMB] thermal   [F] abandon"
+		if drone.bomber:
+			controls = "[LMB] drop bomb (%d left)   [RMB] thermal   [F] %s" % [drone.bombs, "land it" if drone.can_recover() else "abandon"]
+		hud.update_drone(drone.throttle, drone.battery, drone.signal_quality, drone.speed(), drone.altitude(), controls)
+		if ThermalView.on:
+			_thermal_refresh -= delta
+			if _thermal_refresh <= 0.0:
+				_thermal_refresh = 1.0
+				ThermalView.apply(get_tree(), true)   # catch anything that spawned
 	else:
 		var w := player.weapon
 		var line := ""
@@ -233,7 +247,7 @@ func _process(delta: float) -> void:
 			line = "[2] LAUNCHER  %s   rockets %d   [1] rifle   [3] sniper" % ["RELOADING" if l.reloading else ("READY" if l.loaded and l.total() > 0 else "EMPTY"), l.total()]
 		if player.bandaging > 0.0:
 			line = "BANDAGING...  %.1f s" % player.bandaging
-		hud.update_soldier(player.health, w.ammo, w.reserve_ammo, w.reloading, drones_left, line, player.grenades, player.bandages)
+		hud.update_soldier(player.health, w.ammo, w.reserve_ammo, w.reloading, drones_left, line, player.grenades, player.bandages, bombers_left)
 		hud.set_view(player.global_position, player.rotation.y, objective_position(), _crates, _incoming_grenade())
 		var sniper_scope := player.optic == Player.Optic.SCOPE and player.slot == Player.Slot.SNIPER
 		hud.set_optic(OpticsOverlay.Mode.SNIPER if sniper_scope else player.optic, player.zoom_level() if sniper_scope else 0.0)
@@ -268,14 +282,23 @@ func _process(delta: float) -> void:
 			_distant_artillery()
 
 
-func launch_drone() -> void:
+## Launches an FPV strike drone, or with `bomber` the bomb-drop drone.
+func launch_drone(bomber := false) -> void:
 	if player.is_dead or _round_over:
 		return
-	if drones_left <= 0:
+	if bomber and bombers_left <= 0:
+		hud.show_message("Bomber drone lost", 2.0)
+		return
+	if not bomber and drones_left <= 0:
 		hud.show_message("No drones left", 2.0)
 		return
-	drones_left -= 1
+	if bomber:
+		bombers_left -= 1
+	else:
+		drones_left -= 1
 	drone = FpvDroneScene.instantiate()
+	drone.bomber = bomber
+	drone.thermal_changed.connect(_on_thermal_changed)
 	var forward := -player.global_basis.z
 	drone.position = player.global_position + Vector3.UP * 1.7 + forward * 0.8
 	drone.rotation.y = player.rotation.y
@@ -299,11 +322,21 @@ func spawn_enemy_drone(at: Variant = null) -> EnemyDrone:
 
 
 func _on_drone_ended(reason: String) -> void:
+	if reason == "recovered":
+		bombers_left += 1
+	if ThermalView.on:
+		_on_thermal_changed(false)
 	drone = null
 	hud.set_drone_mode(false)
 	player.camera.current = true
 	player.controls_enabled = not player.is_dead
 	hud.show_message("Drone: %s" % reason, 2.5)
+
+
+func _on_thermal_changed(on: bool) -> void:
+	ThermalView.apply(get_tree(), on)
+	hud.set_thermal(on)
+	_thermal_refresh = 1.0
 
 
 ## The nearest live grenade someone else threw within 12 m of you, or null.

@@ -28,9 +28,9 @@ expected until you build the Rust library.
 | WASD | move | Mouse | pitch / yaw (nose down = forward) |
 | Shift | sprint | A / D | roll |
 | Ctrl or C | crouch (drop below the parapet) | W / S | throttle up / down (about 41% hovers) |
-| Z | go prone / get up (stays down) | | |
-| H | bandage (+40 health, 4 s), or patch up a downed squad mate | | |
-| T | melee (rifle butt) | | |
+| Z | go prone / get up (stays down) | Right mouse | thermal camera on / off |
+| H | bandage (+40 health, 4 s), or patch up a downed squad mate | Left mouse (bomber) | drop a bomb (3) |
+| T | melee (rifle butt) | F (bomber) | land it when within 15 m of you |
 | M | full map | | |
 | Space | jump (vaults low walls) | Left mouse | detonate |
 | Left mouse | fire | F | abandon, back to the soldier |
@@ -43,6 +43,7 @@ expected until you build the Rust library.
 | Q / E | lean left / right | | |
 | G | throw grenade (4) | | |
 | F | launch FPV drone (3 per round) | | |
+| J | launch bomber drone (1, reusable) | | |
 | Esc | pause menu (settings, restart, quit) | | |
 
 ### Controller
@@ -55,12 +56,14 @@ Any XInput, PlayStation or Switch Pro controller works (Godot maps them all to t
 | Right stick | look | Left stick left/right | roll |
 | L3 | sprint | Left stick up/down | throttle |
 | RT [R2] | fire | RT [R2] | detonate |
-| LT [L2] | aim | Y [Triangle] | abandon |
+| LT [L2] | aim | Y [Triangle] | abandon (bomber: land it near you) |
+| | | LT [L2] | thermal camera |
 | A [Cross] | jump | | |
 | B [Circle] | crouch | | |
 | R3 | melee | | |
 | X [Square] | reload | | |
 | Y [Triangle] | launch FPV drone | | |
+| Share / Capture | launch bomber drone (Xbox Series pads) | | |
 | RB [R1] | throw grenade | | |
 | LB [L1] | next weapon (X on keyboard) | | |
 | Start | pause menu | | |
@@ -103,7 +106,7 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Bandages (H / D-pad left):** three per round. Putting one on takes 4 s with your hands busy (no shooting), then gives back 40 health. Ammo crates refill them.
 - **Sniper sway and breath:** the sniper scope drifts slowly, more at higher zoom, much less lying down. Hold Shift while scoped to hold your breath and steady it for up to 5 s (the bar under the scope); run out and you shake for 3 s.
 - **Enemy grenades:** when you duck out of sight, a rifleman 9 to 32 m away may lob a grenade at where he last saw you (one every 16 to 28 s each, never two at once across the squad, none on Easy). A pulsing grenade icon round the crosshair shows where a live one is and how far, so move.
-- **Craters:** grenades, rockets, drones and tank shells that go off on open ground dig a crater into the terrain (about 3 m across for a grenade, 5 m for the big ones) with a low rim and scorched soil. Air bursts, floors and roofs leave none. They are for the look only: the ground collision stays flat.
+- **Craters:** grenades, rockets, drones and tank shells that go off on open ground dig a crater into the terrain (about 3 m across for a grenade, 5 m for the big ones) with a low rim and scorched soil. Air bursts, floors and roofs leave none. Mortar rounds dig the big ones too. You can get down into a crater: see "Crater cover".
 - **Leaning (Q / E):** your head slides 40 cm out to the side and tilts, to look and shoot round corners and over the trench without stepping out. A wall right beside you stops the lean short. Weapon cycling moved from Q to X.
 - **Landscape:** photo-scanned ground (ambientCG Ground037, graded into grass, wet mud and dry straw by `tools/make_terrain_textures.py`) with dry patches and colour shifts across the fields; a sky shader with drifting clouds and a sun glow (`assets/shaders/sky.gdshader`); AgX tone mapping, haze that blues the distance, soft shadows and a little bloom.
 - **Wind-blown grass:** a carpet of thin grass blades round you, out to about 38 m, planted in 10 m chunks that follow you as you move (`scripts/props/grass_field.gd`, `assets/shaders/grass.gdshader`). Gusts roll across the field, the blades turn straw-coloured on dry patches, there is none on the mud or in houses, and a blast clears it from its crater. Lower `density` or `radius` on the map's Grass node if your GPU struggles.
@@ -124,6 +127,9 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Enemy sniper:** sees out to 150 m and hits for 55, but has to line up for 2.5 s before each shot, and while he does his scope glints (a flashing white spot). Lie down or get behind something when you see it. One sits on the rise north of the village in Mission 1, out of sight of the start trench; Mission 2's third wave brings one.
 - **Suppression:** every enemy bullet that cracks past you shakes your aim (more spread, more scope sway) and darkens the screen edges; sniper rounds most, MG bursts build it up. It wears off about a second after the fire stops, and lying down or crouching halves it.
 - **Mortar barrages:** some 75 s after first contact in Mission 1, and again every 70 to 100 s, six mortar rounds walk in around you, each with a whistle 1.6 s before it lands (an "INCOMING!" warning comes first). Each hits like a big grenade (7 m, breaks walls) and leaves a crater. In Mission 2 they start with the second wave. `scripts/mortar_barrage.gd`; fire one from code with `MortarBarrage.fire_on(level, pos)`.
+- **Crater cover:** a big crater is about 0.65 m deep and you can climb down into one. Lie down in it and riflemen on the field can't see you, and a blast outside takes a quarter of the damage. Terrain3D's collision stays flat (rebuilding it takes most of a second), so each crater gets its own small height-field floor, and anyone standing in a crater stands on that instead (`scripts/crater_ground.gd`). Blasts now aim at the middle of a crouched or prone body, so trenches shield you better too.
+- **Bomber drone (J; Share/Capture on an Xbox Series pad):** a heavier drone with a camera looking down and three small bombs. LMB drops one, which falls with the drone's drift and goes off on whatever it hits (5 m, 120 damage, breaks fences). It doesn't explode when it crashes. Fly it back within 15 m of yourself and press F (or J) to land it and use it again; leave it anywhere else and it's lost. You have one per mission (`fpv_drone.gd` with `bomber` set, `scripts/drone_bomb.gd`).
+- **Thermal camera:** RMB (LT) on either drone switches the feed to white-hot thermal. The cold world goes grey with a dark sky, while people (enemies, squad mates, civilians), vehicles and enemy drones glow white, even in the woods or at dusk (`scripts/thermal_view.gd`; the filter is in `hud.gd`).
 - **Map:** your sandbagged trench line in the south, then farmland with shell craters, hay bales and a burned-out wreck, two tree lines, and a six-house village (three of them shelled). It's a hand-built scene, `scenes/maps/farmland_village.tscn`, assembled from the prop scenes in `scenes/props/`. See "Editing the map" below.
 
 ## Project layout
@@ -273,6 +279,7 @@ godot --headless --path . -s tests/nature_test.gd    # 19 sky, ground, grass, tr
 godot --headless --path . -s tests/squad_test.gd     # 20 squad mate, stamina, vault and melee checks
 godot --headless --path . -s tests/campaign_test.gd  # 23 Mission 2, mission select and checkpoint checks
 godot --headless --path . -s tests/battlefield_test.gd # 24 weather, machine gunner, sniper, suppression and mortar checks
+godot --headless --path . -s tests/drones_test.gd     # 20 crater cover, bomber drone and thermal checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -312,7 +319,7 @@ Built in this order, one pull request per batch:
 - [x] **B. Soldiering:** two friendly squad mates who follow and fight, stamina for sprinting, vaulting low walls, a rifle-butt melee
 - [x] **C. Campaign:** Mission 2 (hold the trench at dusk against waves and armour), mission select, checkpoints
 - [x] **D. Battlefield:** weather and time of day, an enemy machine gunner, an enemy sniper with scope glint, mortar barrages with a warning whistle, being suppressed
-- [ ] **E. Drones and ground:** a bomb-drop drone, thermal view on the drone camera, craters you can take cover in
+- [x] **E. Drones and ground:** a bomb-drop drone, thermal view on the drone camera, craters you can take cover in
 - [ ] Later: key rebinding, co-op (GodotSteam), more maps, real voice acting, Steam page
 
 Setting rules: fictional places, units and factions only, and no real people.

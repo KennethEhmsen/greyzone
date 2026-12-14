@@ -8,7 +8,7 @@ extends Node
 ## A [Cross] jump, B [Circle] crouch, X [Square] reload, Y [Triangle] FPV
 ## drone, RB [R1] grenade, LB [L1] switch weapon, L3 sprint, D-pad up binoculars,
 ## D-pad down prone, D-pad right sniper zoom (8x / 12x / 18x), D-pad left
-## bandage, Back [Share] map,
+## bandage, Back [Share] map, Share/Capture (Xbox Series) bomber drone,
 ## Start pause.
 ## Menus use the D-pad or left stick and A to press.
 
@@ -22,6 +22,7 @@ const KEY_ACTIONS := {
 	"crouch": [KEY_CTRL, KEY_C],
 	"reload": [KEY_R],
 	"toggle_drone": [KEY_F],
+	"toggle_bomber": [KEY_J],
 	"grenade": [KEY_G],
 	"weapon_rifle": [KEY_1],
 	"weapon_launcher": [KEY_2],
@@ -58,6 +59,7 @@ const JOY_BUTTONS := {
 	"prone": JOY_BUTTON_DPAD_DOWN,
 	"scope_zoom": JOY_BUTTON_DPAD_RIGHT,
 	"map": JOY_BUTTON_BACK,
+	"toggle_bomber": JOY_BUTTON_MISC1,   # Share / Capture button
 	"bandage": JOY_BUTTON_DPAD_LEFT,
 	"melee": JOY_BUTTON_RIGHT_STICK,
 }

@@ -48,6 +48,8 @@ static func by_player(source: Node) -> bool:
 		return false
 	if source is Player or source.is_in_group("player") or source.is_in_group("player_drone"):
 		return true
+	if source is DroneBomb:
+		return true
 	if source is Rocket:
 		return (source as Rocket).shooter is Player
 	return false
@@ -86,6 +88,7 @@ func _pick_character() -> String:
 
 
 func _physics_process(delta: float) -> void:
+	CraterGround.fit(self)
 	if state == State.DEAD:
 		return
 	if not is_on_floor():

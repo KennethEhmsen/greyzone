@@ -63,6 +63,7 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	CraterGround.fit(self)
 	_muzzle.light_energy = move_toward(_muzzle.light_energy, 0.0, delta * 40.0)
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
