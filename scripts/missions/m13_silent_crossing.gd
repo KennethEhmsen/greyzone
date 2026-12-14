@@ -115,10 +115,9 @@ func _show() -> void:
 
 
 func objective_met(s: int) -> bool:
-	var p := player().global_position
 	match s:
 		0:
-			return p.z < RiverLayout.river_z(p.x) - RiverLayout.RIVER_HALF_WIDTH - 4.0
+			return every_player(func(p: Vector3) -> bool: return p.z < RiverLayout.river_z(p.x) - RiverLayout.RIVER_HALF_WIDTH - 4.0)
 		1:
 			return alive("radio").is_empty()
 		2:

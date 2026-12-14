@@ -109,8 +109,7 @@ func signal_fix() -> Variant:
 func objective_met(s: int) -> bool:
 	if s == 0:
 		return teams_left() == 0
-	var p := player().global_position
-	return Vector2(p.x - RiverLayout.BRIDGE_X, p.z - RiverLayout.river_z(RiverLayout.BRIDGE_X)).length() < 30.0
+	return any_player(func(p: Vector3) -> bool: return Vector2(p.x - RiverLayout.BRIDGE_X, p.z - RiverLayout.river_z(RiverLayout.BRIDGE_X)).length() < 30.0)
 
 
 func on_objective(s: int) -> void:

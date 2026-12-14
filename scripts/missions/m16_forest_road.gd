@@ -157,13 +157,11 @@ func spring() -> void:
 func objective_met(s: int) -> bool:
 	match s:
 		0:
-			var p := player().global_position
-			return Vector2(p.x - AMBUSH.x, p.z - AMBUSH.z).length() < 10.0 or halted
+			return halted or any_player(func(p: Vector3) -> bool: return Vector2(p.x - AMBUSH.x, p.z - AMBUSH.z).length() < 10.0)
 		1:
 			return destroyed_count() == vehicles.size()
 		2:
-			var p := player().global_position
-			return p.z > RiverLayout.river_z(p.x) + RiverLayout.RIVER_HALF_WIDTH + 4.0
+			return every_player(func(p: Vector3) -> bool: return p.z > RiverLayout.river_z(p.x) + RiverLayout.RIVER_HALF_WIDTH + 4.0)
 	return false
 
 

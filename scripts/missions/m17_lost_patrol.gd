@@ -79,11 +79,10 @@ func tick(delta: float) -> void:
 	if alive_patrol().is_empty():
 		fail("MISSION FAILED: WOLF FOUR WAS LOST")
 		return
-	var p := player().global_position
 	for f in lost:
 		if not is_instance_valid(f) or not f.needs_medic:
 			continue
-		if f.global_position.distance_to(p) < TREAT_RANGE:
+		if f.global_position.distance_to(nearest_player(f.global_position)) < TREAT_RANGE:
 			_treat[f] += delta
 			if _treat[f] >= TREAT_TIME:
 				treat(f)
@@ -109,7 +108,7 @@ func objective_met(s: int) -> bool:
 	if s == 0:
 		return lost.all(func(f: Friendly) -> bool: return not is_instance_valid(f) or f.state == Friendly.State.DEAD or not f.needs_medic)
 	var home := RailLayout.START
-	if player().global_position.distance_to(home) > HOME_RADIUS:
+	if not every_player(func(p: Vector3) -> bool: return p.distance_to(home) <= HOME_RADIUS):
 		return false
 	return alive_patrol().all(func(f: Friendly) -> bool: return f.global_position.distance_to(home) < HOME_RADIUS + 6.0)
 

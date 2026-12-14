@@ -121,11 +121,11 @@ func _physics_process(delta: float) -> void:
 	if friendly:
 		_friendly_fire_control(delta)
 		return
-	var player := get_tree().get_first_node_in_group("player") as Player
-	if player == null or player.is_dead:
+	var muzzle := global_position + Vector3.UP * 2.2
+	var player := _pick_target(muzzle)
+	if player == null:
 		return
 	var target := player.global_position + Vector3.UP * 1.3
-	var muzzle := global_position + Vector3.UP * 2.2
 	var sees := muzzle.distance_to(target) < engage_range and _clear(muzzle, target, player)
 	if _turret:
 		# Turret yaw in the model's frame (the model faces +Z).
@@ -178,6 +178,29 @@ func _friendly_fire_control(delta: float) -> void:
 		target.suppress(muzzle)
 
 
+## Who the gunner goes for: the nearest soldier he can see (you, or in co-op
+## a team mate), else the nearest one at all so the turret tracks him.
+func _pick_target(muzzle: Vector3) -> Node3D:
+	var candidates := get_tree().get_nodes_in_group("player")
+	candidates.append_array(get_tree().get_nodes_in_group("remote_player"))
+	var seen: Node3D = null
+	var seen_d := INF
+	var any: Node3D = null
+	var any_d := INF
+	for c in candidates:
+		var s := c as Node3D
+		if s == null or s.get("is_dead") == true:
+			continue
+		var d := muzzle.distance_to(s.global_position)
+		if d < any_d:
+			any_d = d
+			any = s
+		if d < seen_d and d < engage_range and _clear(muzzle, s.global_position + Vector3.UP * 1.3, s):
+			seen_d = d
+			seen = s
+	return seen if seen else any
+
+
 func _clear(from: Vector3, to: Vector3, player: Node) -> bool:
 	var q := PhysicsRayQueryParameters3D.create(from, to)
 	q.exclude = [_body.get_rid()]
@@ -186,30 +209,33 @@ func _clear(from: Vector3, to: Vector3, player: Node) -> bool:
 
 
 ## Machine-gun bursts of 5, like the riflemen but more often.
-func _mg_shot(player: Player, muzzle: Vector3) -> void:
+func _mg_shot(player: Node3D, muzzle: Vector3) -> void:
 	_burst += 1
 	_mg_timer = 0.12 if _burst % 5 != 0 else randf_range(1.8, 3.2)
 	Sounds.play_3d(get_parent() as Node3D, Sounds.ENEMY_SHOTS.pick_random(), muzzle, 2.0, 0.08)
+	Coop.sfx(get_tree(), "mg", muzzle)
 	Civilian.alarm_near(get_tree(), global_position, 90.0)
 	var dist := global_position.distance_to(player.global_position)
-	var chance := clampf(0.4 - dist / 300.0, 0.05, 0.4) * (0.6 if player.crouching else 1.0)
+	var chance := clampf(0.4 - dist / 300.0, 0.05, 0.4) * (0.6 if player.get("crouching") == true else 1.0)
 	if randf() < chance:
-		player.damage(mg_damage, self)
+		player.call("damage", mg_damage, self)
 	else:
 		var side := Vector3(randf_range(-1, 1), randf_range(0.2, 1), randf_range(-1, 1)).normalized() * randf_range(1.0, 3.0)
 		Sounds.play_3d(get_parent() as Node3D, Sounds.BULLET_CRACKS.pick_random(), player.global_position + side, -3.0, 0.1, 40.0)
 
 
 ## The main gun: a shell that lands near you, closer the longer you stay put.
-func _main_gun(player: Player) -> void:
+func _main_gun(player: Node3D) -> void:
 	_gun_timer = main_gun_interval * randf_range(0.8, 1.2)
 	var world := get_parent() as Node3D
 	Sounds.play_3d(world, Sounds.EXPLOSIONS_BIG.pick_random(), global_position + Vector3.UP * 2.0, 6.0, 0.05, 900.0)
+	Coop.sfx(get_tree(), "main_gun", global_position + Vector3.UP * 2.0)
 	var miss := Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized() * randf_range(3.0, 9.0)
 	var at := player.global_position + miss
 	get_tree().create_timer(0.25, false).timeout.connect(func() -> void:
 		if is_instance_valid(world):
-			Effects.explode(world, at, 6.0, main_gun_damage, self, 150.0))
+			Effects.explode(world, at, 6.0, main_gun_damage, self, 150.0)
+			Coop.blast(world.get_tree(), at, 6.0, main_gun_damage, 150.0))
 
 
 func damage(amount: float, source: Node = null) -> void:

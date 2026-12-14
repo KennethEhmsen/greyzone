@@ -61,7 +61,7 @@ func tick(delta: float) -> void:
 		for i in charges.size():
 			if planted[i]:
 				continue
-			var p := player().global_position
+			var p := nearest_player(charges[i])
 			if Vector2(p.x - charges[i].x, p.z - charges[i].z).length() < PLANT_RADIUS and absf(p.y - charges[i].y) < 2.5:
 				_plant_progress[i] += delta
 				if int(_plant_progress[i] * 2.0) != int((_plant_progress[i] - delta) * 2.0):
@@ -76,7 +76,7 @@ func tick(delta: float) -> void:
 			if _armour_timer <= 0.0:
 				send_armour()
 		# The charges go off once you're on the south bank and armour is near.
-		if bridge and not bridge.is_destroyed and _armour_sent and _south_bank(player().global_position):
+		if bridge and not bridge.is_destroyed and _armour_sent and every_player(_south_bank):
 			blow()
 
 

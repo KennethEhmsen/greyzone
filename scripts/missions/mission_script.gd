@@ -64,6 +64,23 @@ func player() -> Player:
 	return main.player
 
 
+## Co-op aware versions of player(): see Main.players().
+func players() -> Array[Node3D]:
+	return main.players()
+
+
+func nearest_player(p: Vector3) -> Vector3:
+	return main.nearest_player(p).global_position
+
+
+func any_player(test: Callable) -> bool:
+	return main.any_player(test)
+
+
+func every_player(test: Callable) -> bool:
+	return main.every_player(test)
+
+
 func step() -> int:
 	return main.mission.index
 
@@ -127,6 +144,8 @@ func place(node: Node3D, at: Vector3) -> Node3D:
 
 func message(text: String, seconds := 3.0) -> void:
 	main.hud.show_message(text, seconds)
+	if main.coop:
+		main.coop.mission_message(text, seconds)
 
 
 func say(id: String) -> void:
@@ -164,13 +183,13 @@ func looking_at(p: Vector3, max_range := 250.0, centre := 0.18) -> bool:
 	return hit.is_empty() or (hit["position"] as Vector3).distance_to(p) < 4.0
 
 
-## Whether the player is on the roof of building `b`.
+## Whether a player (anyone, in co-op) is on the roof of building `b`.
 func on_roof_of(b: CityBuilding) -> bool:
 	if b == null:
 		return false
-	var p := player().global_position
-	var local := b.to_local(p)
-	return p.y > b.global_position.y + b.roof_y() - 0.6 and absf(local.x) < b.width / 2.0 + 1.0 and absf(local.z) < b.depth / 2.0 + 1.0
+	return any_player(func(p: Vector3) -> bool:
+		var local := b.to_local(p)
+		return p.y > b.global_position.y + b.roof_y() - 0.6 and absf(local.x) < b.width / 2.0 + 1.0 and absf(local.z) < b.depth / 2.0 + 1.0)
 
 
 ## The city map's own civilians: the aid post crews and the people still in
@@ -186,6 +205,7 @@ func city_civilians() -> void:
 		civ.rotation.y = randf() * TAU
 		main.add_child(civ)
 		civ.harmed.connect(main._on_civilian_harmed)
+		main._register_civilian(civ)
 
 
 ## Fills a building: riflemen in rooms on each floor (up to `per_floor`),
@@ -215,6 +235,8 @@ func garrison(b: CityBuilding, tag: String, per_floor := 1, mg_floor := 1, floor
 func update_objective(text: String) -> void:
 	main.mission.set_current_text(text)
 	main.hud.set_objective(main.mission.current_text())
+	if main.coop:
+		main.coop.objective_text(text)
 
 
 func fail(title: String) -> void:

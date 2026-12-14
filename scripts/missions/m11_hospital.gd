@@ -49,6 +49,7 @@ func start() -> void:
 		civ.rotation.y = randf() * TAU
 		main.add_child(civ)
 		civ.harmed.connect(main._on_civilian_harmed)
+		main._register_civilian(civ)
 		civ.working = true
 		if i < PATIENTS:
 			civ.add_to_group("patient")

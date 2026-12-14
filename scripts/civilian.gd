@@ -28,6 +28,10 @@ var state := State.CALM
 ## Escort duty (medics on a casualty run): walks after this node and keeps
 ## going under fire instead of hiding. Clear it to let them be.
 var follow: Node3D = null
+## Co-op, on a joined player: the host moves this civilian; here it only
+## follows the host's position updates and animates.
+var puppet := false
+var _last_pos := Vector3.ZERO
 var follow_distance := 3.5
 ## Kneeling and working (treating a casualty); stays put.
 var working := false
@@ -94,6 +98,9 @@ func _pick_character() -> String:
 
 
 func _physics_process(delta: float) -> void:
+	if puppet:
+		_puppet_animate(delta)
+		return
 	CraterGround.fit(self)
 	if state == State.DEAD:
 		return
@@ -228,6 +235,19 @@ func damage(amount: float, source: Node = null) -> void:
 	_model.play_death()
 	Sounds.play_3d(get_parent() as Node3D, Sounds.BODY_FALL, global_position, 0.0, 0.1, 60.0)
 	harmed.emit(player_did)
+
+
+func _puppet_animate(delta: float) -> void:
+	if state == State.DEAD:
+		return
+	var speed := Vector2(global_position.x - _last_pos.x, global_position.z - _last_pos.z).length() / maxf(delta, 0.001)
+	_last_pos = global_position
+	if working:
+		_model.play_cower()
+	elif speed > 0.3:
+		_model.play_move(speed)
+	else:
+		_model.play_idle()
 
 
 ## Where an enemy or bullet would aim: the chest.

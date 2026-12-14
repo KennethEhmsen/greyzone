@@ -98,6 +98,28 @@ static func free_slot() -> int:
 	return MAX_PLAYERS - 1
 
 
+## Host in co-op: show a blast the host just set off on every team mate's
+## screen (they see and hear it; the host has already dealt the damage).
+static func blast(tree: SceneTree, pos: Vector3, radius: float, damage: float, destruction := 0.0) -> void:
+	var sync := _host_sync(tree)
+	if sync:
+		sync.send_blast(pos, radius, damage, destruction)
+
+
+## Host in co-op: play a sound ("mortar_whistle", "mg", "main_gun") at `pos`
+## for every team mate.
+static func sfx(tree: SceneTree, kind: String, pos: Vector3) -> void:
+	var sync := _host_sync(tree)
+	if sync:
+		sync.send_sfx(kind, pos)
+
+
+static func _host_sync(tree: SceneTree) -> CoopSync:
+	if not hosting or tree == null:
+		return null
+	return CoopSync.find(tree)
+
+
 ## On a joined player, damage to something the host owns (an enemy, a
 ## vehicle, the truck) goes to the host instead. Returns true when it was
 ## sent on, so the caller does nothing locally.

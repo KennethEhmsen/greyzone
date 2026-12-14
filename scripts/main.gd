@@ -203,6 +203,7 @@ func _ready() -> void:
 		civ.rotation.y = randf() * TAU
 		add_child(civ)
 		civ.harmed.connect(_on_civilian_harmed)
+		_register_civilian(civ)
 
 	armour_total = armour.size() if mission_id != 1 else 1
 	for v: Array in armour:
@@ -265,6 +266,8 @@ func _ready() -> void:
 		if Radio.shows_subtitle(id):
 			hud.show_radio(text))
 	radio.message_finished.connect(func(_id: String) -> void: hud.show_radio(""))
+	if coop and Coop.hosting:
+		radio.message_started.connect(func(id: String, _text: String) -> void: coop.radio_line(id))
 	if director:
 		radio.custom = director.radio_lines
 	get_tree().create_timer(2.0, false).timeout.connect(func() -> void: radio.say(director.intro_line if director else "start"))
@@ -441,6 +444,8 @@ func spawn_enemy_drone(at: Variant = null) -> EnemyDrone:
 	else:
 		d.position = Vector3(randf_range(-60, 60), 30, randf_range(-160, -120))
 	add_child(d)
+	if coop and Coop.hosting:
+		coop.spawn_drone(d)
 	return d
 
 
@@ -546,12 +551,66 @@ func _check_objective() -> void:
 		mission.advance()
 
 
+# --- Everyone in the mission (co-op aware) ------------------------------------
+
+## The soldiers still standing: you, and in co-op your team mates as this
+## machine sees them (RemoteSoldiers). Enemy drones, mortars and armour pick
+## from these, and objectives check them.
+func players() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	if player and not player.is_dead:
+		out.append(player)
+	for r in get_tree().get_nodes_in_group("remote_player"):
+		var rs := r as RemoteSoldier
+		if rs and not rs.is_dead:
+			out.append(rs)
+	return out
+
+
+## The live soldier nearest `p` (you if everyone is down).
+func nearest_player(p: Vector3) -> Node3D:
+	var best: Node3D = player
+	var best_d := INF
+	for s in players():
+		var d := s.global_position.distance_squared_to(p)
+		if d < best_d:
+			best_d = d
+			best = s
+	return best
+
+
+## A live soldier picked at random (you if everyone is down).
+func random_player() -> Node3D:
+	var all := players()
+	return all.pick_random() if not all.is_empty() else player
+
+
+## Whether any live soldier's position passes `test` (a func(Vector3) -> bool).
+func any_player(test: Callable) -> bool:
+	for s in players():
+		if test.call(s.global_position):
+			return true
+	return false
+
+
+## Whether every live soldier's position passes `test`: "everybody back in
+## the trench". False when nobody is left standing.
+func every_player(test: Callable) -> bool:
+	var all := players()
+	if all.is_empty():
+		return false
+	for s in all:
+		if not test.call(s.global_position):
+			return false
+	return true
+
+
 func _objective_met(goal: Mission.Goal) -> bool:
 	if director:
 		return director.objective_met(mission.index)
 	match goal:
 		Mission.Goal.REACH_TREE_LINE:
-			return player.global_position.z < -36.0
+			return any_player(func(p: Vector3) -> bool: return p.z < -36.0)
 		Mission.Goal.DESTROY_TRUCK:
 			return truck == null or truck.is_destroyed
 		Mission.Goal.CLEAR_VILLAGE:
@@ -563,18 +622,18 @@ func _objective_met(goal: Mission.Goal) -> bool:
 		Mission.Goal.HOLD_3:
 			return wave >= 3 and enemies_alive <= 0 and (ifv == null or ifv.dead)
 		Mission.Goal.RETURN_TO_TRENCH:
-			return player.global_position.z > -3.0 and player.global_position.z < 4.0 and absf(player.global_position.x) < 45.0
+			return every_player(func(p: Vector3) -> bool: return p.z > -3.0 and p.z < 4.0 and absf(p.x) < 45.0)
 		Mission.Goal.CITY_REACH:
-			var to := player.global_position - CITY_CROSSROADS
-			return Vector2(to.x, to.z).length() < 12.0
+			return any_player(func(p: Vector3) -> bool: return Vector2(p.x - CITY_CROSSROADS.x, p.z - CITY_CROSSROADS.z).length() < 12.0)
 		Mission.Goal.CITY_CLEAR_BLOCK:
 			return tagged_alive("block14") == 0
 		Mission.Goal.CITY_TAKE_TOWER:
 			var tower := city.building("Tower") if city else null
 			if tower == null:
 				return true
-			var local := tower.to_local(player.global_position)
-			return local.y > tower.roof_y() - 0.5 and absf(local.x) < tower.width / 2.0 and absf(local.z) < tower.depth / 2.0
+			return any_player(func(p: Vector3) -> bool:
+				var local := tower.to_local(p)
+				return local.y > tower.roof_y() - 0.5 and absf(local.x) < tower.width / 2.0 and absf(local.z) < tower.depth / 2.0)
 		Mission.Goal.CITY_DESTROY_IFV:
 			return ifv == null or ifv.dead
 		Mission.Goal.CITY_CLEAR_SQUARE:
@@ -731,7 +790,7 @@ func _update_mortars(delta: float) -> void:
 ## A barrage walking in around the player: not dead on target, but close
 ## enough that you want to be in a hole when it lands.
 func fire_mortars() -> MortarBarrage:
-	var target := player.global_position
+	var target := random_player().global_position
 	var off := Vector2.from_angle(randf() * TAU) * randf_range(8.0, 16.0)
 	barrages += 1
 	hud.show_message("INCOMING! Mortars, get down!", 3.0)
@@ -896,6 +955,18 @@ func next_mission() -> void:
 func _register(node: Node) -> void:
 	if coop:
 		coop.register(node)
+
+
+## Co-op: a civilian follows the host's copy on every screen, and one
+## killed on the host (in the crossfire) falls everywhere.
+func _register_civilian(civ: Civilian) -> void:
+	if coop == null:
+		return
+	_register(civ)
+	if Coop.hosting:
+		civ.harmed.connect(func(_by_player: bool) -> void:
+			if civ.state == Civilian.State.DEAD:
+				_net_destroyed(civ))
 
 
 func _net_destroyed(node: Node) -> void:

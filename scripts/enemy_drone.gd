@@ -13,6 +13,9 @@ extends CharacterBody3D
 @export var lifetime := 150.0
 
 var _target: Node3D
+## Co-op, on a joined player: the host flies this drone; here it only follows
+## the host's position updates and makes its noise.
+var puppet := false
 var _dead := false
 var _life := 0.0
 var _orbit_center := Vector3.ZERO
@@ -50,6 +53,8 @@ func _fill_audio() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if puppet:
+		return
 	if _dead:
 		return
 	_life += delta
@@ -88,12 +93,21 @@ func _physics_process(delta: float) -> void:
 		_blow_up()
 
 
+## The nearest soldier in range: you, or in co-op any team mate.
 func _find_target() -> Node3D:
-	for p in get_tree().get_nodes_in_group("player"):
-		var player := p as Node3D
-		if player and player.get("is_dead") != true and global_position.distance_to(player.global_position) < detect_range:
-			return player
-	return null
+	var best: Node3D = null
+	var best_d := detect_range
+	var candidates := get_tree().get_nodes_in_group("player")
+	candidates.append_array(get_tree().get_nodes_in_group("remote_player"))
+	for p in candidates:
+		var soldier := p as Node3D
+		if soldier == null or soldier.get("is_dead") == true:
+			continue
+		var d := global_position.distance_to(soldier.global_position)
+		if d < best_d:
+			best_d = d
+			best = soldier
+	return best
 
 
 func _target_valid() -> bool:
@@ -106,14 +120,16 @@ func _blow_up() -> void:
 	_dead = true
 	remove_from_group("damageable")
 	Effects.explode(get_parent() as Node3D, global_position, blast_radius, blast_damage, self, 150.0)
+	Coop.blast(get_tree(), global_position, blast_radius, blast_damage, 150.0)
 	queue_free()
 
 
-func damage(_amount: float, _source: Node = null) -> void:
-	if _dead:
+func damage(amount: float, source: Node = null) -> void:
+	if _dead or Coop.forward_damage(self, amount, source):
 		return
 	# Shot down: the warhead goes off with a much smaller effect.
 	_dead = true
 	remove_from_group("damageable")
 	Effects.explode(get_parent() as Node3D, global_position, 2.0, 20.0, self)
+	Coop.blast(get_tree(), global_position, 2.0, 20.0)
 	queue_free()

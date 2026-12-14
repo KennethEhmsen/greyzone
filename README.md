@@ -137,9 +137,13 @@ seconds (it costs the checkpoint penalty). Each player keeps their own score
 and best scores; the results screen also lists the team total and everyone's
 score and rank. Esc shows the pause menu without pausing the game.
 
-Not shared yet: enemy drones, mortar barrages and enemy armour only go after the
-host, and civilians wander independently on each machine. A Steam lobby
-(GodotSteam) can replace the IP address later.
+Enemy drones, mortar barrages and enemy armour go after whichever soldier is
+nearest (or a random one, for mortars), and everyone sees and hears them: the
+host deals the damage and sends the blasts and sounds to the others. Civilians
+are run by the host and shared, and so are radio lines, mission messages and
+objective counters. Objectives check every player: one of you reaching a
+place is enough, but "fall back" and "cross the river" need everybody. A Steam
+lobby (GodotSteam) can replace the IP address later.
 
 ## Mission 1: Tree Line
 
@@ -469,7 +473,7 @@ godot --headless --path . -s tests/campaign_test.gd  # 23 Mission 2, mission sel
 godot --headless --path . -s tests/battlefield_test.gd # 24 weather, machine gunner, sniper, suppression and mortar checks
 godot --headless --path . -s tests/drones_test.gd     # 20 crater cover, bomber drone and thermal checks
 godot --headless --path . -s tests/score_test.gd      # 58 scoring, best score, unlock, kit and lobby checks
-godot --headless --path . -s tests/coop_test.gd       # 31 co-op checks over two games (starts tests/coop_client.gd itself)
+godot --headless --path . -s tests/coop_test.gd       # 41 co-op checks over two games (starts tests/coop_client.gd itself)
 godot --headless --path . -s tests/controls_test.gd   # 20 key rebinding checks
 godot --headless --path . -s tests/missions_test.gd    # campaign list and Missions 3 to 6
 godot --headless --path . -s tests/river_test.gd       # forest and river map, Missions 13 to 16
@@ -528,7 +532,7 @@ The campaign is complete, so this list is about finishing the game around it.
 One pull request per batch:
 
 - [x] **1. Flow and UX:** "Next mission" on the results screen (opens the lobby on it), a loading screen with the briefing and a tip, a Credits page, version number and game icon, separate Effects / Music / Radio volume and a subtitles switch
-- [ ] **2. Co-op sync:** enemy drones, mortars and armour go after any player, not just the host; civilians synced; Missions 3 to 20 check every player for objectives and show objective changes on every screen
+- [x] **2. Co-op sync:** enemy drones, mortars and armour go after any player, not just the host; civilians synced; Missions 3 to 20 check every player for objectives and show objective changes on every screen
 - [ ] **3. Audio:** music, and voiced radio for Missions 3 to 20
 - [ ] **4. Performance:** a benchmark run per map, draw distances by graphics quality
 - [ ] **5. Release:** confirm the PSX characters' licence, store text and capsule art, itch.io demo build

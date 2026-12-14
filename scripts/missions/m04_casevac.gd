@@ -84,11 +84,11 @@ func objective_met(s: int) -> bool:
 	match s:
 		0:
 			var near := _medics_alive().filter(func(m: Civilian) -> bool: return _flat_dist(m.global_position, CASUALTY) < 8.0)
-			return not near.is_empty() and _flat_dist(player().global_position, CASUALTY) < 15.0
+			return not near.is_empty() and any_player(func(p: Vector3) -> bool: return _flat_dist(p, CASUALTY) < 15.0)
 		1:
 			return treat_left <= 0.0
 		2:
-			if not in_trench(player().global_position):
+			if not every_player(in_trench):
 				return false
 			for m in _medics_alive():
 				if _flat_dist(m.global_position, player().global_position) > 20.0:

@@ -76,9 +76,9 @@ func _on_crosser_lost() -> void:
 func on_roof() -> bool:
 	if roof == null:
 		return false
-	var p := player().global_position
-	var local := roof.to_local(p)
-	return p.y > roof.roof_y() - 0.6 and absf(local.x) < roof.width / 2.0 + 1.0 and absf(local.z) < roof.depth / 2.0 + 1.0
+	return any_player(func(p: Vector3) -> bool:
+		var local := roof.to_local(p)
+		return p.y > roof.roof_y() - 0.6 and absf(local.x) < roof.width / 2.0 + 1.0 and absf(local.z) < roof.depth / 2.0 + 1.0)
 
 
 func tick(delta: float) -> void:

@@ -42,6 +42,7 @@ func _process(delta: float) -> void:
 	var off := Vector2.from_angle(randf() * TAU) * sqrt(randf()) * spread
 	var at := _ground(center + Vector3(off.x, 0.0, off.y))
 	Sounds.play_3d(get_parent() as Node3D, Sounds.MORTAR_WHISTLE, at + Vector3.UP * 6.0, 4.0, 0.06, 250.0)
+	Coop.sfx(get_tree(), "mortar_whistle", at + Vector3.UP * 6.0)
 	get_tree().create_timer(WARNING, false).timeout.connect(_land.bind(at))
 
 
@@ -50,6 +51,7 @@ func _land(at: Vector3) -> void:
 	if world == null:
 		return
 	Effects.explode(world, at + Vector3.UP * 0.2, RADIUS, DAMAGE, self, DESTRUCTION)
+	Coop.blast(get_tree(), at + Vector3.UP * 0.2, RADIUS, DAMAGE, DESTRUCTION)
 	landed += 1
 	round_landed.emit(at)
 	if landed >= rounds:

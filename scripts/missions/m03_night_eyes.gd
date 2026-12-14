@@ -127,7 +127,7 @@ func mark(i: int) -> void:
 func objective_met(s: int) -> bool:
 	if s == 0:
 		return marked.count(true) == TARGETS.size()
-	return in_trench(player().global_position)
+	return every_player(in_trench)
 
 
 func on_objective(s: int) -> void:

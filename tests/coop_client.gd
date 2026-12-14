@@ -79,6 +79,15 @@ func _run() -> void:
 	var host_kill := await _until(func() -> bool: return main.kills >= 2, 20.0)
 	_check(host_kill and main.score.kills == 1, "the host's kill shows here but scores for the host")
 
+	var drone_seen := await _until(func() -> bool:
+		return coop.net_nodes.any(func(n: Variant) -> bool: return is_instance_valid(n) and n is EnemyDrone and (n as EnemyDrone).puppet), 25.0)
+	_check(drone_seen, "the host's enemy drone shows up here")
+	var drone_gone := await _until(func() -> bool:
+		return not coop.net_nodes.any(func(n: Variant) -> bool: return is_instance_valid(n) and n is EnemyDrone), 25.0)
+	_check(drone_gone, "and is gone when the host shoots it down")
+	var civs := get_nodes_in_group("civilian")
+	_check(not civs.is_empty() and civs.all(func(c: Node) -> bool: return (c as Civilian).puppet), "the villagers here follow the host's (%d)" % civs.size())
+
 	var over := await _until(func() -> bool: return main.mission.done and main.hud.is_end_screen_open(), 30.0)
 	_check(over and main.score.objectives == 4, "the host finishes the objectives and the mission ends here too")
 	var team := await _until(func() -> bool: return coop.team_scores.size() == 2, 20.0)
