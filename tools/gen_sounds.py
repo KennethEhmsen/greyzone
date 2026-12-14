@@ -39,10 +39,11 @@ def env(tt: np.ndarray, attack: float, decay: float) -> np.ndarray:
     return rise * np.exp(-np.maximum(tt - attack, 0.0) / decay)
 
 
-def save(name: str, x: np.ndarray) -> None:
+def save(name: str, x: np.ndarray, loop: bool = False) -> None:
     x = x / (np.max(np.abs(x)) + 1e-9) * 0.9
-    fade = min(len(x), int(RATE * 0.02))
-    x[-fade:] *= np.linspace(1.0, 0.0, fade)
+    if not loop and not name.startswith(("ambience", "radio_static")):
+        fade = min(len(x), int(RATE * 0.02))
+        x[-fade:] *= np.linspace(1.0, 0.0, fade)
     data = (x * 32767).astype("<i2").tobytes()
     OUT.mkdir(parents=True, exist_ok=True)
     with wave.open(str(OUT / f"{name}.wav"), "wb") as w:
@@ -96,10 +97,97 @@ def reload(rng: np.random.Generator) -> np.ndarray:
     return total
 
 
+def with_slapback(x: np.ndarray, delays: list[tuple[float, float]], cutoff: float) -> np.ndarray:
+    """Adds lowpassed copies of the sound, like echoes off a tree line or houses."""
+    out = np.concatenate([x, np.zeros(int(RATE * (max(d for d, _ in delays) + 0.1)))])
+    soft = lowpass(x, cutoff)
+    for delay, level in delays:
+        start = int(delay * RATE)
+        out[start:start + len(soft)] += soft * level
+    return out
+
+
+def bullet_crack(rng: np.random.Generator) -> np.ndarray:
+    """A supersonic round passing close: a sharp N-wave snap, then a short zip."""
+    tt = t(0.35)
+    out = np.zeros(len(tt))
+    n = int(RATE * 0.0012)
+    out[:n] = np.linspace(1.0, -1.0, n)
+    zip_ = highpass(rng.uniform(-1, 1, len(tt)), 2500) * env(tt, 0.002, 0.03) * 0.35
+    tail = lowpass(rng.uniform(-1, 1, len(tt)), 1500) * env(tt, 0.01, 0.12) * 0.25
+    return out + zip_ + tail
+
+
+def impact(rng: np.random.Generator, kind: str) -> np.ndarray:
+    tt = t(0.4)
+    noise = rng.uniform(-1, 1, len(tt))
+    if kind == "dirt":
+        return lowpass(noise, 600) * env(tt, 0.001, 0.03) * 3.0 + highpass(noise, 2500) * env(tt, 0.001, 0.05) * 0.3 * (rng.uniform(0, 1, len(tt)) > 0.9)
+    if kind == "hard":
+        chip = highpass(noise, 1800) * env(tt, 0.0005, 0.012) * 1.5
+        debris = highpass(noise, 3000) * (rng.uniform(0, 1, len(tt)) > 0.97) * env(tt, 0.02, 0.08) * 0.8
+        return chip + lowpass(noise, 900) * env(tt, 0.001, 0.02) * 1.5 + debris
+    ring = sum(np.sin(2 * np.pi * f * tt) * a for f, a in [(2300, 1.0), (3710, 0.6), (5190, 0.3)])
+    return ring * env(tt, 0.0005, 0.09) + highpass(noise, 2000) * env(tt, 0.0005, 0.008)
+
+
+def loop_crossfade(x: np.ndarray, fade_s: float) -> np.ndarray:
+    """Makes a seamless loop by crossfading the end into the start."""
+    n = int(RATE * fade_s)
+    ramp = np.linspace(0.0, 1.0, n)
+    head = x[:n] * ramp + x[-n:] * (1 - ramp)
+    return np.concatenate([head, x[n:-n]])
+
+
+def wind(rng: np.random.Generator) -> np.ndarray:
+    tt = t(14.0)
+    gust = 0.55 + 0.45 * np.sin(2 * np.pi * tt / 7.0 + 1.0) * np.sin(2 * np.pi * tt / 3.5)
+    body = lowpass(lowpass(rng.uniform(-1, 1, len(tt)), 350), 350) * gust
+    whistle = lowpass(highpass(rng.uniform(-1, 1, len(tt)), 900), 1400) * gust ** 3 * 0.15
+    return loop_crossfade(body + whistle, 1.5)
+
+
+def artillery(rng: np.random.Generator, length: float) -> np.ndarray:
+    tt = t(length)
+    noise = rng.uniform(-1, 1, len(tt))
+    boom = lowpass(lowpass(noise, 120), 120) * env(tt, 0.05, 0.9) * 6.0
+    roll = lowpass(noise, 250) * env(tt, 0.3, length / 2.5) * 1.5
+    return boom + roll
+
+
+def radio_burst(rng: np.random.Generator, length: float, closing: bool) -> np.ndarray:
+    tt = t(length)
+    hiss = lowpass(highpass(rng.uniform(-1, 1, len(tt)), 1200), 4000)
+    shape = env(tt, 0.002, length / 3) if closing else np.clip(tt / length * 3, 0, 1) * env(tt, 0.0, length)
+    tone = np.sin(2 * np.pi * (1400 if closing else 1000) * tt) * env(tt, 0.001, 0.02) * 0.5
+    return hiss * shape + tone
+
+
+def radio_static(rng: np.random.Generator) -> np.ndarray:
+    tt = t(3.0)
+    hiss = lowpass(highpass(rng.uniform(-1, 1, len(tt)), 900), 3500) * 0.25
+    crackle = highpass(rng.uniform(-1, 1, len(tt)), 2000) * (rng.uniform(0, 1, len(tt)) > 0.998) * 1.5
+    return loop_crossfade(hiss + crackle, 0.3)
+
+
 def main() -> None:
     rng = np.random.default_rng(2026)
-    save("rifle_shot", gunshot(rng, 0.7, 2500, 0.18, 0.5))
-    save("enemy_shot", lowpass(gunshot(rng, 1.2, 1200, 0.35, 0.9), 2500))
+    save("rifle_shot", with_slapback(gunshot(rng, 0.7, 2500, 0.18, 0.5), [(0.11, 0.25), (0.27, 0.12)], 1800))
+    for i in (2, 3):
+        save(f"rifle_shot_{i}", with_slapback(gunshot(rng, 0.7, 2300 + 200 * i, 0.18, 0.5), [(0.09 + 0.03 * i, 0.22), (0.3, 0.1)], 1800))
+    save("enemy_shot", lowpass(with_slapback(gunshot(rng, 1.2, 1200, 0.35, 0.9), [(0.2, 0.35), (0.45, 0.2)], 900), 2500))
+    for i in (2, 3):
+        save(f"enemy_shot_{i}", lowpass(with_slapback(gunshot(rng, 1.2, 1000 + 150 * i, 0.4, 0.9), [(0.15 + 0.05 * i, 0.3), (0.5, 0.18)], 900), 2500))
+    for i in (1, 2, 3):
+        save(f"bullet_crack_{i}", bullet_crack(rng))
+    for kind in ("dirt", "hard", "metal"):
+        save(f"impact_{kind}", impact(rng, kind))
+    save("ambience_wind", wind(rng))
+    save("artillery_1", artillery(rng, 4.0))
+    save("artillery_2", artillery(rng, 5.5))
+    save("radio_on", radio_burst(rng, 0.12, False))
+    save("radio_off", radio_burst(rng, 0.25, True))
+    save("radio_static", radio_static(rng))
     save("explosion", explosion(rng))
     save("reload", reload(rng))
     for i in range(4):

@@ -97,7 +97,7 @@ func try_fire() -> bool:
 	if owner_body and owner_body.has_method("add_recoil"):
 		var scale := 0.5 if aiming else 1.0
 		owner_body.call("add_recoil", randf_range(0.012, 0.02) * scale, randf_range(-0.006, 0.006) * scale)
-	Sounds.play_2d(self, Sounds.RIFLE_SHOT, -4.0)
+	Sounds.play_2d(self, Sounds.RIFLE_SHOTS.pick_random(), -4.0)
 	fired.emit()
 	return true
 
@@ -154,6 +154,7 @@ func _on_hit(hit: Dictionary) -> void:
 		collider.call("damage", damage, owner_body)
 	else:
 		Effects.impact_mark(_world_root(), hit["position"])
+		Sounds.play_3d(_world_root(), Sounds.impact_for(collider), hit["position"], -6.0, 0.15, 60.0)
 
 
 func _finish(b: Bullet) -> void:

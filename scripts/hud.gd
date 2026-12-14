@@ -41,6 +41,7 @@ var _settings: SettingsPanel
 var _end: Control
 var _end_title: Label
 var _end_stats: Label
+var _radio: Label
 
 
 func _ready() -> void:
@@ -100,6 +101,15 @@ func _ready() -> void:
 	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_objective.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
 
+	_radio = _label("", 22)
+	_radio.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	_radio.offset_left = 0
+	_radio.offset_right = 0
+	_radio.offset_top = -190
+	_radio.offset_bottom = -130
+	_radio.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_radio.add_theme_color_override("font_color", Color(0.7, 0.95, 0.7))
+
 	_build_pause_menu()
 	_build_end_screen()
 
@@ -127,6 +137,15 @@ func _process(delta: float) -> void:
 func show_message(text: String, seconds := 3.0) -> void:
 	_message.text = text
 	_message_time = seconds
+
+
+## Radio subtitle; an empty string hides it.
+func show_radio(text: String) -> void:
+	_radio.text = ("RADIO  " + text) if text != "" else ""
+
+
+func radio_text() -> String:
+	return _radio.text
 
 
 func flash_damage() -> void:

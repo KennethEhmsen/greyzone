@@ -52,7 +52,8 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Rifle:** 30-round magazine, 2.2 s reload, spread and climbing recoil. Bullets follow a real path with drop and air drag (880 m/s, zeroed at about 100 m) and take time to arrive, so you lead moving targets at range. Every 4th round is a tracer. The path is computed in Rust when the library is built.
 - **FPV drone:** simplified angle-mode flight, 120 s battery and a 300 m range. The video link degrades with distance and when terrain blocks it. It explodes on impact or on command. Your soldier stays exposed while you fly.
 - **Enemy riflemen:** they patrol and path around houses and trenches on a navigation mesh. They spot you in a 120° view cone with line of sight, hear you up close and hear drones at 30 m. When you hit them, they run to the nearest spot you can't see, crouch for a few seconds, then push toward where they last saw you. When one spots you, it calls out and squad mates within 45 m come looking. In a firefight, one rifleman at a time circles round to your flank while the others keep shooting. Bullets that pass within 1.5 m of them send them to cover too. They shoot with accuracy that drops with distance, crouching and fast drones.
-- **Sound:** rifle shots, distant enemy shots, explosions, footsteps and reload, all synthesized by `tools/gen_sounds.py` (original, no licence issues). Rerun it to tweak them.
+- **Sound:** rifle and enemy shots (three variants each, with echoes off the tree lines), the crack of near misses snapping past you, bullet impacts that sound different on dirt, walls and metal, explosions, footsteps, reload, wind and a distant artillery barrage. All are synthesized by `tools/gen_sounds.py` (original, no licence issues). Rerun it to tweak them.
+- **Radio chatter:** command ("Anvil") talks to you ("Wolf Two") at the start, at each objective, on first contact, when an enemy drone launches, when you're badly hit and at the end. Each message has a squelch, static and a subtitle, and the voice runs through a radio filter bus. The voice lines in `assets/audio/radio/` were generated with Suno speech on Kenneth's Premier plan; replace any of them with your own recording under the same name. Add new lines to `LINES` in `scripts/radio.gd`.
 - **Enemy drones:** one arrives every 45 to 75 s from the north. It loiters, then dives at you. Its motor whine is generated in code and plays in 3D audio. One bullet brings it down.
 - **Explosions:** damage falls off with distance, and anything behind cover takes only 25%, so the trench matters.
 - **Map:** your sandbagged trench line in the south, then farmland with shell craters, hay bales and a burned-out wreck, two tree lines, and a six-house village (three of them shelled). It's a hand-built scene, `scenes/maps/farmland_village.tscn`, assembled from the prop scenes in `scenes/props/`. See "Editing the map" below.
@@ -79,6 +80,8 @@ scripts/enemy.gd        rifleman AI
 scripts/enemy_drone.gd  hostile drone AI with procedural buzz
 scripts/effects.gd      explosions and impact marks
 scripts/sounds.gd       sound effect helpers
+scripts/radio.gd        radio messages: squelch, static, voice, subtitles
+assets/audio/radio/     radio voice lines, one file per message id
 scripts/ballistics.gd   bullet paths (calls Rust, GDScript fallback)
 rust/                   godot-rust (gdext) extension: Ballistics class
 greyzone.gdextension    tells Godot where the Rust library is
@@ -95,6 +98,7 @@ scripts/input_setup.gd  input actions (autoload)
 tests/smoke_test.gd     headless test of the core systems
 tests/mission_test.gd   menus, settings and the mission flow
 tests/map_test.gd       map, props and navigation
+tests/audio_test.gd     sounds and radio
 ```
 
 The soldier, rifle, enemies and drones are scenes: open them in the editor to
@@ -132,6 +136,7 @@ collision shape so bullets and the navigation mesh see it. The textures in
 godot --headless --path . -s tests/smoke_test.gd     # 26 gameplay checks
 godot --headless --path . -s tests/mission_test.gd   # 10 menu, settings and mission checks
 godot --headless --path . -s tests/map_test.gd       # 10 map, prop and navigation checks
+godot --headless --path . -s tests/audio_test.gd     # 6 sound and radio checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -158,7 +163,8 @@ It exits with code 0 when all pass. Rust unit tests: `cargo test` in `rust/`.
 - [x] One mission with objectives and a results screen
 - [x] Hand-built map scene with textured prop models
 - [ ] Swap props for detailed CC0 or Blender models (Kenney, Quaternius, Poly Haven)
-- [ ] Recorded sounds and radio chatter for the story
+- [x] Richer sound effects and voiced radio chatter
+- [ ] Hand grenades and a shoulder-fired launcher with destructible walls
 - [ ] Controller support
 - [ ] Steam "Coming soon" page and a free itch.io demo
 

@@ -34,6 +34,13 @@ var _drones_at_start := 0
 var _enemy_drone_timer := 0.0
 var _round_over := false
 
+var radio: Radio
+var _contact_reported := false
+var _hit_reported := false
+var _contact_check := 0.0
+var _artillery_timer := 12.0
+var _wind: AudioStreamPlayer
+
 
 func _ready() -> void:
 	GameSettings.ensure_loaded()
@@ -46,7 +53,7 @@ func _ready() -> void:
 	player.position = PLAYER_SPAWN
 	add_child(player)
 	player.died.connect(_on_player_died)
-	player.damaged.connect(func(_amount: float) -> void: hud.flash_damage())
+	player.damaged.connect(_on_player_damaged)
 
 	for p: Vector3 in ENEMY_SPAWNS:
 		var enemy: Enemy = EnemyScene.instantiate()
@@ -68,6 +75,19 @@ func _ready() -> void:
 	hud.resume_pressed.connect(func() -> void: set_paused(false))
 	hud.restart_pressed.connect(restart)
 	hud.menu_pressed.connect(quit_to_menu)
+
+	radio = Radio.new()
+	radio.process_mode = Node.PROCESS_MODE_ALWAYS   # the sign-off plays over the results screen
+	add_child(radio)
+	radio.message_started.connect(func(_id: String, text: String) -> void: hud.show_radio(text))
+	radio.message_finished.connect(func(_id: String) -> void: hud.show_radio(""))
+	get_tree().create_timer(2.0, false).timeout.connect(func() -> void: radio.say("start"))
+
+	_wind = AudioStreamPlayer.new()
+	_wind.stream = Sounds.looped(Sounds.AMBIENCE_WIND)
+	_wind.volume_db = -18.0
+	add_child(_wind)
+	_wind.play()
 
 	_enemy_drone_timer = first_enemy_drone_delay
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -115,6 +135,15 @@ func _process(delta: float) -> void:
 		if _enemy_drone_timer <= 0.0:
 			_enemy_drone_timer = randf_range(45.0, 75.0)
 			spawn_enemy_drone()
+			radio.say("drone_warning")
+		_contact_check -= delta
+		if _contact_check <= 0.0 and not _contact_reported:
+			_contact_check = 0.5
+			_check_contact()
+		_artillery_timer -= delta
+		if _artillery_timer <= 0.0:
+			_artillery_timer = randf_range(15.0, 35.0)
+			_distant_artillery()
 
 
 func launch_drone() -> void:
@@ -176,9 +205,40 @@ func _objective_met(goal: Mission.Goal) -> bool:
 func _on_objective_changed(text: String) -> void:
 	hud.set_objective(text)
 	hud.show_message("New objective", 2.0)
+	match mission.current():
+		Mission.Goal.DESTROY_TRUCK:
+			radio.say("truck")
+		Mission.Goal.CLEAR_VILLAGE:
+			radio.say("truck_hit")
+		Mission.Goal.RETURN_TO_TRENCH:
+			radio.say("village_clear")
+
+
+func _on_player_damaged(_amount: float) -> void:
+	hud.flash_damage()
+	if not _hit_reported and not player.is_dead and player.health < 50.0:
+		_hit_reported = true
+		radio.say("hit")
+
+
+## The first time any rifleman starts a firefight, command calls the contact.
+func _check_contact() -> void:
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if (e as Enemy).state == Enemy.State.COMBAT:
+			_contact_reported = true
+			radio.say("contact")
+			return
+
+
+## Rumble of a far-off barrage, somewhere beyond the horizon.
+func _distant_artillery() -> void:
+	var angle := randf_range(-PI * 0.8, PI * 0.8)
+	var pos := Vector3(sin(angle), 0.0, -cos(angle)) * randf_range(300.0, 600.0) + Vector3(0, 20, 0)
+	Sounds.play_3d(self, Sounds.ARTILLERY.pick_random(), pos, 14.0, 0.15, 3000.0)
 
 
 func _on_mission_completed() -> void:
+	radio.say("home")
 	_end_round("MISSION COMPLETE")
 
 

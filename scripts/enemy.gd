@@ -253,7 +253,7 @@ func _aim_point(t: Node3D) -> Vector3:
 func _shoot() -> void:
 	_shot_timer = randf_range(0.45, 1.1)
 	_muzzle.light_energy = 3.0
-	Sounds.play_3d(get_parent() as Node3D, Sounds.ENEMY_SHOT, _muzzle.global_position, 0.0, 0.08)
+	Sounds.play_3d(get_parent() as Node3D, Sounds.ENEMY_SHOTS.pick_random(), _muzzle.global_position, 0.0, 0.08)
 	if not _can_see(_target):
 		return
 	var dist := global_position.distance_to(_target.global_position)
@@ -264,6 +264,10 @@ func _shoot() -> void:
 		chance *= 0.35
 	if randf() < chance:
 		_target.call("damage", shot_damage, self)
+	elif _target is Player:
+		# A miss still snaps past close by: the crack you hear before the shot.
+		var side := Vector3(randf_range(-1.0, 1.0), randf_range(0.2, 1.0), randf_range(-1.0, 1.0)).normalized() * randf_range(1.0, 2.5)
+		Sounds.play_3d(get_parent() as Node3D, Sounds.BULLET_CRACKS.pick_random(), _target.global_position + side, -3.0, 0.1, 40.0)
 
 
 ## Nearest reachable point within `cover_search_radius` that the threat can't see.
