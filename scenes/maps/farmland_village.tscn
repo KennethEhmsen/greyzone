@@ -22,26 +22,41 @@
 [ext_resource type="PackedScene" path="res://scenes/props/ammo_crate.tscn" id="ammo_crate"]
 [ext_resource type="Script" path="res://scripts/props/steelfront_wreck.gd" id="sf_wreck"]
 [ext_resource type="PackedScene" path="res://scenes/props/tank_wreck.tscn" id="tank_wreck"]
+[ext_resource type="Shader" path="res://assets/shaders/sky.gdshader" id="sky_shader"]
+[ext_resource type="Script" path="res://scripts/props/grass_field.gd" id="grass_script"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_pwc4u"]
-sky_top_color = Color(0.42, 0.47, 0.53, 1)
-sky_horizon_color = Color(0.7, 0.7, 0.68, 1)
-ground_bottom_color = Color(0.25, 0.23, 0.2, 1)
-ground_horizon_color = Color(0.55, 0.53, 0.48, 1)
+[sub_resource type="ShaderMaterial" id="ProceduralSkyMaterial_pwc4u"]
+shader = ExtResource("sky_shader")
 
 [sub_resource type="Sky" id="Sky_ir1xo"]
 sky_material = SubResource("ProceduralSkyMaterial_pwc4u")
+process_mode = 2
+radiance_size = 2
 
 [sub_resource type="Environment" id="Environment_oknxu"]
 background_mode = 2
 sky = SubResource("Sky_ir1xo")
 ambient_light_source = 3
-ambient_light_energy = 0.6
-tonemap_mode = 2
+ambient_light_energy = 0.8
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_white = 6.0
 ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.4
+glow_bloom = 0.04
+glow_hdr_threshold = 1.2
 fog_enabled = true
-fog_light_color = Color(0.55, 0.56, 0.56, 1)
-fog_density = 0.0035
+fog_light_color = Color(0.68, 0.74, 0.8, 1)
+fog_sun_scatter = 0.25
+fog_density = 0.0028
+fog_aerial_perspective = 0.55
+fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.08
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_6b8ni"]
 size = Vector3(180, 1, 195)
@@ -108,9 +123,13 @@ environment = SubResource("Environment_oknxu")
 
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=499610939]
 transform = Transform3D(0.76604444, 0.3213938, -0.55667037, 0, 0.8660254, 0.5, 0.6427876, -0.38302222, 0.66341394, 0, 0, 0)
-light_energy = 0.9
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.25
+light_angular_distance = 0.5
 shadow_enabled = true
-directional_shadow_max_distance = 150.0
+shadow_blur = 1.5
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 200.0
 
 [node name="Ground" type="Node3D" parent="." unique_id=1788202750]
 
@@ -940,6 +959,9 @@ script = ExtResource("veg_script")
 
 [node name="Woodland" type="Node3D" parent="."]
 script = ExtResource("wood_script")
+
+[node name="Grass" type="Node3D" parent="."]
+script = ExtResource("grass_script")
 
 [node name="AmmoCrates" type="Node3D" parent="."]
 
