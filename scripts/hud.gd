@@ -1,7 +1,12 @@
 class_name Hud
 extends CanvasLayer
-## On-screen info: soldier status, drone telemetry, messages, damage flash and
-## the noisy FPV video overlay.
+## On-screen info: soldier status, drone telemetry, objective, messages,
+## damage flash and the noisy FPV video overlay, plus the pause menu and the
+## results screen. Runs while the game is paused so its buttons work.
+
+signal resume_pressed
+signal restart_pressed
+signal menu_pressed
 
 const FEED_SHADER := """
 shader_type canvas_item;
@@ -29,9 +34,17 @@ var _feed: ColorRect
 var _feed_mat: ShaderMaterial
 var _damage: ColorRect
 var _message_time := 0.0
+var _objective: Label
+var _pause: Control
+var _pause_buttons: VBoxContainer
+var _settings: SettingsPanel
+var _end: Control
+var _end_title: Label
+var _end_stats: Label
 
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	_feed = ColorRect.new()
 	_feed.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_feed.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -77,6 +90,18 @@ func _ready() -> void:
 	_message.offset_top = 140
 	_message.offset_bottom = 260
 	_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+	_objective = _label("", 22)
+	_objective.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_objective.offset_left = -700
+	_objective.offset_right = -24
+	_objective.offset_top = 24
+	_objective.offset_bottom = 90
+	_objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_objective.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
+
+	_build_pause_menu()
+	_build_end_screen()
 
 
 func _label(text: String, font_size: int) -> Label:
@@ -125,3 +150,106 @@ func update_drone(throttle: float, battery: float, signal_quality: float, speed:
 	_drone_info.text = "THR %3d%%   BAT %3ds   LINK %3d%%\nSPD %3d km/h   ALT %3d m\n[LMB] detonate   [F] abandon" % [
 		roundi(throttle * 100.0), roundi(battery), roundi(signal_quality * 100.0),
 		roundi(speed * 3.6), roundi(altitude)]
+
+
+func set_objective(text: String) -> void:
+	_objective.text = text
+
+
+# --- pause menu ---------------------------------------------------------------
+
+func _build_pause_menu() -> void:
+	_pause = _overlay(Color(0, 0, 0, 0.6))
+	var column := _pause.get_child(1).get_child(0) as VBoxContainer
+	var title := Label.new()
+	title.text = "PAUSED"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 48)
+	column.add_child(title)
+	_pause_buttons = VBoxContainer.new()
+	_pause_buttons.add_theme_constant_override("separation", 10)
+	column.add_child(_pause_buttons)
+	_menu_button(_pause_buttons, "Resume", func() -> void: resume_pressed.emit())
+	_menu_button(_pause_buttons, "Settings", _open_settings)
+	_menu_button(_pause_buttons, "Restart mission", func() -> void: restart_pressed.emit())
+	_menu_button(_pause_buttons, "Quit to menu", func() -> void: menu_pressed.emit())
+	_settings = SettingsPanel.new()
+	_settings.visible = false
+	_settings.closed.connect(func() -> void: _pause_buttons.visible = true)
+	column.add_child(_settings)
+
+
+func _open_settings() -> void:
+	_pause_buttons.visible = false
+	_settings.visible = true
+
+
+func show_pause(on: bool) -> void:
+	_pause.visible = on
+	_pause_buttons.visible = true
+	_settings.visible = false
+
+
+func is_paused_menu_open() -> bool:
+	return _pause.visible
+
+
+# --- results screen -------------------------------------------------------------
+
+func _build_end_screen() -> void:
+	_end = _overlay(Color(0, 0, 0, 0.75))
+	var column := _end.get_child(1).get_child(0) as VBoxContainer
+	_end_title = Label.new()
+	_end_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_end_title.add_theme_font_size_override("font_size", 52)
+	column.add_child(_end_title)
+	_end_stats = Label.new()
+	_end_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_end_stats.add_theme_font_size_override("font_size", 22)
+	column.add_child(_end_stats)
+	var buttons := VBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 10)
+	column.add_child(buttons)
+	_menu_button(buttons, "Play again", func() -> void: restart_pressed.emit())
+	_menu_button(buttons, "Main menu", func() -> void: menu_pressed.emit())
+
+
+func show_end_screen(title: String, stats: String) -> void:
+	_end_title.text = title
+	_end_stats.text = stats
+	_end.visible = true
+	_pause.visible = false
+
+
+func is_end_screen_open() -> bool:
+	return _end.visible
+
+
+# --- helpers --------------------------------------------------------------------
+
+## Full-screen dimmed layer with a centred column. Children: [dim, center].
+func _overlay(dim_color: Color) -> Control:
+	var root := Control.new()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.visible = false
+	add_child(root)
+	var dim := ColorRect.new()
+	dim.color = dim_color
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(dim)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.add_child(center)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 18)
+	center.add_child(column)
+	return root
+
+
+func _menu_button(parent: Container, text: String, action: Callable) -> void:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(320, 50)
+	b.add_theme_font_size_override("font_size", 22)
+	b.pressed.connect(action)
+	parent.add_child(b)

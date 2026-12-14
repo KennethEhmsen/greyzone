@@ -34,6 +34,8 @@ class Bullet:
 	var suppressed := {}   ## instance ids of enemies already suppressed by this bullet
 
 var ammo := 0
+var shots_fired := 0
+var hits := 0   ## rounds that hit an enemy
 var reloading := false
 var aiming := false
 var owner_body: CollisionObject3D
@@ -81,6 +83,7 @@ func try_fire() -> bool:
 	if cam == null:
 		return false
 	ammo -= 1
+	shots_fired += 1
 	_cooldown = 60.0 / rpm
 	_flash.light_energy = 3.0
 	_kick = 0.05
@@ -146,6 +149,8 @@ func _advance(b: Bullet, delta: float) -> bool:
 func _on_hit(hit: Dictionary) -> void:
 	var collider: Object = hit["collider"]
 	if collider.has_method("damage"):
+		if (collider as Node).is_in_group("enemy"):
+			hits += 1
 		collider.call("damage", damage, owner_body)
 	else:
 		Effects.impact_mark(_world_root(), hit["position"])

@@ -1,4 +1,4 @@
-# Grey Zone: Phase 1 prototype
+# Grey Zone prototype
 
 A grey-box prototype of an original tactical FPS set on a fictional,
 drone-saturated eastern front. It's built with **Godot 4.8** (MIT licence, free).
@@ -32,7 +32,18 @@ expected until you build the Rust library.
 | Right mouse | aim | | |
 | R | reload | | |
 | F | launch FPV drone (3 per round) | | |
-| Esc | release the mouse | | |
+| Esc | pause menu (settings, restart, quit) | | |
+
+## Mission 1: Tree Line
+
+The game opens on a main menu (Start mission, Settings, Quit). The mission has four objectives, shown top right:
+
+1. Move up to the tree line.
+2. Destroy the supply truck in the village with an FPV drone. Rifle fire won't do it.
+3. Clear the village.
+4. Fall back to your trench.
+
+Finishing or dying shows a results screen with your time, kills, accuracy, drones used and objectives completed. Settings (mouse sensitivity, field of view, volume, fullscreen) are saved between sessions.
 
 ## What's in it
 
@@ -48,12 +59,18 @@ expected until you build the Rust library.
 ## Project layout
 
 ```
-scenes/main.tscn        entry scene (just runs main.gd)
+scenes/menu.tscn        main menu (the game starts here)
+scenes/main.tscn        the mission (runs main.gd)
 scenes/player.tscn      soldier + camera + rifle (edit meshes, camera, muzzle here)
 scenes/enemy.tscn       rifleman: collision, model, muzzle flash, NavigationAgent3D
 scenes/fpv_drone.tscn   player drone and its 20 degree uptilt camera
 scenes/enemy_drone.tscn hostile drone and its 3D buzz player
-scripts/main.gd         spawns everything, switches soldier <-> drone, restart
+scripts/main.gd         spawns everything, soldier <-> drone, objectives, pause, results
+scripts/mission.gd      the mission's objective list
+scripts/supply_truck.gd mission target that only an FPV strike destroys
+scripts/menu.gd         main menu
+scripts/settings.gd     GameSettings: saved player settings
+scripts/settings_panel.gd settings form used by the main and pause menus
 scripts/player.gd       soldier controller and health
 scripts/weapon.gd       rifle
 scripts/fpv_drone.gd    player drone
@@ -81,7 +98,8 @@ for grey-boxing; the map becomes a hand-built scene in the vertical slice.
 ## Test
 
 ```
-godot --headless --path . -s tests/smoke_test.gd
+godot --headless --path . -s tests/smoke_test.gd     # 26 gameplay checks
+godot --headless --path . -s tests/mission_test.gd   # 10 menu, settings and mission checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -100,7 +118,16 @@ It exits with code 0 when all pass. Rust unit tests: `cargo test` in `rust/`.
 - [x] Bullet travel time, tracers and suppression
 - [x] Enemies call out to each other and flank
 - [x] Turn player, enemies and drones into editable .tscn scenes
-- [ ] Phase 1 gate: 10 minutes of play with friends, then start the vertical slice
+- [x] Phase 1 gate: the core loop is fun
+
+## Phase 2 (vertical slice) to-do
+
+- [x] Main menu, pause menu and saved settings
+- [x] One mission with objectives and a results screen
+- [ ] Hand-built map scene with real models (Megascans, Kenney, Blender)
+- [ ] Recorded sounds and radio chatter for the story
+- [ ] Controller support
+- [ ] Steam "Coming soon" page and a free itch.io demo
 
 Setting rules: fictional places, units and factions only, and no real people.
 See the project plan for the reasons.
