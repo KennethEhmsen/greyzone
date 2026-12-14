@@ -929,11 +929,16 @@ func refresh_end_screen() -> void:
 		return
 	var can_continue := player.is_dead and continues_left > 0 and not mission.done and coop == null
 	var text := stats_text() + "\n\n" + score.summary_text(new_best)
+	var debrief := Story.debrief(MissionCatalog.id_of(catalog_index)) if mission.done else ""
+	if debrief != "":
+		text = "\"%s\"\n\n%s" % [debrief, text]
 	if coop and coop.team_text() != "":
 		text += "\n\n" + coop.team_text()
 	var next := next_mission_index()
-	hud.show_end_screen(_end_title, text, continues_left if can_continue else 0,
-			Campaign.title(next) if next >= 0 else "")
+	var next_text := Campaign.title(next) if next >= 0 else ""
+	if ending_next():
+		next_text = "Epilogue"
+	hud.show_end_screen(_end_title, text, continues_left if can_continue else 0, next_text)
 
 
 ## The campaign mission after this one, when you've just won this one and
@@ -950,7 +955,16 @@ func next_mission_index() -> int:
 
 ## Results screen > Next mission: the lobby opens on it, so you can change
 ## your kit before you deploy.
+## After winning the last campaign mission (not in co-op), "Next" plays the ending.
+func ending_next() -> bool:
+	return mission.done and coop == null and catalog_index >= 0 and Story.is_final(catalog_index)
+
+
 func next_mission() -> void:
+	if ending_next():
+		get_tree().paused = false
+		StoryCards.play(get_tree(), Story.ending_cards(), StoryCards.After.COMPLETE)
+		return
 	var next := next_mission_index()
 	if next < 0:
 		return

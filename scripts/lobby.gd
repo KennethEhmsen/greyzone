@@ -221,7 +221,8 @@ func deploy() -> void:
 	if not ScoreBoard.is_unlocked(selected) or not MissionCatalog.is_available(selected):
 		return
 	Loadout.save()
-	LoadingScreen.go(get_tree(), selected)
+	# The first time: the prologue before Mission 1, an act's intro before its first mission.
+	StoryCards.play(get_tree(), Story.cards_before(selected), StoryCards.After.MISSION, selected, Story.keys_before(selected))
 
 
 func back_to_menu() -> void:

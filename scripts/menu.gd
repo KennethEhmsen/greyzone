@@ -10,6 +10,8 @@ var _settings: SettingsPanel
 var _credits: Credits
 var _settings_button: Button
 var _credits_button: Button
+var _extras_button: Button
+var _extras: VBoxContainer
 var _header: Array[Control] = []   # logo, version and gap: hidden behind Settings and Credits
 
 
@@ -60,6 +62,8 @@ func _ready() -> void:
 	_button("Co-op", func() -> void: get_tree().change_scene_to_file(CoopLobby.SCENE))
 	_settings_button = _button("Settings", _open_settings)
 	_credits_button = _button("Credits", _open_credits)
+	_extras_button = _button("Extras", open_extras)
+	_extras_button.name = "Extras"
 	_button("Quit", ask_quit).name = "Quit"
 
 	_settings = SettingsPanel.new()
@@ -72,6 +76,7 @@ func _ready() -> void:
 		_show_page(false)
 		_credits_button.grab_focus())
 	column.add_child(_credits)
+	_build_extras(column)
 	first.grab_focus.call_deferred()   # so a controller can start right away
 	CrashGuard.start(get_tree())
 	if CrashGuard.take_notice():
@@ -122,6 +127,57 @@ func _show_page(open: bool) -> void:
 	_buttons.visible = not open
 	for h in _header:
 		h.visible = not open
+
+
+## Extras: replay the story you've seen (the prologue is always there).
+func _build_extras(parent: Container) -> void:
+	_extras = VBoxContainer.new()
+	_extras.name = "ExtrasPage"
+	_extras.add_theme_constant_override("separation", 8)
+	_extras.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_extras.visible = false
+	parent.add_child(_extras)
+
+
+func open_extras() -> void:
+	for c in _extras.get_children():
+		c.queue_free()
+	var head := Label.new()
+	head.text = "EXTRAS"
+	head.add_theme_font_size_override("font_size", 28)
+	_extras.add_child(head)
+	var first: Button = null
+	first = _extras_item("Watch the prologue", func() -> void:
+		StoryCards.play(get_tree(), Story.prologue_cards(), StoryCards.After.MENU))
+	for act: int in Story.ACTS:
+		if Story.seen("act_%d" % act):
+			var a := act
+			_extras_item("Watch %s" % Story.ACTS[act]["title"], func() -> void:
+				StoryCards.play(get_tree(), [Story.act_card(a)] as Array[Dictionary], StoryCards.After.MENU))
+	if Story.seen("ending"):
+		_extras_item("Watch the ending", func() -> void:
+			StoryCards.play(get_tree(), Story.ending_cards(), StoryCards.After.COMPLETE))
+	_extras_item("Back", close_extras)
+	_buttons.visible = false
+	_extras.visible = true
+	first.grab_focus.call_deferred()
+
+
+func close_extras() -> void:
+	_extras.visible = false
+	_buttons.visible = true
+	_extras_button.grab_focus()
+
+
+func _extras_item(text: String, action: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(380, 50)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.pressed.connect(action)
+	_extras.add_child(b)
+	Sounds.hook_button(b)
+	return b
 
 
 func _open_settings() -> void:

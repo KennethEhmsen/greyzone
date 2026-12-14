@@ -26,6 +26,15 @@ static func _save() -> void:
 	_file().save(path)
 
 
+## Campaign-wide counters (for the "Campaign complete" screen).
+const TOTALS := "_totals"
+
+
+## Kills over every completed mission run.
+static func total_kills() -> int:
+	return int(_file().get_value(TOTALS, "kills", 0))
+
+
 ## Records a run. Returns true when it's a new best for the mission.
 static func record(mission_id: String, score: Score) -> bool:
 	if not score.completed:
@@ -34,6 +43,7 @@ static func record(mission_id: String, score: Score) -> bool:
 	var best := best_score(mission_id)
 	cfg.set_value(mission_id, "completed", true)
 	cfg.set_value(mission_id, "plays", int(cfg.get_value(mission_id, "plays", 0)) + 1)
+	cfg.set_value(TOTALS, "kills", int(cfg.get_value(TOTALS, "kills", 0)) + score.kills)
 	var is_best := score.total() > best
 	if is_best:
 		cfg.set_value(mission_id, "best", score.total())
