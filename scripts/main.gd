@@ -91,7 +91,7 @@ func _ready() -> void:
 
 	_enemy_drone_timer = first_enemy_drone_delay
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	hud.show_message("RMB aim   R reload   Ctrl crouch   F launch FPV drone   Esc pause", 7.0)
+	hud.show_message("RMB aim   R reload   1/2 rifle/launcher   G grenade   F FPV drone   Esc pause", 7.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -126,7 +126,13 @@ func _process(delta: float) -> void:
 		hud.update_drone(drone.throttle, drone.battery, drone.signal_quality, drone.speed(), drone.altitude())
 	else:
 		var w := player.weapon
-		hud.update_soldier(player.health, w.ammo, w.reserve_ammo, w.reloading, drones_left)
+		var line := ""
+		if player.slot == Player.Slot.RIFLE:
+			line = "[1] RIFLE  %s   [2] launcher x%d" % ["RELOADING" if w.reloading else "%d / %d" % [w.ammo, w.reserve_ammo], player.launcher.total()]
+		else:
+			var l := player.launcher
+			line = "[2] LAUNCHER  %s   rockets %d   [1] rifle" % ["RELOADING" if l.reloading else ("READY" if l.loaded and l.total() > 0 else "EMPTY"), l.total()]
+		hud.update_soldier(player.health, w.ammo, w.reserve_ammo, w.reloading, drones_left, line, player.grenades)
 
 	if not _round_over:
 		elapsed += delta

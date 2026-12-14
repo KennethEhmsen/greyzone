@@ -32,7 +32,9 @@ func _rebuild() -> void:
 	rng.seed = shape_seed
 	var h := height
 	var trunk_r := 0.12 + h * 0.025
-	PropBuilder.cylinder(self, Vector3(0, h / 2.0, 0), trunk_r * 0.6, trunk_r, h, "bark", Vector3.ZERO, true, 8)
+	var trunk := PropBuilder.cylinder(self, Vector3(0, h / 2.0, 0), trunk_r * 0.6, trunk_r, h, "bark", Vector3.ZERO, true, 8)
+	Destruction.make_breakable(trunk, 60.0 + h * 15.0)
+	trunk.set_meta("on_break", _on_trunk_broken)
 	match kind:
 		Kind.BROADLEAF:
 			var r := h * 0.28
@@ -57,3 +59,13 @@ func _rebuild() -> void:
 				var branch := PropBuilder.cylinder(self, base + dir * len / 2.0, trunk_r * 0.2, trunk_r * 0.45, len,
 						"bark", Vector3.ZERO, false, 6)
 				branch.basis = Basis(Quaternion(Vector3.UP, dir))
+
+
+## A blast that snaps the trunk leaves a splintered stump.
+func _on_trunk_broken() -> void:
+	for child in get_children():
+		if child.owner == null and not child.is_queued_for_deletion():
+			child.queue_free()
+	if is_inside_tree():
+		var stump := PropBuilder.cylinder(self, Vector3(0, 0.4, 0), 0.12 + height * 0.02, 0.12 + height * 0.025, 0.8, "bark", Vector3.ZERO, true, 8)
+		stump.rotation.z = 0.05

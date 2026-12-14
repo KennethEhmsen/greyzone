@@ -1,6 +1,7 @@
 class_name Player
 extends CharacterBody3D
-## First-person soldier: movement, mouse look, crouch, health and the rifle.
+## First-person soldier: movement, mouse look, crouch, health, the rifle (1),
+## the shoulder-fired launcher (2) and hand grenades (G).
 ## Scene: scenes/player.tscn. The body mesh is on render layer 2, which the
 ## first-person camera hides, so you only see yourself from the drone.
 ## While the FPV drone is flown, `controls_enabled` is false and the body
@@ -14,6 +15,10 @@ signal damaged(amount: float)
 @export var crouch_speed := 2.0
 @export var jump_velocity := 4.5
 @export var max_health := 100.0
+@export var grenades := 4
+@export var throw_speed := 15.0
+
+enum Slot { RIFLE, LAUNCHER }
 
 const STAND_HEIGHT := 1.8
 const CROUCH_HEIGHT := 1.1
@@ -33,6 +38,9 @@ var crouching := false
 var _shape: CapsuleShape3D
 var _recoil_to_recover := 0.0
 var _stride := 0.0
+var launcher: Launcher
+var slot := Slot.RIFLE
+var _throw_cooldown := 0.0
 
 
 func _ready() -> void:
@@ -42,6 +50,10 @@ func _ready() -> void:
 	_shape = _collider.shape as CapsuleShape3D
 	weapon.owner_body = self
 	camera.current = true
+	launcher = Launcher.new()
+	launcher.owner_body = self
+	launcher.visible = false
+	camera.add_child(launcher)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -57,13 +69,28 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	var active := controls_enabled and not is_dead
 	var aiming := active and Input.is_action_pressed("aim")
-	weapon.aiming = aiming
-	camera.fov = lerpf(camera.fov, GameSettings.fov * 0.66 if aiming else GameSettings.fov, clampf(10.0 * delta, 0.0, 1.0))
+	weapon.aiming = aiming and slot == Slot.RIFLE
+	launcher.aiming = aiming and slot == Slot.LAUNCHER
+	var zoom := 0.66 if slot == Slot.RIFLE else 0.8
+	camera.fov = lerpf(camera.fov, GameSettings.fov * zoom if aiming else GameSettings.fov, clampf(10.0 * delta, 0.0, 1.0))
+	_throw_cooldown -= delta
 	if active:
-		if Input.is_action_pressed("fire"):
-			weapon.try_fire()
-		if Input.is_action_just_pressed("reload"):
-			weapon.reload()
+		if Input.is_action_just_pressed("weapon_rifle"):
+			select(Slot.RIFLE)
+		elif Input.is_action_just_pressed("weapon_launcher"):
+			select(Slot.LAUNCHER)
+		if slot == Slot.RIFLE:
+			if Input.is_action_pressed("fire"):
+				weapon.try_fire()
+			if Input.is_action_just_pressed("reload"):
+				weapon.reload()
+		else:
+			if Input.is_action_just_pressed("fire"):
+				launcher.try_fire()
+			if Input.is_action_just_pressed("reload"):
+				launcher.reload()
+		if Input.is_action_just_pressed("grenade"):
+			throw_grenade()
 
 	# Recover part of the recoil so sustained fire climbs but single shots settle.
 	if _recoil_to_recover > 0.0:
@@ -135,6 +162,27 @@ func add_recoil(pitch: float, yaw: float) -> void:
 ## Point enemies aim at: chest height, lower when crouching.
 func aim_point() -> Vector3:
 	return global_position + Vector3.UP * (0.8 if crouching else 1.3)
+
+
+## Switches between the rifle and the launcher.
+func select(new_slot: Slot) -> void:
+	if new_slot == Slot.LAUNCHER and launcher.total() <= 0:
+		return
+	slot = new_slot
+	weapon.visible = slot == Slot.RIFLE
+	launcher.visible = slot == Slot.LAUNCHER
+
+
+## Throws a grenade where you're looking. Returns null when out of grenades.
+func throw_grenade() -> Grenade:
+	if grenades <= 0 or _throw_cooldown > 0.0 or is_dead:
+		return null
+	grenades -= 1
+	_throw_cooldown = 1.0
+	var forward := -camera.global_basis.z
+	var from := camera.global_position + forward * 0.5 + Vector3.UP * 0.1
+	var vel := forward * throw_speed + Vector3.UP * 3.0 + velocity
+	return Grenade.throw(get_parent() as Node3D, from, vel, self)
 
 
 func damage(amount: float, _source: Node = null) -> void:

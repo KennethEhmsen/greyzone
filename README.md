@@ -32,6 +32,8 @@ expected until you build the Rust library.
 | Left mouse | fire | F | abandon, back to the soldier |
 | Right mouse | aim | | |
 | R | reload | | |
+| 1 / 2 | rifle / launcher | | |
+| G | throw grenade (4) | | |
 | F | launch FPV drone (3 per round) | | |
 | Esc | pause menu (settings, restart, quit) | | |
 
@@ -55,6 +57,9 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Sound:** rifle and enemy shots (three variants each, with echoes off the tree lines), the crack of near misses snapping past you, bullet impacts that sound different on dirt, walls and metal, explosions, footsteps, reload, wind and a distant artillery barrage. All are synthesized by `tools/gen_sounds.py` (original, no licence issues). Rerun it to tweak them.
 - **Radio chatter:** command ("Anvil") talks to you ("Wolf Two") at the start, at each objective, on first contact, when an enemy drone launches, when you're badly hit and at the end. Each message has a squelch, static and a subtitle, and the voice runs through a radio filter bus. The voice lines in `assets/audio/radio/` were generated with Suno speech on Kenneth's Premier plan; replace any of them with your own recording under the same name. Add new lines to `LINES` in `scripts/radio.gd`.
 - **Enemy drones:** one arrives every 45 to 75 s from the north. It loiters, then dives at you. Its motor whine is generated in code and plays in 3D audio. One bullet brings it down.
+- **Hand grenades (G):** four per round, a 3.2 s fuse, they bounce, and riflemen who see one land nearby dive for cover. They break fences and hay bales and hurt everything within 9 m.
+- **Shoulder-fired launcher (2):** three rockets that fly fast and nearly flat with a smoke trail, 3.5 s to reload, and a backblast that hurts you if a wall is right behind you. A rocket goes through any wall it hits and also destroys the supply truck.
+- **Destruction:** house walls, roofs, chimneys, trees, fences, hay bales and sandbags break into chunks that tumble away and settle as rubble. Knock out two wall sections and the roof caves in. FPV drone hits break walls too. The navigation mesh rebakes in the background, so enemies use the new holes. Make any `StaticBody3D` breakable with `Destruction.make_breakable(body, hp)`.
 - **Explosions:** damage falls off with distance, and anything behind cover takes only 25%, so the trench matters.
 - **Map:** your sandbagged trench line in the south, then farmland with shell craters, hay bales and a burned-out wreck, two tree lines, and a six-house village (three of them shelled). It's a hand-built scene, `scenes/maps/farmland_village.tscn`, assembled from the prop scenes in `scenes/props/`. See "Editing the map" below.
 
@@ -81,6 +86,9 @@ scripts/enemy_drone.gd  hostile drone AI with procedural buzz
 scripts/effects.gd      explosions and impact marks
 scripts/sounds.gd       sound effect helpers
 scripts/radio.gd        radio messages: squelch, static, voice, subtitles
+scripts/grenade.gd      hand grenade
+scripts/launcher.gd     shoulder-fired launcher (rocket.gd is its projectile)
+scripts/destruction.gd  breakable scenery and debris
 assets/audio/radio/     radio voice lines, one file per message id
 scripts/ballistics.gd   bullet paths (calls Rust, GDScript fallback)
 rust/                   godot-rust (gdext) extension: Ballistics class
@@ -99,6 +107,7 @@ tests/smoke_test.gd     headless test of the core systems
 tests/mission_test.gd   menus, settings and the mission flow
 tests/map_test.gd       map, props and navigation
 tests/audio_test.gd     sounds and radio
+tests/weapons_test.gd   grenades, launcher and destruction
 ```
 
 The soldier, rifle, enemies and drones are scenes: open them in the editor to
@@ -137,6 +146,7 @@ godot --headless --path . -s tests/smoke_test.gd     # 26 gameplay checks
 godot --headless --path . -s tests/mission_test.gd   # 10 menu, settings and mission checks
 godot --headless --path . -s tests/map_test.gd       # 10 map, prop and navigation checks
 godot --headless --path . -s tests/audio_test.gd     # 6 sound and radio checks
+godot --headless --path . -s tests/weapons_test.gd   # 16 grenade, launcher and destruction checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -164,7 +174,7 @@ It exits with code 0 when all pass. Rust unit tests: `cargo test` in `rust/`.
 - [x] Hand-built map scene with textured prop models
 - [ ] Swap props for detailed CC0 or Blender models (Kenney, Quaternius, Poly Haven)
 - [x] Richer sound effects and voiced radio chatter
-- [ ] Hand grenades and a shoulder-fired launcher with destructible walls
+- [x] Hand grenades and a shoulder-fired launcher with destructible walls
 - [ ] Controller support
 - [ ] Steam "Coming soon" page and a free itch.io demo
 

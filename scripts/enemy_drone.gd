@@ -105,7 +105,7 @@ func _blow_up() -> void:
 		return
 	_dead = true
 	remove_from_group("damageable")
-	Effects.explode(get_parent() as Node3D, global_position, blast_radius, blast_damage, self)
+	Effects.explode(get_parent() as Node3D, global_position, blast_radius, blast_damage, self, 150.0)
 	queue_free()
 
 

@@ -13,6 +13,9 @@ const KEY_ACTIONS := {
 	"crouch": [KEY_CTRL, KEY_C],
 	"reload": [KEY_R],
 	"toggle_drone": [KEY_F],
+	"grenade": [KEY_G],
+	"weapon_rifle": [KEY_1],
+	"weapon_launcher": [KEY_2],
 	"pause": [KEY_ESCAPE],
 }
 

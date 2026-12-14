@@ -38,7 +38,12 @@ func _rebuild() -> void:
 	else:
 		PropBuilder.box(self, Vector3(0, 0.5, 1.6), Vector3(l, 1.0, 1.2), "mud")      # parados
 	if sandbags:
-		PropBuilder.box(self, Vector3(0, 1.22, -1.75), Vector3(l, 0.24, 0.8), "sandbag")
+		# Sandbag tops in 3 m runs, so a blast knocks out a section, not the whole line.
+		var runs := maxi(1, roundi(l / 3.0))
+		var run_len := l / runs
+		for i in runs:
+			var bags := PropBuilder.box(self, Vector3(-l / 2.0 + run_len * (i + 0.5), 1.22, -1.75), Vector3(run_len, 0.24, 0.8), "sandbag")
+			Destruction.make_breakable(bags, 250.0)
 	# Plank revetments on the inner faces (visual only, the earth is the collider).
 	PropBuilder.box(self, Vector3(0, 0.5, -0.98), Vector3(l, 1.0, 0.05), "planks", Vector3.ZERO, false)
 	if rear_opening <= 0.0:
