@@ -244,7 +244,7 @@ func _build() -> void:
 	_mission = _option(_room_box, "Mission")
 	for i in MissionCatalog.count():
 		var m := MissionCatalog.mission(i)
-		if m["coop"] and ScoreBoard.is_unlocked(i):
+		if m["coop"] and ScoreBoard.is_unlocked(i) and MissionCatalog.is_available(i):
 			_mission.add_item("%02d  %s" % [m["number"], m["name"]])
 			_mission_indices.append(i)
 	_difficulty = _option(_room_box, "Difficulty")

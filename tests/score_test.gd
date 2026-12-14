@@ -152,6 +152,25 @@ func _run() -> void:
 	lobby.queue_free()
 	await _frames(2)
 
+	# Missions listed in the campaign but not built yet.
+	_check(MissionCatalog.is_available(0) and not MissionCatalog.is_available(99), "built missions are available")
+	var fake := GDScript.new()
+	fake.source_code = "extends RefCounted\nstatic func available(i: int) -> bool:\n\treturn i == 0\n"
+	fake.reload()
+	MissionCatalog.missions()
+	var real_campaign: Script = MissionCatalog._campaign
+	MissionCatalog._campaign = fake
+	ScoreBoard.set_unlock_all(true)
+	var lobby3: Lobby = load("res://scenes/lobby.tscn").instantiate()
+	root.add_child(lobby3)
+	await _frames(3)
+	lobby3.select_mission(1)
+	_check(lobby3._deploy.disabled and "Coming soon" in lobby3._briefing.text and "coming soon" in lobby3._mission_buttons[1].text, "an unbuilt mission shows as coming soon, even unlocked")
+	lobby3.queue_free()
+	await _frames(2)
+	MissionCatalog._campaign = real_campaign
+	ScoreBoard.set_unlock_all(false)
+
 	# --- In a mission ---
 	Mission.selected = 0
 	var main: Main = load("res://scenes/main.tscn").instantiate()

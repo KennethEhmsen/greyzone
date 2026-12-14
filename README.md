@@ -76,7 +76,8 @@ Menus work with the D-pad or left stick and A. Settings has a controller look sp
 
 - **Missions:** the campaign list, in order. The first is open; finishing a
   mission opens the next. Each shows its best rank and score. Tick *Unlock all
-  missions* to skip ahead. The list comes from `MissionCatalog`, which reads
+  missions* to skip ahead. Missions listed in the campaign but not built yet
+  show as *coming soon*. The list comes from `MissionCatalog`, which reads
   `scripts/campaign.gd` when it exists, so new missions appear without lobby changes.
 - **Briefing:** act, time of day, par time and your best score for the mission.
 - **Kit:** 25 kit points to spend: sniper rifle 3, grenade 1, rocket 2, FPV
@@ -350,7 +351,7 @@ godot --headless --path . -s tests/squad_test.gd     # 20 squad mate, stamina, v
 godot --headless --path . -s tests/campaign_test.gd  # 23 Mission 2, mission select and checkpoint checks
 godot --headless --path . -s tests/battlefield_test.gd # 24 weather, machine gunner, sniper, suppression and mortar checks
 godot --headless --path . -s tests/drones_test.gd     # 20 crater cover, bomber drone and thermal checks
-godot --headless --path . -s tests/score_test.gd      # 56 scoring, best score, unlock, kit and lobby checks
+godot --headless --path . -s tests/score_test.gd      # 58 scoring, best score, unlock, kit and lobby checks
 godot --headless --path . -s tests/coop_test.gd       # 31 co-op checks over two games (starts tests/coop_client.gd itself)
 ```
 
