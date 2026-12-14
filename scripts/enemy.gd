@@ -127,9 +127,10 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	CraterGround.fit(self)
 	_muzzle.light_energy = move_toward(_muzzle.light_energy, 0.0, delta * 40.0)
 	if _glint:
-		var lining_up := state == State.COMBAT and _target is Player
+		var lining_up := state == State.COMBAT and is_instance_valid(_target) and _target is Player
 		if not lining_up:
 			aiming_at_player = 0.0
 		_glint.visible = lining_up and sin(Time.get_ticks_msec() * 0.012) > -0.2

@@ -213,6 +213,7 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	CraterGround.fit(self)
 	if vaulting > 0.0:
 		_update_vault(delta)
 		return

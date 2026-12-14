@@ -27,6 +27,23 @@ void fragment() {
 }
 """
 
+## Cold world in dull greys (the sky darkest), warm bodies glowing white.
+const THERMAL_SHADER := """
+shader_type canvas_item;
+uniform sampler2D screen_tex : hint_screen_texture, filter_linear_mipmap;
+
+void fragment() {
+	vec3 c = texture(screen_tex, SCREEN_UV).rgb;
+	float lum = dot(c, vec3(0.299, 0.587, 0.114));
+	float hot = smoothstep(0.9, 0.99, min(min(c.r, c.g), c.b));
+	float blue = clamp(c.b - c.r, 0.0, 1.0);   // sky and haze read as cold
+	float cold = clamp(lum * 0.55 + 0.08 - blue * 0.6, 0.02, 0.6);
+	float halo = smoothstep(0.75, 0.98, min(min(textureLod(screen_tex, SCREEN_UV, 2.0).r, textureLod(screen_tex, SCREEN_UV, 2.0).g), textureLod(screen_tex, SCREEN_UV, 2.0).b));
+	float v = max(mix(cold, 1.0, hot), cold + halo * 0.35);
+	COLOR = vec4(vec3(v), 1.0);
+}
+"""
+
 var _status: Label
 var _drone_info: Label
 var _message: Label
@@ -37,6 +54,7 @@ var minimap: TacticalMap
 var full_map: TacticalMap
 var _feed: ColorRect
 var _feed_mat: ShaderMaterial
+var _thermal: ColorRect
 var _damage: ColorRect
 var _message_time := 0.0
 var _objective: Label
@@ -56,6 +74,17 @@ var fps_label: Label   ## frame counter, shown when Settings > Show FPS is on
 func _ready() -> void:
 	add_to_group("hud")
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_thermal = ColorRect.new()
+	_thermal.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_thermal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var thermal_shader := Shader.new()
+	thermal_shader.code = THERMAL_SHADER
+	var thermal_mat := ShaderMaterial.new()
+	thermal_mat.shader = thermal_shader
+	_thermal.material = thermal_mat
+	_thermal.visible = false
+	add_child(_thermal)
+
 	_feed = ColorRect.new()
 	_feed.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_feed.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -214,19 +243,29 @@ func set_drone_mode(on: bool) -> void:
 	_crosshair.text = "[  ]" if on else "+"
 
 
-func update_soldier(health: float, ammo: int, reserve: int, reloading: bool, drones_left: int, weapon_line := "", grenades := 0, bandages := -1) -> void:
+func update_soldier(health: float, ammo: int, reserve: int, reloading: bool, drones_left: int, weapon_line := "", grenades := 0, bandages := -1, bombers := -1) -> void:
 	var ammo_text := "RELOADING" if reloading else "%d / %d" % [ammo, reserve]
 	if weapon_line == "":
 		weapon_line = "RIFLE  " + ammo_text
 	var heal := "" if bandages < 0 else "   BANDAGES %d [H]" % bandages
-	_status.text = "HEALTH %d%s\n%s\nGRENADES %d   [G] throw\nDRONES %d   [F] launch" % [roundi(health), heal, weapon_line, grenades, drones_left]
+	_status.text = "HEALTH %d%s\n%s\nGRENADES %d   [G] throw\nDRONES %d   [F] launch%s" % [roundi(health), heal, weapon_line, grenades, drones_left,
+			"" if bombers < 0 else "   BOMBER %d [J]" % bombers]
 
 
-func update_drone(throttle: float, battery: float, signal_quality: float, speed: float, altitude: float) -> void:
+func update_drone(throttle: float, battery: float, signal_quality: float, speed: float, altitude: float, controls := "[LMB] detonate   [RMB] thermal   [F] abandon") -> void:
 	_feed_mat.set_shader_parameter("noise_amount", 1.0 - signal_quality)
-	_drone_info.text = "THR %3d%%   BAT %3ds   LINK %3d%%\nSPD %3d km/h   ALT %3d m\n[LMB] detonate   [F] abandon" % [
+	_drone_info.text = "THR %3d%%   BAT %3ds   LINK %3d%%\nSPD %3d km/h   ALT %3d m\n%s" % [
 		roundi(throttle * 100.0), roundi(battery), roundi(signal_quality * 100.0),
-		roundi(speed * 3.6), roundi(altitude)]
+		roundi(speed * 3.6), roundi(altitude), controls]
+
+
+## White-hot thermal picture over the drone feed (ThermalView marks what's warm).
+func set_thermal(on: bool) -> void:
+	_thermal.visible = on
+
+
+func is_thermal_on() -> bool:
+	return _thermal.visible
 
 
 func set_objective(text: String) -> void:

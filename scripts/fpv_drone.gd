@@ -7,9 +7,20 @@ extends CharacterBody3D
 ##   W / S       : throttle up / down (about 0.41 hovers)
 ##   Fire        : detonate
 ##   F           : abandon and return to the soldier
+##   Aim (RMB)   : thermal camera on / off
 ## The video feed degrades with distance and when terrain blocks the link.
+##
+## With `bomber` set it's the heavier bomb-drop drone instead: the camera
+## looks down, Fire drops one of BOMBS small bombs, a crash just wrecks it,
+## and flying it back within RECOVER_RANGE of where you launched it and
+## pressing F (or J) lands it to use again.
 
 signal ended(reason: String)
+signal thermal_changed(on: bool)
+
+const BOMBS := 3
+const RECOVER_RANGE := 15.0
+const BOMB_COOLDOWN := 0.6
 
 @export var max_thrust := 24.0        ## m/s² at full throttle
 @export var battery_seconds := 120.0
@@ -17,6 +28,11 @@ signal ended(reason: String)
 @export var blast_radius := 6.0
 @export var blast_damage := 150.0
 @export var mouse_sensitivity := 0.003
+@export var bomber := false
+
+var bombs := 0
+var thermal := false
+var _bomb_cooldown := 0.0
 
 var throttle := 0.42
 var battery := 120.0
@@ -40,6 +56,16 @@ func _ready() -> void:
 	home = global_position
 	_yaw = rotation.y
 	camera.current = true
+	if bomber:
+		max_thrust = 20.0          # heavier: hovers at about half throttle
+		throttle = 0.5
+		bombs = BOMBS
+		battery_seconds *= 1.5
+		battery = battery_seconds
+		camera.rotation.x = deg_to_rad(-60.0)   # look down at what's below
+		var frame := get_node_or_null("Frame") as Node3D
+		if frame:
+			frame.scale = Vector3(1.8, 1.4, 1.8)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -69,19 +95,31 @@ func _physics_process(delta: float) -> void:
 	var collision := move_and_collide(velocity * delta)
 	if collision:
 		if velocity.length() > 3.0 or collision.get_collider().has_method("damage"):
-			detonate()
+			if bomber:
+				abandon("crashed")
+			else:
+				detonate()
 			return
 		velocity = velocity.slide(collision.get_normal()) * 0.5
 
 	battery -= delta * (0.5 + throttle)
 	_update_link(delta)
 
+	_bomb_cooldown -= delta
 	if _age > 0.3:
+		if Input.is_action_just_pressed("aim"):
+			set_thermal(not thermal)
 		if Input.is_action_just_pressed("fire"):
-			detonate()
-			return
-		if Input.is_action_just_pressed("toggle_drone"):
-			abandon("abandoned")
+			if bomber:
+				drop_bomb()
+			else:
+				detonate()
+				return
+		if Input.is_action_just_pressed("toggle_drone") or (bomber and Input.is_action_just_pressed("toggle_bomber")):
+			if bomber and can_recover():
+				abandon("recovered")
+			else:
+				abandon("abandoned")
 			return
 	if battery <= 0.0:
 		abandon("battery empty")
@@ -109,6 +147,31 @@ func speed() -> float:
 
 func altitude() -> float:
 	return global_position.y
+
+
+func set_thermal(enable: bool) -> void:
+	thermal = enable
+	thermal_changed.emit(enable)
+
+
+## Bomber: lets one bomb go, straight down with the drone's own drift.
+func drop_bomb() -> DroneBomb:
+	if not bomber or bombs <= 0 or _bomb_cooldown > 0.0 or _done:
+		return null
+	bombs -= 1
+	_bomb_cooldown = BOMB_COOLDOWN
+	var bomb := DroneBomb.new()
+	bomb.dropped_by = self
+	get_parent().add_child(bomb)
+	bomb.global_position = global_position + Vector3.DOWN * 0.3
+	bomb.linear_velocity = velocity
+	bomb.add_collision_exception_with(self)
+	return bomb
+
+
+## Close enough to home to land it and use it again.
+func can_recover() -> bool:
+	return global_position.distance_to(home) < RECOVER_RANGE
 
 
 func detonate() -> void:

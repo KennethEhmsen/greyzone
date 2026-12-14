@@ -24,7 +24,14 @@ static func explode(world: Node3D, pos: Vector3, radius: float, damage: float, s
 		if node == source or not (node is Node3D):
 			continue
 		var target := node as Node3D
-		var aim := target.global_position + Vector3.UP * 0.8
+		# Aim at the middle of the body: lower when someone is crouched or
+		# lying down, so a trench or a crater shields them.
+		var body_h := 0.8
+		if target.get("prone") == true:
+			body_h = 0.3
+		elif target.get("crouching") == true:
+			body_h = 0.55
+		var aim := target.global_position + Vector3.UP * body_h
 		var dist := pos.distance_to(aim)
 		if dist > radius:
 			continue
@@ -46,7 +53,8 @@ static func explode(world: Node3D, pos: Vector3, radius: float, damage: float, s
 	var big := destruction >= 250.0 or damage >= 300.0
 	# Grenades, rockets and drones dig a crater where they hit open ground.
 	if radius >= 4.0 and damage >= 60.0:
-		crater(world, pos, 2.6 if big else 1.6, 0.65 if big else 0.35)
+		var deep := big or radius >= 7.0   # mortars and heavier
+		crater(world, pos, 2.6 if deep else 1.6, 0.65 if deep else 0.35)
 	if has_pyrolux():
 		_pyrolux_blast(world, pos, radius, big)
 	else:
@@ -58,9 +66,10 @@ static func explode(world: Node3D, pos: Vector3, radius: float, damage: float, s
 
 ## Digs a crater into the Terrain3D ground at `pos`: a bowl `radius` metres
 ## across and `depth` deep with a low thrown-up rim, and darkens the soil.
-## Only on the terrain itself (not on floors, trenches or in mid-air), and
-## only for the look: the ground collision stays as it was. Returns true when
-## a crater was dug.
+## Only on the terrain itself (not on floors, trenches or in mid-air). The
+## terrain's own collision stays flat; CraterGround gives the crater a solid
+## floor of its own, so you can get down in it. Returns true when a crater
+## was dug.
 static func crater(world: Node3D, pos: Vector3, radius: float, depth: float) -> bool:
 	var terrain := _terrain(world)
 	if terrain == null:
@@ -95,6 +104,7 @@ static func crater(world: Node3D, pos: Vector3, radius: float, depth: float) -> 
 	data.call("update_maps", 0, false, false)   # TYPE_HEIGHT
 	data.call("update_maps", 2, false, false)   # TYPE_COLOR
 	craters_dug += 1
+	CraterGround.add(world, terrain, pos, radius)
 	world.get_tree().call_group("grass", "dig", pos, radius * 1.15)
 	return true
 
