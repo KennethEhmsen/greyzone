@@ -143,7 +143,7 @@ host, and civilians wander independently on each machine. A Steam lobby
 
 ## Mission 1: Tree Line
 
-The game opens on a main menu (Mission 1, Mission 2, Settings, Quit). Mission 1 has four objectives, shown top right:
+The game opens on a main menu (Mission 1, Mission 2, Mission 3, Settings, Quit). Mission 1 has four objectives, shown top right:
 
 1. Move up to the tree line.
 2. Destroy the supply truck in the village with an FPV drone. Rifle fire won't do it.
@@ -164,6 +164,7 @@ Twenty missions in four acts on four maps; the full plan is in [docs/campaign.md
 | 4 | Casevac | farmland, overcast | take the two aid-post medics to two wounded soldiers in the west houses (they follow you and don't hide), hold for 60 s while they work against a counter-attack, then bring everyone home. Your bandages can't help these two. Both medics dead fails it | escort |
 | 5 | Counterbattery | farmland, dawn | three mortar teams on the rise shell the line; wreck each pit (grenade, rocket, drone, bomb) or kill its crew. Each barrage wears the line down, more with more teams firing; at 0% it fails | timed threat |
 | 6 | Breakout | farmland, day | our IFV ("Iron Six") drives to the tree line, through the village and up the rise, shooting enemies with its MG and waiting if you fall 45 m behind. Anti-tank teams fire rockets at it; three hits and it's lost | friendly armour |
+| 9 | Tower Block | city, day | the city mission described below (hand-coded in `main.gd`) | climbing, house-to-house |
 
 | 13 | Silent Crossing | forest and river, night | cross the river (knee deep at the ford in the west), silence the radio operator in the forester's camp, hold the camp for 75 s. An alert meter fills while they're fighting or searching for you; at 100% the alarm brings their reserve and drones | stealth |
 | 14 | The Bridge | forest and river, day | clear the bridge guard, plant charges on both piers (stand on each spot for 4 s), then get back to the south bank as their tank and IFV come down the forest road: the bridge blows. A tank across the river fails it | demolition |
@@ -173,6 +174,42 @@ Twenty missions in four acts on four maps; the full plan is in [docs/campaign.md
 **Forest and river map** (`scenes/maps/forest_river.tscn`): 320 x 340 m of hilly woods (about 5,400 trees and 15,000 bushes, `scripts/maps/river_woods.gd`) cut by a winding river (`river_water.gd`, wade across it, knee deep at the ford), with a concrete road bridge (`river_bridge.gd`, can be blown), the forest road, a dug-in start line on our bank, and on theirs a forester's camp, a sawmill and two hides in the woods. Everything's laid out in `scripts/maps/river_layout.gd`; `tools/build_river_terrain.gd` makes its Terrain3D ground (`terrain/river_data`) and `tools/build_river_map.gd` the scene. The navigation mesh follows the hills (`river_level.gd`).
 
 Missions live in `scripts/campaign.gd` (the list: id, name, map, time, weather, briefing, par time) and `scripts/missions/` (one script per mission, extending `MissionScript`: it spawns the enemies and props and says when each objective is done). Missions 1, 2 and the city's Tower Block are hand-coded in `main.gd` and `mission.gd`. Time of day (night, dawn) and fog come from `Weather.setup_for_mission`. New radio lines can be added as text in a mission script; they play as subtitles with squelches until a voice file `assets/audio/radio/<id>.wav` exists.
+
+## Mission 9: Tower Block (the city)
+
+A big city map, about 360 x 400 m: a grid of 6 x 6 blocks with 12 m streets,
+73 apartment buildings you can go into, from two-storey houses to ten-storey
+towers. You come in from the south through the private houses, with your
+squad and an aid post behind you. Five objectives:
+
+1. Push through the private houses to the first crossroads.
+2. Clear Block 14, a long five-storey panel block, floor by floor and its roof
+   (7 enemies, a machine gunner at a third-floor window).
+3. Take the tower: fight up the stairs of the ten-storey tower to the roof (a
+   machine gunner on the eighth floor, a sniper on the roof).
+4. Knock out the IFV on the square: launcher or FPV drone. The tower roof
+   looks right down on it.
+5. Clear the square and the town hall (riflemen behind sandbags, more at the
+   town hall windows, a machine gunner on its roof, a sniper across the square).
+
+Patrols walk the other streets, and civilians are still sheltering in the
+yards: hitting one fails the mission. Mortars start after first contact,
+enemy drones come over the rooftops.
+
+**The buildings.** Every one has a stairwell (two flights per storey with a
+landing half way) from the street door up to a stair hut on the roof, a hall
+on each floor, rooms with doorways between them, furniture to hide behind,
+windows with sills at 0.9 m (crouch behind them, or vault out onto a
+balcony), and a flat roof with a parapet. One inside wall per room is
+breakable: a grenade or rocket makes a new way through. Some blocks are
+ruined, with blown-out walls and a caved-in roof. Enemies and squad mates
+use the stairs: they follow the navigation mesh up and down every floor.
+
+**Performance.** Each building is one physics body and two merged meshes (an
+outside and an inside, and the inside is hidden beyond 90 m), so the whole
+city is a few hundred draw calls. The navigation mesh is baked in 64 m tiles
+when the map loads (about 2 s here) and after a blast only the tile around it
+is rebaked. Loading the city takes a few seconds.
 
 ## What's in it
 
@@ -263,6 +300,13 @@ scenes/maps/            map scenes (farmland_village.tscn is Mission 1)
 scenes/props/           house, tree, trench, sandbag wall, fence, crater, hay bale, wreck, truck
 scripts/props/          @tool scripts that build the house, tree and trench models
 scripts/level.gd        map root: bakes the navigation mesh from whatever is placed
+scenes/maps/city.tscn   Mission 3's city (generated by tools/build_city.gd, then editable)
+scripts/city/city_level.gd     city map root: block grid, tiled navigation bake, spawn markers
+scripts/city/city_building.gd  @tool apartment block: storeys, stairs, rooms, windows, roof
+scripts/city/city_streets.gd   @tool streets, pavements, lamps, wrecks, skyline, edge walls
+scripts/city/box_batch.gd      merges thousands of boxes into one mesh per material
+tools/build_city.gd     generates scenes/maps/city.tscn (overwrites it)
+tools/gen_city_textures.py concrete panel, asphalt, paving, wallpaper, linoleum, roof textures
 assets/textures/        tiling textures, made by tools/gen_textures.py
 assets/materials/       materials using those textures (world-space triplanar)
 scripts/hud.gd          HUD and FPV video-noise shader
@@ -291,12 +335,34 @@ scripts/coop_lobby.gd   co-op lobby: host, join, players, ready, start
 scripts/coop_sync.gd    keeps a co-op mission in step (enemies, hits, objectives, scores)
 scripts/remote_soldier.gd  a team mate as seen on your screen
 tests/coop_test.gd      co-op test: hosts and starts a second game that joins
+tests/city_test.gd      Mission 9 (Tower Block): the city, stairs, navigation, spawns, objectives
 ```
 
 The soldier, rifle, enemies and drones are scenes: open them in the editor to
 swap placeholder meshes for real models, move the camera or muzzle, or tune
 the exported numbers (speeds, damage, battery, sight range) in the Inspector.
 The HUD is still built in code (`hud.gd`).
+
+## Editing the city
+
+Open `scenes/maps/city.tscn`. Buildings are under `Buildings`, props under
+`Props`, spawns under `Spawns`:
+
+- **A building** (CityBuilding) has width, depth, storeys (1-16), style
+  (panel, brick, plaster), damage (0-1) and furnished in the Inspector, and
+  rebuilds as you change them. Move or turn it like any node; its front (the
+  street doors) faces its +Z.
+- **Spawns** are Marker3D nodes. Enemies: group `enemy_spawn`, metadata
+  `role` (0 rifleman, 1 machine gunner, 2 sniper), `tag` (which objective
+  they belong to: approach, block14, tower, square, patrol) and `patrol`
+  (points they walk between). Civilians: `civilian_spawn` with `role` and
+  `wander`. Armour: `armour_spawn` with `kind`. `PlayerSpawn` is where you
+  start. Duplicate a marker to add one.
+- Block 14, the tower and the town hall are found by name (`Block14`,
+  `Tower`, `TownHall`), so keep those names.
+
+`godot --headless --path . -s tools/build_city.gd` regenerates the whole city
+from scratch and overwrites your edits.
 
 ## Editing the map
 
@@ -392,6 +458,7 @@ godot --headless --path . -s tests/coop_test.gd       # 31 co-op checks over two
 godot --headless --path . -s tests/controls_test.gd   # 20 key rebinding checks
 godot --headless --path . -s tests/missions_test.gd    # campaign list and Missions 3 to 6
 godot --headless --path . -s tests/river_test.gd       # forest and river map, Missions 13 to 16
+godot --headless --path . -s tests/city_test.gd       # 32 city, stairs, navigation and Tower Block checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -433,6 +500,7 @@ Built in this order, one pull request per batch:
 - [x] **D. Battlefield:** weather and time of day, an enemy machine gunner, an enemy sniper with scope glint, mortar barrages with a warning whistle, being suppressed
 - [x] **E. Drones and ground:** a bomb-drop drone, thermal view on the drone camera, craters you can take cover in
 - [x] **Key rebinding:** Settings > Controls, keyboard/mouse and controller, saved between runs
+- [x] **City map:** Mission 9 "Tower Block", house-to-house through a big city with enterable multi-storey buildings
 - [ ] Later: more maps, real voice acting, Steam page
 - [ ] **Campaign:** 20 missions (see docs/campaign.md). Done: 1 to 6 and 13 to 16. Next: city missions (7 to 12), rail junction (17 to 20)
 

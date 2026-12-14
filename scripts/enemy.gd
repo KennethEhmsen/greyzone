@@ -165,13 +165,13 @@ func _physics_process(delta: float) -> void:
 
 	var move := Vector3.ZERO
 	match state:
-		State.PATROL when assault_point is Vector3 and _flat(assault_point - global_position).length() > 4.0:
+		State.PATROL when assault_point is Vector3 and not _near(assault_point, 4.0):
 			_set_crouch(false)
 			move = _steer_to(assault_point, walk_speed * 1.2)
 		State.PATROL:
 			_set_crouch(false)
 			var point := patrol_points[_patrol_index]
-			if _flat(point - global_position).length() < 1.0:
+			if _near(point, 1.0):
 				_patrol_index = (_patrol_index + 1) % patrol_points.size()
 			move = _steer_to(point, walk_speed * 0.6)
 		State.COMBAT:
@@ -195,7 +195,7 @@ func _physics_process(delta: float) -> void:
 						_flank_timer = randf_range(6.0, 10.0)
 						_try_flank()
 		State.COVER:
-			if _flat(_cover_point - global_position).length() > 0.9:
+			if not _near(_cover_point, 0.9):
 				_set_crouch(false)
 				move = _steer_to(_cover_point, run_speed)
 			else:
@@ -208,7 +208,7 @@ func _physics_process(delta: float) -> void:
 		State.FLANK:
 			_set_crouch(false)
 			_flank_time += delta
-			if _flat(_flank_point - global_position).length() < 1.2 or _flank_time > 12.0:
+			if _near(_flank_point, 1.2) or _flank_time > 12.0:
 				state = State.COMBAT
 				_lost_time = 0.0
 			else:
@@ -216,7 +216,7 @@ func _physics_process(delta: float) -> void:
 		State.SEARCH:
 			_set_crouch(false)
 			_search_time += delta
-			if _flat(_last_seen - global_position).length() < 1.5 or _search_time > 12.0:
+			if _near(_last_seen, 1.5) or _search_time > 12.0:
 				state = State.PATROL
 			move = _steer_to(_last_seen, walk_speed)
 
@@ -472,6 +472,12 @@ func _face(point: Vector3) -> void:
 
 func _flat(v: Vector3) -> Vector3:
 	return Vector3(v.x, 0.0, v.z)
+
+
+## Within `radius` of `point` on the same floor: in a building, standing
+## right below or above a spot isn't being there.
+func _near(point: Vector3, radius: float) -> bool:
+	return _flat(point - global_position).length() < radius and absf(point.y - global_position.y) < 1.8
 
 
 func damage(amount: float, source: Node = null) -> void:

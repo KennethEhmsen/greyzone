@@ -27,8 +27,9 @@ func _ready() -> void:
 
 
 ## Asks for a fresh navigation mesh, e.g. after a wall was destroyed. Calls
-## are batched, and the bake runs on a background thread.
-func request_rebake() -> void:
+## are batched, and the bake runs on a background thread. `_at` is where the
+## damage was (the city map only rebakes the tile around it).
+func request_rebake(_at: Variant = null) -> void:
 	_rebake_pending = true
 
 
