@@ -141,6 +141,8 @@ static func _ui(button: Node, stream: AudioStream, volume_db: float) -> void:
 static func ground_at(collider: Object, pos: Vector3, terrain: Node) -> Ground:
 	var node := collider as Node
 	while node:
+		if node.has_meta("ground"):
+			return node.get_meta("ground")
 		if node is House:
 			return Ground.WOOD
 		if node is TrenchSegment:

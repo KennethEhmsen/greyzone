@@ -9,12 +9,15 @@ extends Control
 
 enum Mode { MINI, FULL }
 
-## Area of the photo, in world X / Z metres.
+## Area of the photo, in world X / Z metres (Mission 1 and 2's map; main.gd
+## sets `area` and `aid_post` from the map, so the city gets its own).
 const AREA := Rect2(-130, -190, 260, 260)
+static var area := AREA
 const PHOTO_SIZE := 1024
 const MINI_SIZE := 210.0
 const MINI_RANGE := 90.0   ## metres from you to the minimap's edge
 const AID_POST := Vector3(0, 0, 14)
+static var aid_post := AID_POST
 
 static var photo: Texture2D
 
@@ -37,11 +40,11 @@ static func capture(world: Node3D) -> void:
 	vp.msaa_3d = Viewport.MSAA_2X
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
-	cam.size = AREA.size.y
+	cam.size = area.size.y
 	cam.near = 1.0
 	cam.far = 600.0
 	cam.cull_mask = 1   # world only: no player body, no first-person hands' extra layers
-	cam.position = Vector3(AREA.get_center().x, 300.0, AREA.get_center().y)
+	cam.position = Vector3(area.get_center().x, 300.0, area.get_center().y)
 	cam.rotation = Vector3(-PI / 2.0, 0.0, 0.0)
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
@@ -101,11 +104,11 @@ func _draw_mini() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.12, 0.14, 0.1, 0.85))
 	draw_set_transform(c, -heading, Vector2(scale_px, scale_px))
 	if photo:
-		draw_texture_rect(photo, Rect2(AREA.position - Vector2(player_pos.x, player_pos.z), AREA.size), false, Color(1, 1, 1, 0.9))
+		draw_texture_rect(photo, Rect2(area.position - Vector2(player_pos.x, player_pos.z), area.size), false, Color(1, 1, 1, 0.9))
 	draw_set_transform(Vector2.ZERO)
 	for p in crates:
 		_crate_icon(_mini_point(p, c, scale_px), 5.0)
-	_cross_icon(_mini_point(AID_POST, c, scale_px), 6.0)
+	_cross_icon(_mini_point(aid_post, c, scale_px), 6.0)
 	if objective_pos is Vector3:
 		var o := _mini_point(objective_pos, c, scale_px)
 		var r := size.x / 2.0 - 8.0
@@ -134,19 +137,19 @@ func _draw_full() -> void:
 		draw_texture_rect(photo, rect, false)
 	var font := get_theme_default_font()
 	# 50 m grid.
-	var x := ceilf(AREA.position.x / 50.0) * 50.0
-	while x < AREA.end.x:
+	var x := ceilf(area.position.x / 50.0) * 50.0
+	while x < area.end.x:
 		var sx := _full_point(Vector3(x, 0, 0), rect).x
 		draw_line(Vector2(sx, rect.position.y), Vector2(sx, rect.end.y), Color(1, 1, 1, 0.12), 1.0)
 		x += 50.0
-	var z := ceilf(AREA.position.y / 50.0) * 50.0
-	while z < AREA.end.y:
+	var z := ceilf(area.position.y / 50.0) * 50.0
+	while z < area.end.y:
 		var sy := _full_point(Vector3(0, 0, z), rect).y
 		draw_line(Vector2(rect.position.x, sy), Vector2(rect.end.x, sy), Color(1, 1, 1, 0.12), 1.0)
 		z += 50.0
 	for p in crates:
 		_crate_icon(_full_point(p, rect), 7.0)
-	_cross_icon(_full_point(AID_POST, rect), 8.0)
+	_cross_icon(_full_point(aid_post, rect), 8.0)
 	if objective_pos is Vector3:
 		_objective_icon(_full_point(objective_pos, rect), 10.0)
 	_player_icon(_full_point(player_pos, rect), heading, 12.0)
@@ -157,8 +160,8 @@ func _draw_full() -> void:
 
 
 func _full_point(p: Vector3, rect: Rect2) -> Vector2:
-	var u := (p.x - AREA.position.x) / AREA.size.x
-	var v := (p.z - AREA.position.y) / AREA.size.y
+	var u := (p.x - area.position.x) / area.size.x
+	var v := (p.z - area.position.y) / area.size.y
 	return rect.position + Vector2(u, v) * rect.size
 
 
