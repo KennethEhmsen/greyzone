@@ -81,6 +81,66 @@ Any XInput, PlayStation or Switch Pro controller works (Godot maps them all to t
 
 Menus work with the D-pad or left stick and A. Settings has a controller look speed and an invert option.
 
+## Lobby and scoring
+
+**Play** on the main menu opens the mission lobby:
+
+- **Missions:** the campaign list, in order. The first is open; finishing a
+  mission opens the next. Each shows its best rank and score. Tick *Unlock all
+  missions* to skip ahead. Missions listed in the campaign but not built yet
+  show as *coming soon*. The list comes from `MissionCatalog`, which reads
+  `scripts/campaign.gd` when it exists, so new missions appear without lobby changes.
+- **Briefing:** act, time of day, par time and your best score for the mission.
+- **Kit:** 25 kit points to spend: sniper rifle 3, grenade 1, rocket 2, FPV
+  drone 2, bomb-drop drone 3, bandage 1. The standard kit uses all 25; take
+  fewer drones to carry more grenades, or leave the sniper rifle behind.
+- **Squad:** solo, one or two AI squad mates. **Difficulty** also sets the score multiplier.
+
+**Scoring** (the running total is in the top right during the mission; the
+results screen shows the breakdown and rank):
+
+| What | Points |
+|---|---|
+| Kill / headshot / machine gunner or sniper | 100 / +50 / +50 |
+| Squad mate's kill | 25 |
+| Armour destroyed | 500 |
+| Objective | 250 each |
+| Mission complete | 1000 |
+| Accuracy (5+ shots) | up to 500 at 100% |
+| Each civilian unharmed | 50 |
+| Each squad mate alive | 200 |
+| Under par time | 2 per second, up to 600 |
+| Checkpoint used | -300 each |
+| Difficulty | Recruit x0.75, Regular x1, Veteran x1.5 |
+
+Headshots also do double damage. Rank is S, A, B, C or D, from how much of a
+very good run's points you earned beyond finishing; a failed mission ranks D
+and isn't saved. Best scores are in `user://scores.cfg`, the kit in `user://loadout.cfg`.
+
+## Online co-op
+
+**Co-op** on the main menu: up to four players over the internet or a LAN,
+using Godot's built-in multiplayer (ENet; free, no accounts).
+
+- **Host:** enter your name, press *Host game*, and tell friends your IP
+  address. For players outside your home network, forward **UDP port 24565**
+  on your router to your PC (or change the port in the lobby; everyone must use the same one).
+- **Join:** enter your name and the host's address, press *Join game*, then *Ready*.
+- The host picks the mission (missions marked for co-op that the host has
+  unlocked) and difficulty, and starts when everyone is ready.
+
+In the mission the host's game runs the enemies, vehicles, objectives and
+waves; the others see them moved by the host and their hits are sent to the
+host. Team mates show as soldiers with green armbands and name tags. There's no
+AI squad in co-op. If you go down you're back at the checkpoint after 8
+seconds (it costs the checkpoint penalty). Each player keeps their own score
+and best scores; the results screen also lists the team total and everyone's
+score and rank. Esc shows the pause menu without pausing the game.
+
+Not shared yet: enemy drones, mortar barrages and enemy armour only go after the
+host, and civilians wander independently on each machine. A Steam lobby
+(GodotSteam) can replace the IP address later.
+
 ## Mission 1: Tree Line
 
 The game opens on a main menu (Mission 1, Mission 2, Settings, Quit). Mission 1 has four objectives, shown top right:
@@ -198,6 +258,17 @@ tests/armour_test.gd    tanks, wrecks, scope and binoculars
 tests/fx_test.gd        explosion and fire effects
 tests/sniper_test.gd    sniper rifle and its scope
 tests/hud_test.gd       compass, hit markers, map, bandages, scope sway
+scripts/lobby.gd        mission lobby: mission list, briefing, kit, squad, difficulty
+scripts/mission_catalog.gd  the mission list (reads scripts/campaign.gd if present)
+scripts/score.gd        points, breakdown and rank for one mission
+scripts/score_board.gd  best scores and unlocks (user://scores.cfg)
+scripts/loadout.gd      the kit and its point budget (user://loadout.cfg)
+tests/score_test.gd     scoring, unlocks, kit and lobby
+scripts/coop.gd         co-op connection state (host/join over ENet)
+scripts/coop_lobby.gd   co-op lobby: host, join, players, ready, start
+scripts/coop_sync.gd    keeps a co-op mission in step (enemies, hits, objectives, scores)
+scripts/remote_soldier.gd  a team mate as seen on your screen
+tests/coop_test.gd      co-op test: hosts and starts a second game that joins
 ```
 
 The soldier, rifle, enemies and drones are scenes: open them in the editor to
@@ -294,6 +365,8 @@ godot --headless --path . -s tests/squad_test.gd     # 20 squad mate, stamina, v
 godot --headless --path . -s tests/campaign_test.gd  # 23 Mission 2, mission select and checkpoint checks
 godot --headless --path . -s tests/battlefield_test.gd # 24 weather, machine gunner, sniper, suppression and mortar checks
 godot --headless --path . -s tests/drones_test.gd     # 20 crater cover, bomber drone and thermal checks
+godot --headless --path . -s tests/score_test.gd      # 58 scoring, best score, unlock, kit and lobby checks
+godot --headless --path . -s tests/coop_test.gd       # 31 co-op checks over two games (starts tests/coop_client.gd itself)
 godot --headless --path . -s tests/controls_test.gd   # 20 key rebinding checks
 ```
 

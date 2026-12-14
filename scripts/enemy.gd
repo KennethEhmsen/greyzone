@@ -13,6 +13,7 @@ extends CharacterBody3D
 ## houses, trench berms and trees.
 
 signal killed
+signal shot   ## fired a round (co-op shows it on team mates' screens)
 
 enum State { PATROL, COMBAT, COVER, SEARCH, FLANK, DEAD }
 ## RIFLEMAN: the default. MACHINE_GUNNER: long bursts that pin you down,
@@ -36,6 +37,15 @@ enum Role { RIFLEMAN, MACHINE_GUNNER, SNIPER }
 var state := State.PATROL
 var _burst_left := 0
 var _glint: MeshInstance3D
+## Co-op, on a joined player: the host runs this enemy; here it only follows
+## the host's updates (net_update) and hits on it are sent to the host.
+var puppet := false
+var _net_pos := Vector3.ZERO
+var _net_yaw := 0.0
+var _net_seen := false
+var killed_by: Node = null      ## whatever dealt the killing blow, for the score
+var killed_by_headshot := false
+var last_hit_head := false      ## set by Weapon just before a bullet's damage()
 var aiming_at_player := 0.0   ## seconds a sniper has been lining you up
 ## Attackers (Mission 2's waves) push towards this point instead of patrolling
 ## their post, and patrol round it once there. null = stay at the post.
@@ -127,6 +137,9 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if puppet:
+		_puppet_step(delta)
+		return
 	CraterGround.fit(self)
 	_muzzle.light_energy = move_toward(_muzzle.light_energy, 0.0, delta * 40.0)
 	if _glint:
@@ -243,6 +256,7 @@ func _look_for_targets() -> void:
 	candidates.append_array(get_tree().get_nodes_in_group("player"))
 	candidates.append_array(get_tree().get_nodes_in_group("player_drone"))
 	candidates.append_array(get_tree().get_nodes_in_group("friendly"))
+	candidates.append_array(get_tree().get_nodes_in_group("remote_player"))
 	for c in candidates:
 		var t := c as Node3D
 		if t == null or (t.get("is_dead") == true) or (t is Friendly and (t as Friendly).state != Friendly.State.FOLLOW and (t as Friendly).state != Friendly.State.COMBAT):
@@ -353,6 +367,7 @@ func _shoot() -> void:
 	_model.play_shot()
 	Civilian.alarm_near(get_tree(), global_position, 70.0)
 	Sounds.play_3d(get_parent() as Node3D, Sounds.ENEMY_SHOTS.pick_random(), _muzzle.global_position, 0.0, 0.08)
+	shot.emit()
 	if not _can_see(_target):
 		return
 	var dist := global_position.distance_to(_target.global_position)
@@ -460,10 +475,14 @@ func _flat(v: Vector3) -> Vector3:
 
 
 func damage(amount: float, source: Node = null) -> void:
-	if state == State.DEAD:
+	if state == State.DEAD or Coop.forward_damage(self, amount, source):
 		return
 	health -= amount
+	var head := last_hit_head
+	last_hit_head = false
 	if health <= 0.0:
+		killed_by = source
+		killed_by_headshot = head
 		_die()
 		return
 	if source is Node3D and is_instance_valid(source):
@@ -476,6 +495,46 @@ func damage(amount: float, source: Node = null) -> void:
 		_cover_cooldown = 8.0
 	elif state == State.PATROL:
 		_start_search()
+
+
+## Co-op: where the host says this enemy is.
+func net_update(pos: Vector3, yaw: float, crouch: bool) -> void:
+	_net_pos = pos
+	_net_yaw = yaw
+	if not _net_seen:
+		_net_seen = true
+		global_position = pos
+		rotation.y = yaw
+	if state != State.DEAD:
+		_set_crouch(crouch)
+
+
+## Co-op: the host's copy of this enemy fired.
+func puppet_fire() -> void:
+	if state == State.DEAD:
+		return
+	_muzzle.light_energy = 3.0
+	_model.play_shot()
+	Sounds.play_3d(get_parent() as Node3D, Sounds.ENEMY_SHOTS.pick_random(), _muzzle.global_position, 0.0, 0.08)
+
+
+func _puppet_step(delta: float) -> void:
+	_muzzle.light_energy = move_toward(_muzzle.light_energy, 0.0, delta * 40.0)
+	if state == State.DEAD or not _net_seen:
+		return
+	var before := global_position
+	global_position = global_position.lerp(_net_pos, clampf(delta * 10.0, 0.0, 1.0))
+	rotation.y = lerp_angle(rotation.y, _net_yaw, clampf(delta * 10.0, 0.0, 1.0))
+	var speed := Vector2(global_position.x - before.x, global_position.z - before.z).length() / maxf(delta, 0.001)
+	if speed > 0.4:
+		_model.play_move(speed)
+	elif _model.current() != "gun_shot":
+		_model.play_idle()
+
+
+## Whether a bullet hitting at `pos` hit the head (the top of the body).
+func is_head_hit(pos: Vector3) -> bool:
+	return pos.y - global_position.y > (1.05 if crouching else 1.5)
 
 
 func _die() -> void:
