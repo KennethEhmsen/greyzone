@@ -49,19 +49,67 @@ const ORDERS: Array = [
 ## Kept for older callers: Mission 1's objectives.
 const ORDER: Array = [Goal.REACH_TREE_LINE, Goal.DESTROY_TRUCK, Goal.CLEAR_VILLAGE, Goal.RETURN_TO_TRENCH]
 
-## Which mission the next game runs (set by the main menu).
+## Which mission the next game runs (set by the main menu): an index into
+## Campaign.MISSIONS. Missions 1 and 2 are indices 0 and 1.
 static var selected := 0
 
+## The hand-coded mission this is (0, 1, 2), or -1 for a scripted mission
+## (scripts/missions/), whose MissionScript sets its objectives.
 var id := 0
+## Where it sits in Campaign.MISSIONS.
+var campaign_index := 0
 var index := 0
 var done := false
+## Scripted missions: the objective texts, in order.
+var texts: Array[String] = []
 
 
+## With no argument: the mission picked in the menu. With one: that
+## hand-coded mission (tests use Mission.new(1)).
 func _init(mission_id := -1) -> void:
-	id = selected if mission_id < 0 else mission_id
+	if mission_id >= 0:
+		id = mission_id
+		campaign_index = maxi(0, _campaign_index_of_builtin(mission_id))
+	else:
+		campaign_index = clampi(selected, 0, Campaign.count() - 1)
+		id = Campaign.builtin(campaign_index)
+
+
+static func _campaign_index_of_builtin(builtin_id: int) -> int:
+	for i in Campaign.count():
+		if Campaign.builtin(i) == builtin_id:
+			return i
+	return -1
+
+
+func is_scripted() -> bool:
+	return id < 0
+
+
+## The campaign entry (id, name, map, briefing...).
+func info() -> Dictionary:
+	return Campaign.MISSIONS[campaign_index]
+
+
+func title() -> String:
+	if id >= 0 and id < NAMES.size():
+		return NAMES[id]
+	return Campaign.title(campaign_index)
+
+
+func briefing() -> String:
+	if id >= 0 and id < BRIEFINGS.size():
+		return BRIEFINGS[id]
+	return info()["briefing"]
+
+
+func set_objectives(objective_texts: Array[String]) -> void:
+	texts = objective_texts
 
 
 func order() -> Array:
+	if is_scripted():
+		return range(texts.size())
 	return ORDERS[id]
 
 
@@ -70,7 +118,18 @@ func current() -> Goal:
 
 
 func current_text() -> String:
-	return "Mission complete" if done else "%d/%d  %s" % [index + 1, order().size(), TEXT[current()]]
+	if done:
+		return "Mission complete"
+	if is_scripted():
+		return "%d/%d  %s" % [index + 1, texts.size(), texts[mini(index, texts.size() - 1)]]
+	return "%d/%d  %s" % [index + 1, order().size(), TEXT[current()]]
+
+
+## Scripted missions: change the text of the objective shown now (for counts
+## like "2/4 marked"). The caller updates the HUD.
+func set_current_text(text: String) -> void:
+	if is_scripted() and index < texts.size():
+		texts[index] = text
 
 
 func advance() -> void:

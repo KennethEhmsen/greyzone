@@ -11,6 +11,7 @@ const FriendlyScene := preload("res://scenes/friendly.tscn")
 ## Your squad: [callsign, spot next to you in your local space (+Z behind)].
 const SQUAD := [["Wolf Three", Vector3(-3, 0, 3)], ["Wolf Four", Vector3(3, 0, 4)]]
 static var squad_enabled := true   ## tests that need a quiet field turn the squad off
+static var squad_size := 2          ## how many squad mates come along (picked in the lobby)
 const EnemyDroneScene := preload("res://scenes/enemy_drone.tscn")
 const FpvDroneScene := preload("res://scenes/fpv_drone.tscn")
 const HudScript := preload("res://scripts/hud.gd")
@@ -59,6 +60,13 @@ var _thermal_refresh := 0.0
 @export var first_enemy_drone_delay := 40.0
 
 var player: Player
+var score: Score
+var score_hud: ScoreHud
+var new_best := false
+var coop: CoopSync = null   ## set in online co-op games
+var downs := 0              ## co-op: times you went down and came back
+var _end_title := ""
+var catalog_index := 0   ## which MissionCatalog entry this is (scores are saved under its id)
 var hud: Hud
 var drone: FpvDrone = null
 var enemies_alive := 0
@@ -86,6 +94,8 @@ var truck: SupplyTruck
 var _drones_at_start := 0
 
 var _enemy_drone_timer := 0.0
+## Scripted missions (3 onwards): the mission's own script, or null.
+var director: MissionScript
 var _round_over := false
 
 var radio: Radio
@@ -104,8 +114,21 @@ func _ready() -> void:
 	GameSettings.ensure_loaded()
 	CraterGround.clear()
 	ThermalView.on = false
-	var mission_id := Mission.selected
-	var map_path: String = Mission.MAPS[mission_id] if mission_id < Mission.MAPS.size() else Mission.MAPS[0]
+	if Coop.active:
+		# Every machine builds the same mission from the same seed, so the
+		# enemies line up with the host's before the first update arrives.
+		seed(Coop.game_seed)
+		Mission.selected = Coop.mission_index
+		GameSettings.difficulty = Coop.difficulty
+		coop = CoopSync.new()
+		coop.main = self
+		add_child(coop)
+	director = _load_director(Mission.selected)
+	# The hand-coded mission (0, 1, 2), or -1 for a scripted one. A mission
+	# that isn't built yet falls back to Mission 1.
+	var mission_id := maxi(0, Campaign.builtin(clampi(Mission.selected, 0, Campaign.count() - 1))) if director == null else -1
+	catalog_index = Mission.selected
+	var map_path: String = Campaign.MISSIONS[Mission.selected]["map"] if director else (Mission.MAPS[mission_id] if mission_id < Mission.MAPS.size() else Mission.MAPS[0])
 	var map: Node = MapScene.instantiate() if map_path == MapScene.resource_path else (load(map_path) as PackedScene).instantiate()
 	add_child(map)
 	city = map as CityLevel
@@ -119,12 +142,14 @@ func _ready() -> void:
 	player.position = PLAYER_SPAWN
 	if city:
 		player.transform = city.player_spawn()
+	if coop:
+		player.position += Coop.SPAWN_OFFSETS[clampi(Coop.players.get(multiplayer.get_unique_id(), {}).get("slot", 0), 0, Coop.SPAWN_OFFSETS.size() - 1)]
 	add_child(player)
 	player.died.connect(_on_player_died)
 	player.damaged.connect(_on_player_damaged)
 
-	if squad_enabled:
-		for m: Array in SQUAD:
+	if squad_enabled and coop == null:   # in co-op your squad is the other players
+		for m: Array in SQUAD.slice(0, clampi(squad_size, 0, SQUAD.size())):
 			var f: Friendly = FriendlyScene.instantiate()
 			f.callsign = m[0]
 			f.slot_offset = m[1]
@@ -138,9 +163,9 @@ func _ready() -> void:
 	for sp: Array in (SPECIAL_SPAWNS if mission_id == 0 else []):
 		spawn_enemy(sp[1], sp[0])
 
-	var civilians := CIVILIAN_SPAWNS
+	var civilians: Array = CIVILIAN_SPAWNS if director == null or director.farmland_civilians else []
 	var armour: Array = ARMOUR_SPAWNS if mission_id == 0 else []
-	if city:
+	if city and mission_id == 2:   # Tower Block; scripted city missions place their own
 		civilians = []
 		armour = []
 		for m in city.markers("enemy_spawn"):
@@ -173,19 +198,38 @@ func _ready() -> void:
 		vehicle.position = v[1]
 		vehicle.rotation.y = v[2]
 		add_child(vehicle)
+		_register(vehicle)
 		if city and vehicle.kind == ArmouredVehicle.Kind.IFV:
 			ifv = vehicle
 		vehicle.destroyed.connect(func() -> void:
+			_net_destroyed(vehicle)
 			armour_destroyed += 1
+			score.add_armour()
 			hud.show_message("Enemy armour destroyed", 2.5))
 
 	truck = get_tree().get_first_node_in_group("objective_truck") as SupplyTruck
+	if truck:
+		_register(truck)
+		truck.destroyed.connect(func() -> void: _net_destroyed(truck))
+	Loadout.apply(self)
 	_drones_at_start = drones_left
 
-	mission = Mission.new(mission_id)
+	score = Score.new()
+	score.difficulty = GameSettings.difficulty
+	score.par_time = float(MissionCatalog.mission(catalog_index)["par_time"])
+	score_hud = ScoreHud.new()
+	add_child(score_hud)
+	score.changed.connect(score_hud.show_score)
+
+	mission = Mission.new(mission_id) if director == null else Mission.new()
+	if director:
+		mission.set_objectives(director.objectives)
 	add_child(mission)
 	mission.objective_changed.connect(_on_objective_changed)
 	mission.completed.connect(_on_mission_completed)
+	if coop:
+		for w in player.guns():
+			w.fired.connect(coop.local_fired)
 	hud.set_objective(mission.current_text())
 
 	hud.resume_pressed.connect(func() -> void: set_paused(false))
@@ -195,14 +239,19 @@ func _ready() -> void:
 	_save_checkpoint.call_deferred()
 	weather = Weather.new()
 	add_child(weather)
-	weather.setup(self, Weather.resolve(GameSettings.weather), mission_id == 1)
+	if director:
+		weather.setup_for_mission(self, mission.info())
+	else:
+		weather.setup(self, Weather.resolve(GameSettings.weather), mission_id == 1)
 
 	radio = Radio.new()
 	radio.process_mode = Node.PROCESS_MODE_ALWAYS   # the sign-off plays over the results screen
 	add_child(radio)
 	radio.message_started.connect(func(_id: String, text: String) -> void: hud.show_radio(text))
 	radio.message_finished.connect(func(_id: String) -> void: hud.show_radio(""))
-	get_tree().create_timer(2.0, false).timeout.connect(func() -> void: radio.say("start"))
+	if director:
+		radio.custom = director.radio_lines
+	get_tree().create_timer(2.0, false).timeout.connect(func() -> void: radio.say(director.intro_line if director else "start"))
 
 	_wind = AudioStreamPlayer.new()
 	_wind.stream = Sounds.looped(Sounds.AMBIENCE_WIND)
@@ -218,13 +267,15 @@ func _ready() -> void:
 	get_tree().create_timer(0.5, false).timeout.connect(func() -> void: TacticalMap.capture(self))
 
 	_enemy_drone_timer = first_enemy_drone_delay
+	if director:
+		director.start()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	var k := KeyBindings.hint
 	hud.show_message("%s scope   %s binoculars   %s prone   %s bandage   %s map   %s reload   %s/%s/%s rifle/launcher/sniper   %s grenade   %s FPV drone   Esc pause" % [
 			k.call("aim"), k.call("binoculars"), k.call("prone"), k.call("bandage"), k.call("map"), k.call("reload"),
 			k.call("weapon_rifle"), k.call("weapon_launcher"), k.call("weapon_sniper"), k.call("grenade"), k.call("toggle_drone")], 7.0)
 	get_tree().create_timer(8.0, false).timeout.connect(func() -> void:
-		hud.show_message(Mission.BRIEFINGS[mission_id] if mission_id > 0 else "Civilians are still in the village. Check your target: hitting one fails the mission.", 6.0))
+		hud.show_message(mission.briefing() if mission.campaign_index > 0 else "Civilians are still in the village. Check your target: hitting one fails the mission.", 6.0))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -243,18 +294,24 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func set_paused(on: bool) -> void:
-	get_tree().paused = on
+	get_tree().paused = on and coop == null   # co-op games keep running behind the menu
 	hud.show_pause(on)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if on else Input.MOUSE_MODE_CAPTURED
 
 
 func restart() -> void:
 	get_tree().paused = false
+	if coop:
+		quit_to_menu()   # the host starts the next one from the co-op lobby
+		return
 	get_tree().reload_current_scene()
 
 
 func quit_to_menu() -> void:
 	get_tree().paused = false
+	if Coop.active:
+		get_tree().change_scene_to_file(CoopLobby.SCENE)
+		return
 	get_tree().change_scene_to_file(MENU_SCENE)
 
 
@@ -301,11 +358,15 @@ func _process(delta: float) -> void:
 
 	if not _round_over:
 		elapsed += delta
-		if mission.id == 1:
+		var runs_world := not Coop.is_client()   # a joined player follows the host
+		if mission.id == 1 and runs_world:
 			_update_waves(delta)
-		_check_objective()
+		if director and runs_world:
+			director.tick(delta)
+		if runs_world:
+			_check_objective()
 		_enemy_drone_timer -= delta
-		if _enemy_drone_timer <= 0.0:
+		if _enemy_drone_timer <= 0.0 and runs_world and (director == null or director.enemy_drones):
 			_enemy_drone_timer = randf_range(45.0, 75.0)
 			spawn_enemy_drone()
 			radio.say("drone_warning")
@@ -313,7 +374,8 @@ func _process(delta: float) -> void:
 		if _contact_check <= 0.0 and not _contact_reported:
 			_contact_check = 0.5
 			_check_contact()
-		_update_mortars(delta)
+		if runs_world:
+			_update_mortars(delta)
 		_artillery_timer -= delta
 		if _artillery_timer <= 0.0:
 			_artillery_timer = randf_range(15.0, 35.0)
@@ -363,6 +425,20 @@ func spawn_enemy_drone(at: Variant = null) -> EnemyDrone:
 	return d
 
 
+## The MissionScript for campaign mission `index`, or null for the
+## hand-coded missions (and for ones not built yet).
+func _load_director(index: int) -> MissionScript:
+	index = clampi(index, 0, Campaign.count() - 1)
+	if Campaign.builtin(index) >= 0 or not Campaign.available(index):
+		return null
+	var d: MissionScript = load(Campaign.MISSIONS[index]["script"]).new()
+	d.name = "MissionScript"
+	d.main = self
+	add_child(d)
+	d.setup(self)
+	return d
+
+
 func _on_drone_ended(reason: String) -> void:
 	if reason == "recovered":
 		bombers_left += 1
@@ -401,6 +477,8 @@ func _incoming_grenade() -> Variant:
 func objective_position() -> Variant:
 	if mission == null or mission.done:
 		return null
+	if director:
+		return director.objective_position(mission.index)
 	match mission.current():
 		Mission.Goal.REACH_TREE_LINE:
 			return Vector3(clampf(player.global_position.x, -30.0, 30.0), 0.0, -40.0)
@@ -450,6 +528,8 @@ func _check_objective() -> void:
 
 
 func _objective_met(goal: Mission.Goal) -> bool:
+	if director:
+		return director.objective_met(mission.index)
 	match goal:
 		Mission.Goal.REACH_TREE_LINE:
 			return player.global_position.z < -36.0
@@ -510,9 +590,15 @@ func _nearest_tagged(tag: String, fallback: Variant) -> Variant:
 
 
 func _on_objective_changed(text: String) -> void:
+	score.add_objective()
+	if coop:
+		coop.objective_reached(mission.index)
 	hud.set_objective(text)
 	_save_checkpoint()
 	hud.show_message("New objective", 2.0)
+	if director:
+		director.on_objective(mission.index)
+		return
 	match mission.current():
 		Mission.Goal.DESTROY_TRUCK:
 			radio.say("truck")
@@ -538,7 +624,10 @@ func _update_waves(delta: float) -> void:
 		hud.show_message("Next wave in %d s" % ceili(_wave_timer), 2.0)
 	if _wave_timer <= 0.0:
 		_wave_timer = WAVE_BREAK
-		send_wave()
+		if coop:
+			coop.start_wave()   # the same wave on every machine
+		else:
+			send_wave()
 
 
 ## Mission 2: riflemen come out of the village and push for the trench. The
@@ -571,8 +660,11 @@ func send_wave() -> void:
 		ifv.rotation.y = PI   # facing south, at the trench
 		ifv.advance_to = Vector3(0, 0, -6)
 		add_child(ifv)
+		_register(ifv)
 		ifv.destroyed.connect(func() -> void:
+			_net_destroyed(ifv)
 			armour_destroyed += 1
+			score.add_armour()
 			hud.show_message("IFV destroyed", 2.5))
 		hud.show_message("Wave 3: infantry and an IFV coming down the track. Stop it!", 4.0)
 	else:
@@ -594,7 +686,8 @@ func spawn_enemy(at: Vector3, role: Enemy.Role = Enemy.Role.RIFLEMAN, assault: V
 	if assault is Vector3:
 		enemy.assault_point = assault
 	add_child(enemy)
-	enemy.killed.connect(_on_enemy_killed)
+	_register(enemy)
+	enemy.killed.connect(_on_enemy_killed.bind(enemy))
 	enemies_alive += 1
 	enemies_total += 1
 	return enemy
@@ -676,37 +769,113 @@ func _distant_artillery() -> void:
 
 
 func _on_mission_completed() -> void:
-	radio.say("home")
+	score.add_objective()   # the last objective
+	if coop:
+		coop.objective_reached(mission.order().size())
+	radio.say(director.outro_line if director else "home")
 	_end_round("MISSION COMPLETE")
 
 
-func _on_enemy_killed() -> void:
+func _on_enemy_killed(enemy: Enemy = null) -> void:
 	enemies_alive -= 1
 	kills += 1
+	if enemy == null:
+		return
+	_net_destroyed(enemy)
+	if enemy.killed_by is RemoteSoldier and coop:
+		coop.award_kill((enemy.killed_by as RemoteSoldier).peer_id, enemy.killed_by_headshot, enemy.role != Enemy.Role.RIFLEMAN)
+		return
+	match Score.credit_for(enemy.killed_by):
+		Score.Credit.PLAYER:
+			score.add_kill(enemy.killed_by_headshot, enemy.role != Enemy.Role.RIFLEMAN)
+		Score.Credit.SQUAD:
+			score.add_squad_kill()
 
 
 ## Civilians are never targets: if the player hurts one, the mission fails.
 func _on_civilian_harmed(by_player: bool) -> void:
 	civilians_harmed += 1
 	if by_player:
-		_end_round("MISSION FAILED: CIVILIAN HIT")
+		if Coop.is_client():
+			coop.report_failure("MISSION FAILED: CIVILIAN HIT")
+		else:
+			_end_round("MISSION FAILED: CIVILIAN HIT")
 
 
 func _on_player_died() -> void:
 	if drone:
 		drone.abandon("operator down")
+	if coop:
+		# Co-op: the mission goes on; you're back at the checkpoint shortly.
+		downs += 1
+		hud.show_message("You're down. Back at the checkpoint in %d s" % int(CoopSync.DOWN_TIME), CoopSync.DOWN_TIME)
+		get_tree().create_timer(CoopSync.DOWN_TIME, false).timeout.connect(func() -> void:
+			if not _round_over and player.is_dead:
+				player.respawn(_checkpoint, _checkpoint_kit))
+		return
 	_end_round("KILLED IN ACTION")
+
+
+## Ends the mission (also called by the host in co-op).
+func end_round(title: String) -> void:
+	_end_round(title)
 
 
 func _end_round(title: String) -> void:
 	if _round_over:
 		return
 	_round_over = true
+	_end_title = title
+	if coop:
+		coop.end_round(title)
 	hud.set_objective(mission.current_text())
-	var can_continue := player.is_dead and continues_left > 0 and not mission.done
-	hud.show_end_screen(title, stats_text(), continues_left if can_continue else 0)
+	finish_score()
+	new_best = ScoreBoard.record(MissionCatalog.id_of(catalog_index), score)
+	refresh_end_screen()
+	if coop:
+		coop.share_score(score)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## The results screen: stats, your score and, in co-op, the team's.
+func refresh_end_screen() -> void:
+	if not _round_over:
+		return
+	var can_continue := player.is_dead and continues_left > 0 and not mission.done and coop == null
+	var text := stats_text() + "\n\n" + score.summary_text(new_best)
+	if coop and coop.team_text() != "":
+		text += "\n\n" + coop.team_text()
+	hud.show_end_screen(_end_title, text, continues_left if can_continue else 0)
+
+
+func _register(node: Node) -> void:
+	if coop:
+		coop.register(node)
+
+
+func _net_destroyed(node: Node) -> void:
+	if coop:
+		coop.node_destroyed(node)
+
+
+## Fills in the end-of-mission facts: accuracy, time, who's still alive.
+func finish_score() -> void:
+	score.completed = mission.done
+	score.shots = 0
+	score.hits = 0
+	for w in player.guns():
+		score.shots += w.shots_fired
+		score.hits += w.hits
+	score.elapsed = elapsed
+	score.civilians_total = get_tree().get_nodes_in_group("civilian").size() + civilians_harmed
+	score.civilians_harmed = civilians_harmed
+	score.squad_total = squad.size()
+	score.squad_alive = squad.filter(func(f: Friendly) -> bool: return is_instance_valid(f) and f.state != Friendly.State.DEAD).size()
+	score.checkpoints_used = CONTINUES - continues_left + downs
+	score.enemies_total = maxi(enemies_total, int(MissionCatalog.mission(catalog_index)["enemies"]))
+	score.armour_total = ARMOUR_SPAWNS.size() if mission.id == 0 else 1
+	score.objectives_total = mission.order().size()
 
 
 func stats_text() -> String:
@@ -716,8 +885,8 @@ func stats_text() -> String:
 		shots += w.shots_fired
 		hits += w.hits
 	var accuracy := 0.0 if shots == 0 else 100.0 * hits / shots
-	var armour := armour_total
+	var armour := director.armour_total if director else armour_total
 	return "%s\nTime %d:%02d    Kills %d/%d    Armour %d/%d    Accuracy %d%%    Drones used %d\nObjectives %d/%d    Checkpoints used %d" % [
-		Mission.NAMES[mission.id], int(elapsed) / 60, int(elapsed) % 60, kills, enemies_total, armour_destroyed, armour, roundi(accuracy),
+		mission.title(), int(elapsed) / 60, int(elapsed) % 60, kills, enemies_total, armour_destroyed, armour, roundi(accuracy),
 		_drones_at_start - drones_left, mission.index if not mission.done else mission.order().size(), mission.order().size(),
 		CONTINUES - continues_left]

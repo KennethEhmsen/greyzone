@@ -93,6 +93,7 @@ var prone := false       ## Z / D-pad down: lie down and stay down
 @onready var rifle: Weapon = $Head/Camera/Weapon
 @onready var weapon: Weapon = rifle
 var sniper: Weapon
+var has_sniper := true   ## false when the lobby loadout leaves it behind
 @onready var _collider: CollisionShape3D = $Collision
 var _shape: CapsuleShape3D
 var _recoil_to_recover := 0.0
@@ -430,7 +431,7 @@ func start_bandage() -> bool:
 	# A downed squad mate right here comes first: patch him up instead.
 	_patient = null
 	for f in get_tree().get_nodes_in_group("friendly"):
-		if f.call("is_down") and global_position.distance_to((f as Node3D).global_position) < 2.5:
+		if f.call("is_down") and f.get("needs_medic") != true and global_position.distance_to((f as Node3D).global_position) < 2.5:
 			_patient = f
 			break
 	if _patient == null and health >= max_health:
@@ -543,6 +544,8 @@ func _add_hands(gun: Weapon, right_hand: Vector3, left_hand: Vector3) -> void:
 func select(new_slot: Slot) -> void:
 	if new_slot == Slot.LAUNCHER and launcher.total() <= 0:
 		return
+	if new_slot == Slot.SNIPER and not has_sniper:
+		return
 	slot = new_slot
 	if slot != Slot.LAUNCHER:
 		weapon = sniper if slot == Slot.SNIPER else rifle
@@ -555,7 +558,10 @@ func select(new_slot: Slot) -> void:
 func next_weapon() -> void:
 	match slot:
 		Slot.RIFLE:
-			select(Slot.SNIPER)
+			if has_sniper:
+				select(Slot.SNIPER)
+			elif launcher.total() > 0:
+				select(Slot.LAUNCHER)
 		Slot.SNIPER:
 			select(Slot.LAUNCHER if launcher.total() > 0 else Slot.RIFLE)
 		_:

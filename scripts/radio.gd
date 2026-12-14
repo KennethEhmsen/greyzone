@@ -27,6 +27,8 @@ const LINES := {
 const TEXT_ONLY_SECONDS := 3.5
 const MAX_QUEUE := 3
 
+## Extra lines for the current mission (id -> subtitle), set by its MissionScript.
+var custom := {}
 var _queue: Array[String] = []
 var _busy := false
 var _voice: AudioStreamPlayer
@@ -49,7 +51,7 @@ func _ready() -> void:
 ## Queues a message by its id in LINES. Repeats of the message already
 ## playing or waiting are dropped, and so is anything past a short queue.
 func say(id: String) -> void:
-	if not LINES.has(id) or id == _current or id in _queue or _queue.size() >= MAX_QUEUE:
+	if not (LINES.has(id) or custom.has(id)) or id == _current or id in _queue or _queue.size() >= MAX_QUEUE:
 		return
 	_queue.append(id)
 	if not _busy:
@@ -79,7 +81,7 @@ func _play_next() -> void:
 		return
 	_busy = true
 	_current = _queue.pop_front()
-	var text: String = LINES[_current]
+	var text: String = LINES[_current] if LINES.has(_current) else custom[_current]
 	message_started.emit(_current, text)
 	Sounds.play_2d(self, Sounds.RADIO_ON, -8.0, 0.0)
 	_static.play()

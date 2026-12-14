@@ -4,7 +4,7 @@ extends RefCounted
 ## vehicles, enemy drones) get a glowing overlay material so they burn
 ## through the grey, cold picture that Hud's thermal filter makes of the rest.
 
-const HOT_GROUPS: Array[String] = ["enemy", "friendly", "civilian", "enemy_vehicle", "enemy_drone"]
+const HOT_GROUPS: Array[String] = ["enemy", "friendly", "civilian", "enemy_vehicle", "friendly_vehicle", "enemy_drone"]
 
 static var on := false
 static var _hot: StandardMaterial3D

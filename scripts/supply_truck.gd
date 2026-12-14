@@ -68,6 +68,8 @@ func _add_mesh(mesh: Mesh, pos: Vector3, mat: String, rot: Vector3) -> void:
 
 
 func damage(_amount: float, source: Node = null) -> void:
+	if Coop.forward_damage(self, _amount, source):
+		return
 	if is_destroyed or source == null or not (source.is_in_group("player_drone") or source.is_in_group("player_rocket")):
 		return
 	is_destroyed = true

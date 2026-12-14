@@ -30,13 +30,16 @@ func _run() -> void:
 	if not InputMap.has_action("fire"):
 		root.add_child(load("res://scripts/input_setup.gd").new())
 
-	# Mission select.
-	var menu: Control = load("res://scenes/menu.tscn").instantiate()
+	# Mission select (in the lobby).
+	ScoreBoard.path = "user://test_scores_campaign.cfg"
+	ScoreBoard.clear()
+	ScoreBoard.set_unlock_all(true)
+	var menu: Control = load("res://scenes/lobby.tscn").instantiate()
 	root.add_child(menu)
 	await _frames(2)
 	var buttons := menu.find_children("*", "Button", true, false)
-	var m2: Button = buttons.filter(func(b: Button) -> bool: return b.text == Mission.NAMES[1])[0]
-	_check(m2 != null, "the main menu has a button for Mission 2")
+	var m2: Array = buttons.filter(func(b: Button) -> bool: return MissionCatalog.mission(1)["name"] in b.text)
+	_check(not m2.is_empty(), "the lobby lists Mission 2")
 	menu.queue_free()
 	await _frames(2)
 
