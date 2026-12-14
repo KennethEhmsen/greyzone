@@ -1,6 +1,15 @@
 class_name Effects
 extends RefCounted
 ## Shared one-shot effects: explosions with area damage, and bullet impact marks.
+##
+## When the PYROLUX Lite addon is in addons/pyrolux_fx, explosions and burning
+## wrecks use its shader effects (fireball, smoke, sparks, debris, shock ring,
+## scorch mark). Without it, a simple fireball and burn mark stand in.
+
+const PYRO_EXPLOSION := "res://addons/pyrolux_fx/nodes_3d/pyrolux_explosion_3d.gd"
+const PYRO_FIRE := "res://addons/pyrolux_fx/nodes_3d/pyrolux_fire_3d.gd"
+## Set false to force the simple built-in effects.
+static var use_pyrolux := true
 
 
 ## Damages every node in the "damageable" group within `radius`, with linear
@@ -30,11 +39,73 @@ static func explode(world: Node3D, pos: Vector3, radius: float, damage: float, s
 	if destruction > 0.0:
 		# Walls only give way close to the blast; people get hurt much further out.
 		Destruction.blast(world, pos, radius * 0.5, destruction)
-	_flash(world, pos, radius)
-	_scorch(world, pos, radius)
 	var big := destruction >= 250.0 or damage >= 300.0
+	if has_pyrolux():
+		_pyrolux_blast(world, pos, radius, big)
+	else:
+		_flash(world, pos, radius)
+		_scorch(world, pos, radius)
 	var boom: AudioStream = (Sounds.EXPLOSIONS_BIG if big else Sounds.EXPLOSIONS_SMALL).pick_random()
 	Sounds.play_3d(world, boom, pos, (10.0 if big else 8.0) if radius > 3.0 else -4.0, 0.08, 900.0)
+
+
+static func has_pyrolux() -> bool:
+	return use_pyrolux and ResourceLoader.exists(PYRO_EXPLOSION)
+
+
+## A PYROLUX explosion sized to the blast. Close to the ground it throws up
+## dust and leaves a scorch mark; higher up (a drone shot down) it's an air burst.
+static func _pyrolux_blast(world: Node3D, pos: Vector3, radius: float, big: bool) -> Node3D:
+	var fx: Node3D = load(PYRO_EXPLOSION).new()
+	var space := world.get_world_3d().direct_space_state
+	var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(pos + Vector3.UP * 0.3, pos + Vector3.DOWN * 1.5))
+	fx.set("style", 0 if not ground.is_empty() else 1)   # GROUND or AIR
+	fx.set("radius", clampf(radius * (0.26 if big else 0.16), 0.4, 3.5))
+	fx.set("fireball", 40 if big else 26)
+	fx.set("smoke", 36 if big else 22)
+	fx.set("smoke_time", 7.0 if big else 3.5)
+	fx.set("sparks", 70 if big else 45)
+	fx.set("debris", 30 if big else 18)
+	fx.set("scorch_time", 60.0)
+	fx.set("light_energy", 14.0 if big else 9.0)
+	fx.set("light_range", radius * 3.0)
+	fx.set("autoplay", false)
+	fx.set("free_when_done", true)
+	fx.name = "Explosion"
+	world.add_child(fx)
+	fx.call("explode_at", pos if ground.is_empty() else ground["position"])
+	return fx
+
+
+## Sets `parent` on fire: flames, embers and a column of black smoke at
+## `offset` (local), about `size` metres across. Burns for `seconds`, then
+## dies down; 0 burns until the parent is freed. Returns null without PYROLUX.
+static func burn(parent: Node3D, offset: Vector3, size: float, seconds := 90.0) -> Node3D:
+	if not (use_pyrolux and ResourceLoader.exists(PYRO_FIRE)):
+		return null
+	var fire: Node3D = load(PYRO_FIRE).new()
+	fire.set("size", Vector3(size, 0.2, size * 0.7))
+	fire.set("flame_height", size * 0.8)
+	fire.set("flame_width", size * 0.35)
+	fire.set("tongues", 10)
+	fire.set("puffs", 50)
+	fire.set("embers", 30)
+	fire.set("ember_height", size * 2.5)
+	fire.set("smoke", 40)
+	fire.set("smoke_height", 14.0)
+	fire.set("smoke_opacity", 0.7)
+	fire.set("light_energy", 3.5)
+	fire.set("light_range", size * 4.0)
+	fire.set("fade_time", 2.0)
+	fire.name = "Fire"
+	parent.add_child(fire)
+	fire.position = offset
+	if seconds > 0.0:
+		fire.set("free_when_done", true)
+		parent.get_tree().create_timer(seconds, false).timeout.connect(func():
+			if is_instance_valid(fire):
+				fire.call("extinguish"))
+	return fire
 
 
 ## A dark burn mark on the ground under the blast. Removed after a minute.
