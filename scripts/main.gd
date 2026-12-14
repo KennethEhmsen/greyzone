@@ -63,6 +63,9 @@ var player: Player
 var score: Score
 var score_hud: ScoreHud
 var new_best := false
+var coop: CoopSync = null   ## set in online co-op games
+var downs := 0              ## co-op: times you went down and came back
+var _end_title := ""
 var catalog_index := 0   ## which MissionCatalog entry this is (scores are saved under its id)
 var hud: Hud
 var drone: FpvDrone = null
@@ -106,6 +109,15 @@ func _ready() -> void:
 	GameSettings.ensure_loaded()
 	CraterGround.clear()
 	ThermalView.on = false
+	if Coop.active:
+		# Every machine builds the same mission from the same seed, so the
+		# enemies line up with the host's before the first update arrives.
+		seed(Coop.game_seed)
+		Mission.selected = Coop.mission_index
+		GameSettings.difficulty = Coop.difficulty
+		coop = CoopSync.new()
+		coop.main = self
+		add_child(coop)
 	add_child(MapScene.instantiate())
 
 	hud = HudScript.new()
@@ -113,11 +125,13 @@ func _ready() -> void:
 
 	player = PlayerScene.instantiate()
 	player.position = PLAYER_SPAWN
+	if coop:
+		player.position += Coop.SPAWN_OFFSETS[clampi(Coop.players.get(multiplayer.get_unique_id(), {}).get("slot", 0), 0, Coop.SPAWN_OFFSETS.size() - 1)]
 	add_child(player)
 	player.died.connect(_on_player_died)
 	player.damaged.connect(_on_player_damaged)
 
-	if squad_enabled:
+	if squad_enabled and coop == null:   # in co-op your squad is the other players
 		for m: Array in SQUAD.slice(0, clampi(squad_size, 0, SQUAD.size())):
 			var f: Friendly = FriendlyScene.instantiate()
 			f.callsign = m[0]
@@ -149,12 +163,17 @@ func _ready() -> void:
 		vehicle.position = v[1]
 		vehicle.rotation.y = v[2]
 		add_child(vehicle)
+		_register(vehicle)
 		vehicle.destroyed.connect(func() -> void:
+			_net_destroyed(vehicle)
 			armour_destroyed += 1
 			score.add_armour()
 			hud.show_message("Enemy armour destroyed", 2.5))
 
 	truck = get_tree().get_first_node_in_group("objective_truck") as SupplyTruck
+	if truck:
+		_register(truck)
+		truck.destroyed.connect(func() -> void: _net_destroyed(truck))
 	Loadout.apply(self)
 	_drones_at_start = drones_left
 
@@ -169,6 +188,9 @@ func _ready() -> void:
 	add_child(mission)
 	mission.objective_changed.connect(_on_objective_changed)
 	mission.completed.connect(_on_mission_completed)
+	if coop:
+		for w in player.guns():
+			w.fired.connect(coop.local_fired)
 	hud.set_objective(mission.current_text())
 
 	hud.resume_pressed.connect(func() -> void: set_paused(false))
@@ -223,18 +245,24 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func set_paused(on: bool) -> void:
-	get_tree().paused = on
+	get_tree().paused = on and coop == null   # co-op games keep running behind the menu
 	hud.show_pause(on)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if on else Input.MOUSE_MODE_CAPTURED
 
 
 func restart() -> void:
 	get_tree().paused = false
+	if coop:
+		quit_to_menu()   # the host starts the next one from the co-op lobby
+		return
 	get_tree().reload_current_scene()
 
 
 func quit_to_menu() -> void:
 	get_tree().paused = false
+	if Coop.active:
+		get_tree().change_scene_to_file(CoopLobby.SCENE)
+		return
 	get_tree().change_scene_to_file(MENU_SCENE)
 
 
@@ -278,11 +306,13 @@ func _process(delta: float) -> void:
 
 	if not _round_over:
 		elapsed += delta
-		if mission.id == 1:
+		var runs_world := not Coop.is_client()   # a joined player follows the host
+		if mission.id == 1 and runs_world:
 			_update_waves(delta)
-		_check_objective()
+		if runs_world:
+			_check_objective()
 		_enemy_drone_timer -= delta
-		if _enemy_drone_timer <= 0.0:
+		if _enemy_drone_timer <= 0.0 and runs_world:
 			_enemy_drone_timer = randf_range(45.0, 75.0)
 			spawn_enemy_drone()
 			radio.say("drone_warning")
@@ -290,7 +320,8 @@ func _process(delta: float) -> void:
 		if _contact_check <= 0.0 and not _contact_reported:
 			_contact_check = 0.5
 			_check_contact()
-		_update_mortars(delta)
+		if runs_world:
+			_update_mortars(delta)
 		_artillery_timer -= delta
 		if _artillery_timer <= 0.0:
 			_artillery_timer = randf_range(15.0, 35.0)
@@ -432,6 +463,8 @@ func _objective_met(goal: Mission.Goal) -> bool:
 
 func _on_objective_changed(text: String) -> void:
 	score.add_objective()
+	if coop:
+		coop.objective_reached(mission.index)
 	hud.set_objective(text)
 	_save_checkpoint()
 	hud.show_message("New objective", 2.0)
@@ -460,7 +493,10 @@ func _update_waves(delta: float) -> void:
 		hud.show_message("Next wave in %d s" % ceili(_wave_timer), 2.0)
 	if _wave_timer <= 0.0:
 		_wave_timer = WAVE_BREAK
-		send_wave()
+		if coop:
+			coop.start_wave()   # the same wave on every machine
+		else:
+			send_wave()
 
 
 ## Mission 2: riflemen come out of the village and push for the trench. The
@@ -493,7 +529,9 @@ func send_wave() -> void:
 		ifv.rotation.y = PI   # facing south, at the trench
 		ifv.advance_to = Vector3(0, 0, -6)
 		add_child(ifv)
+		_register(ifv)
 		ifv.destroyed.connect(func() -> void:
+			_net_destroyed(ifv)
 			armour_destroyed += 1
 			score.add_armour()
 			hud.show_message("IFV destroyed", 2.5))
@@ -514,6 +552,7 @@ func spawn_enemy(at: Vector3, role: Enemy.Role = Enemy.Role.RIFLEMAN, assault: V
 	if assault is Vector3:
 		enemy.assault_point = assault
 	add_child(enemy)
+	_register(enemy)
 	enemy.killed.connect(_on_enemy_killed.bind(enemy))
 	enemies_alive += 1
 	enemies_total += 1
@@ -597,6 +636,8 @@ func _distant_artillery() -> void:
 
 func _on_mission_completed() -> void:
 	score.add_objective()   # the last objective
+	if coop:
+		coop.objective_reached(mission.order().size())
 	radio.say("home")
 	_end_round("MISSION COMPLETE")
 
@@ -605,6 +646,10 @@ func _on_enemy_killed(enemy: Enemy = null) -> void:
 	enemies_alive -= 1
 	kills += 1
 	if enemy == null:
+		return
+	_net_destroyed(enemy)
+	if enemy.killed_by is RemoteSoldier and coop:
+		coop.award_kill((enemy.killed_by as RemoteSoldier).peer_id, enemy.killed_by_headshot, enemy.role != Enemy.Role.RIFLEMAN)
 		return
 	match Score.credit_for(enemy.killed_by):
 		Score.Credit.PLAYER:
@@ -617,26 +662,67 @@ func _on_enemy_killed(enemy: Enemy = null) -> void:
 func _on_civilian_harmed(by_player: bool) -> void:
 	civilians_harmed += 1
 	if by_player:
-		_end_round("MISSION FAILED: CIVILIAN HIT")
+		if Coop.is_client():
+			coop.report_failure("MISSION FAILED: CIVILIAN HIT")
+		else:
+			_end_round("MISSION FAILED: CIVILIAN HIT")
 
 
 func _on_player_died() -> void:
 	if drone:
 		drone.abandon("operator down")
+	if coop:
+		# Co-op: the mission goes on; you're back at the checkpoint shortly.
+		downs += 1
+		hud.show_message("You're down. Back at the checkpoint in %d s" % int(CoopSync.DOWN_TIME), CoopSync.DOWN_TIME)
+		get_tree().create_timer(CoopSync.DOWN_TIME, false).timeout.connect(func() -> void:
+			if not _round_over and player.is_dead:
+				player.respawn(_checkpoint, _checkpoint_kit))
+		return
 	_end_round("KILLED IN ACTION")
+
+
+## Ends the mission (also called by the host in co-op).
+func end_round(title: String) -> void:
+	_end_round(title)
 
 
 func _end_round(title: String) -> void:
 	if _round_over:
 		return
 	_round_over = true
+	_end_title = title
+	if coop:
+		coop.end_round(title)
 	hud.set_objective(mission.current_text())
-	var can_continue := player.is_dead and continues_left > 0 and not mission.done
 	finish_score()
 	new_best = ScoreBoard.record(MissionCatalog.id_of(catalog_index), score)
-	hud.show_end_screen(title, stats_text() + "\n\n" + score.summary_text(new_best), continues_left if can_continue else 0)
+	refresh_end_screen()
+	if coop:
+		coop.share_score(score)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## The results screen: stats, your score and, in co-op, the team's.
+func refresh_end_screen() -> void:
+	if not _round_over:
+		return
+	var can_continue := player.is_dead and continues_left > 0 and not mission.done and coop == null
+	var text := stats_text() + "\n\n" + score.summary_text(new_best)
+	if coop and coop.team_text() != "":
+		text += "\n\n" + coop.team_text()
+	hud.show_end_screen(_end_title, text, continues_left if can_continue else 0)
+
+
+func _register(node: Node) -> void:
+	if coop:
+		coop.register(node)
+
+
+func _net_destroyed(node: Node) -> void:
+	if coop:
+		coop.node_destroyed(node)
 
 
 ## Fills in the end-of-mission facts: accuracy, time, who's still alive.
@@ -652,7 +738,7 @@ func finish_score() -> void:
 	score.civilians_harmed = civilians_harmed
 	score.squad_total = squad.size()
 	score.squad_alive = squad.filter(func(f: Friendly) -> bool: return is_instance_valid(f) and f.state != Friendly.State.DEAD).size()
-	score.checkpoints_used = CONTINUES - continues_left
+	score.checkpoints_used = CONTINUES - continues_left + downs
 	score.enemies_total = maxi(enemies_total, int(MissionCatalog.mission(catalog_index)["enemies"]))
 	score.armour_total = ARMOUR_SPAWNS.size() if mission.id == 0 else 1
 	score.objectives_total = mission.order().size()

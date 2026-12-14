@@ -1,5 +1,5 @@
 extends Control
-## Main menu: Play opens the mission lobby; settings; quit.
+## Main menu: Play opens the mission lobby, Co-op the online lobby; settings; quit.
 
 const GAME_SCENE := "res://scenes/main.tscn"
 const LOBBY_SCENE := "res://scenes/lobby.tscn"
@@ -40,6 +40,7 @@ func _ready() -> void:
 	_buttons.add_theme_constant_override("separation", 10)
 	column.add_child(_buttons)
 	var start := _button("Play", open_lobby)
+	_button("Co-op", func() -> void: get_tree().change_scene_to_file(CoopLobby.SCENE))
 	_button("Settings", _open_settings)
 	_button("Quit", func() -> void: get_tree().quit())
 
@@ -69,7 +70,7 @@ func _open_settings() -> void:
 
 func _on_settings_closed() -> void:
 	_buttons.visible = true
-	(_buttons.get_child(1) as Button).grab_focus()
+	(_buttons.get_child(2) as Button).grab_focus()
 
 
 func open_lobby() -> void:
