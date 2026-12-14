@@ -7,6 +7,9 @@ extends Level
 
 ## Where the player starts unless the mission says otherwise.
 var player_start := RiverLayout.START + Vector3.UP * 0.6
+## What the map screen's aerial photo covers (square), and the aid post marker.
+var map_area := Rect2(-170, -270, 340, 340)
+var aid_post := RiverLayout.START + Vector3(0, 0, 8)
 
 
 func _init() -> void:

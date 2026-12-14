@@ -133,6 +133,54 @@ func say(id: String) -> void:
 	main.radio.say(id)
 
 
+# --- City map helpers ------------------------------------------------------
+
+func city() -> CityLevel:
+	return main.city
+
+
+func building(building_name: String) -> CityBuilding:
+	return main.city.building(building_name) if main.city else null
+
+
+## The city map's own civilians: the aid post crews and the people still in
+## the yards (the markers Tower Block uses).
+func city_civilians() -> void:
+	if main.city == null:
+		return
+	for m in main.city.markers("civilian_spawn"):
+		var civ := Civilian.new()
+		civ.position = m.global_position
+		civ.role = m.get_meta("role", Civilian.Role.VILLAGER)
+		civ.wander_radius = m.get_meta("wander", 3.0)
+		civ.rotation.y = randf() * TAU
+		main.add_child(civ)
+		civ.harmed.connect(main._on_civilian_harmed)
+
+
+## Fills a building: riflemen in rooms on each floor (up to `per_floor`),
+## and a machine gunner at a front window on floor `mg_floor` (-1 for none).
+## All tagged `tag`. Returns how many.
+func garrison(b: CityBuilding, tag: String, per_floor := 1, mg_floor := 1, floors := 99) -> int:
+	if b == null:
+		return 0
+	var n := 0
+	for k in mini(b.floors, floors):
+		var pts := b.room_points(k)
+		for i in mini(per_floor, pts.size()):
+			var p: Vector3 = pts[(i * 3 + k) % pts.size()]
+			var e := enemy(p, Enemy.Role.RIFLEMAN, tag, b.rotation.y + PI, [p] as Array[Vector3])
+			e.add_to_group("tag_" + tag)
+			n += 1
+	if mg_floor >= 0 and mg_floor < b.floors:
+		var w := b.window_points(mg_floor, 1)
+		if not w.is_empty():
+			var e := enemy(w[w.size() / 2], Enemy.Role.MACHINE_GUNNER, tag, b.rotation.y + PI, [w[w.size() / 2]] as Array[Vector3])
+			e.add_to_group("tag_" + tag)
+			n += 1
+	return n
+
+
 ## Updates the text of the current objective on screen.
 func update_objective(text: String) -> void:
 	main.mission.set_current_text(text)
