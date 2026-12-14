@@ -151,6 +151,20 @@ func _run() -> void:
 		await _frames(5)
 		_check((current_scene as Main).director != null and (current_scene as Main).catalog_index == 2, "with Mission 3's script running")
 
+	# --- Demo: Act 1 only -----------------------------------------------
+	Campaign.force_demo = true
+	MissionCatalog.reload()
+	_check(Campaign.available(5) and not Campaign.available(6), "the demo plays Missions 1 to 6 only")
+	var demo_lobby: Lobby = load(Lobby.SCENE).instantiate()
+	root.add_child(demo_lobby)
+	await _frames(2)
+	_check("[full game]" in demo_lobby._mission_buttons[6].text and not "[full game]" in demo_lobby._mission_buttons[5].text, "the lobby marks Act 2 on as 'full game'")
+	demo_lobby.select_mission(8)
+	_check(demo_lobby._briefing.text.begins_with("In the full game"), "and says so in the briefing")
+	demo_lobby.queue_free()
+	Campaign.force_demo = false
+	MissionCatalog.reload()
+
 	ScoreBoard.clear()
 	print("OK: %d failure(s)" % _failures if _failures == 0 else "FAILED: %d failure(s)" % _failures)
 	quit(1 if _failures else 0)

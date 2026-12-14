@@ -32,7 +32,7 @@ func _ready() -> void:
 	title.add_theme_font_size_override("font_size", 72)
 	column.add_child(title)
 	var sub := Label.new()
-	sub.text = "Early build  v%s" % ProjectSettings.get_setting("application/config/version", "0")
+	sub.text = "%s  v%s" % ["Demo" if Campaign.is_demo() else "Early build", ProjectSettings.get_setting("application/config/version", "0")]
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.add_theme_color_override("font_color", Color(0.7, 0.7, 0.65))
 	column.add_child(sub)

@@ -190,7 +190,9 @@ func select_mission(index: int) -> void:
 	var open := ScoreBoard.is_unlocked(selected) and built
 	_title.text = "%02d  %s" % [m["number"], m["name"]]
 	_info.text = "Act %d    %s    Par time %d:%02d" % [m["act"], String(m["time"]).capitalize(), int(m["par_time"]) / 60, int(m["par_time"]) % 60]
-	if not built:
+	if Campaign.demo_locked(selected):
+		_briefing.text = "In the full game. The demo is Act 1: The Line.\n\n" + m["briefing"]
+	elif not built:
 		_briefing.text = "Coming soon: this mission isn't built yet."
 	elif not open:
 		_briefing.text = "Locked. Complete the mission before it to open this one."
@@ -234,7 +236,9 @@ func _refresh_missions() -> void:
 		var open := ScoreBoard.is_unlocked(i) and built
 		var best := ScoreBoard.best(m["id"])
 		var tail := ""
-		if not built:
+		if Campaign.demo_locked(i):
+			tail = "   [full game]"
+		elif not built:
 			tail = "   [coming soon]"
 		elif not open:
 			tail = "   [locked]"

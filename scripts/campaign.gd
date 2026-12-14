@@ -123,9 +123,25 @@ static func title(index: int) -> String:
 	return "Mission %d: %s" % [m["number"], m["name"]]
 
 
-## Whether the mission can be played yet: its map and its script exist.
+## The free demo (the "Windows Demo" export preset, feature tag "demo")
+## plays Act 1 only. Tests can set `force_demo`.
+const DEMO_MISSIONS := 6
+static var force_demo := false
+
+
+static func is_demo() -> bool:
+	return force_demo or OS.has_feature("demo")
+
+
+## Whether mission `index` is held back for the full game in the demo.
+static func demo_locked(index: int) -> bool:
+	return is_demo() and index >= DEMO_MISSIONS
+
+
+## Whether the mission can be played yet: its map and its script exist (and
+## in the demo, it's in Act 1).
 static func available(index: int) -> bool:
-	if index < 0 or index >= MISSIONS.size():
+	if index < 0 or index >= MISSIONS.size() or demo_locked(index):
 		return false
 	var m: Dictionary = MISSIONS[index]
 	if not ResourceLoader.exists(m["map"]):
