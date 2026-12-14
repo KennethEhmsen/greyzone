@@ -9,7 +9,7 @@ extends CharacterBody3D
 ##            others keep shooting from the front
 ## When a rifleman spots you it calls out, and squad mates within
 ## `callout_range` come looking. Near misses (see weapon.gd) also send it to cover.
-## Scene: scenes/enemy.tscn. Movement follows the navigation mesh baked in level.gd, so it paths around
+## Scene: scenes/enemy.tscn. Movement follows the navigation mesh that level.gd bakes from the map, so it paths around
 ## houses, trench berms and trees.
 
 signal killed

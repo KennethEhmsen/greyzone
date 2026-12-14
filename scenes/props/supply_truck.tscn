@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/supply_truck.gd" id="1_xv8qd"]
+
+[node name="SupplyTruck" type="StaticBody3D" unique_id=71267501]
+script = ExtResource("1_xv8qd")
