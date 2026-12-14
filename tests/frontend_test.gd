@@ -114,6 +114,10 @@ func _run() -> void:
 	await _frames(2)
 	_check(menu.find_child("Continue", true, false) == null and _find_button(menu, "Play") != null, "a fresh profile has Play and no Continue")
 	_check(menu.find_children("*", "MenuBackdrop", true, false).size() == 1, "the menu sits over the backdrop")
+	var bd := menu.find_children("*", "MenuBackdrop", true, false)[0] as MenuBackdrop
+	_check(bd.effect_count("fire") >= 3 and bd.effect_count("smoke") >= 2 \
+			and bd.find_children("Flames", "CPUParticles2D", true, false).all(func(p: CPUParticles2D) -> bool: return p.emitting),
+			"the burning houses have moving flames and smoke")
 	menu.ask_quit()
 	await _frames(1)
 	var box: ConfirmBox = menu.find_child("ConfirmBox", true, false)
