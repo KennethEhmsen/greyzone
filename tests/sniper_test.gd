@@ -1,5 +1,5 @@
 extends SceneTree
-## Headless test for the sniper rifle (3) and its 8x scope.
+## Headless test for the sniper rifle (3), its 8x / 12x scope, and lying prone.
 ## Run: godot --headless --path . -s tests/sniper_test.gd
 
 var _failures := 0
@@ -85,6 +85,51 @@ func _run() -> void:
 	_check(player.slot == Player.Slot.LAUNCHER, "-> launcher")
 	player.next_weapon()
 	_check(player.slot == Player.Slot.RIFLE and player.weapon == player.rifle, "-> back to the rifle")
+
+	# Scope zoom: V switches 8x <-> 12x while holding the sniper rifle.
+	player.select(Player.Slot.SNIPER)
+	await _frames(2)
+	Input.action_press("aim")
+	await _frames(3)
+	await _tap("scope_zoom")
+	await _frames(2)
+	_check(player.sniper_zoom == 12.0 and is_equal_approx(player.camera.fov, GameSettings.fov / 12.0), "V zooms the sniper scope to 12x (fov %.1f)" % player.camera.fov)
+	_check(main.hud._optics.zoom == 12.0, "and the scope shows 12x")
+	_check(is_equal_approx(player.look_scale(), 1.0 / 12.0), "look speed follows the zoom")
+	await _tap("scope_zoom")
+	await _frames(2)
+	_check(player.sniper_zoom == 18.0 and is_equal_approx(player.camera.fov, GameSettings.fov / 18.0), "V again goes to 18x (fov %.1f)" % player.camera.fov)
+	await _tap("scope_zoom")
+	await _frames(2)
+	_check(player.sniper_zoom == 8.0 and is_equal_approx(player.camera.fov, GameSettings.fov / 8.0), "and once more back to 8x")
+	Input.action_release("aim")
+	await _frames(3)
+
+	# Prone: Z lies you down and you stay down.
+	var stand_eye := player.head.position.y
+	await _tap("prone")
+	await _frames(40)
+	_check(player.prone and player.crouching, "Z lies you down")
+	_check(player.head.position.y < 0.5 and player.head.position.y < stand_eye, "your eyes are near the ground (%.2f m)" % player.head.position.y)
+	_check(player.aim_point().y - player.global_position.y < 0.5, "enemies aim low at you")
+	_check(player.sniper.steady < 0.5, "you shoot steadier lying down")
+	var start := player.global_position
+	Input.action_press("move_forward")
+	Input.action_press("sprint")
+	await _frames(60)
+	Input.action_release("move_forward")
+	Input.action_release("sprint")
+	var crawled := Vector2(player.global_position.x - start.x, player.global_position.z - start.z).length()
+	_check(player.prone and crawled > 0.2 and crawled < 1.5, "you crawl slowly and stay prone (%.2f m in 1 s, sprint ignored)" % crawled)
+	await _tap("jump")
+	await _frames(40)
+	_check(not player.prone and not player.crouching and player.head.position.y > 1.4, "jump gets you back up")
+	await _tap("prone")
+	await _frames(5)
+	_check(player.prone, "Z lies you down again")
+	await _tap("prone")
+	await _frames(5)
+	_check(not player.prone, "Z again also gets you up")
 
 	print("\n%s: %d failure(s)" % ["OK" if _failures == 0 else "FAILED", _failures])
 	quit(1 if _failures else 0)

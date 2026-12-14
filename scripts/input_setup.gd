@@ -7,6 +7,7 @@ extends Node
 ## brackets): left stick move, right stick look, RT [R2] fire, LT [L2] aim,
 ## A [Cross] jump, B [Circle] crouch, X [Square] reload, Y [Triangle] FPV
 ## drone, RB [R1] grenade, LB [L1] switch weapon, L3 sprint, D-pad up binoculars,
+## D-pad down prone, D-pad right sniper zoom (8x / 12x / 18x),
 ## Start pause.
 ## Menus use the D-pad or left stick and A to press.
 
@@ -27,11 +28,14 @@ const KEY_ACTIONS := {
 	"switch_weapon": [KEY_Q],
 	"pause": [KEY_ESCAPE],
 	"binoculars": [KEY_B],
+	"prone": [KEY_Z],
+	"scope_zoom": [KEY_V],
 }
 
 const MOUSE_ACTIONS := {
 	"fire": MOUSE_BUTTON_LEFT,
 	"aim": MOUSE_BUTTON_RIGHT,
+	"scope_zoom": MOUSE_BUTTON_WHEEL_UP,
 }
 
 
@@ -45,6 +49,8 @@ const JOY_BUTTONS := {
 	"sprint": JOY_BUTTON_LEFT_STICK,
 	"pause": JOY_BUTTON_START,
 	"binoculars": JOY_BUTTON_DPAD_UP,
+	"prone": JOY_BUTTON_DPAD_DOWN,
+	"scope_zoom": JOY_BUTTON_DPAD_RIGHT,
 }
 
 ## [axis, direction] pairs. Sticks and triggers.
@@ -72,7 +78,7 @@ func _ready() -> void:
 			ev.physical_keycode = key
 			InputMap.action_add_event(action, ev)
 	for action: String in MOUSE_ACTIONS:
-		_ensure_action(action)
+		_ensure_action(action, not KEY_ACTIONS.has(action))
 		var ev := InputEventMouseButton.new()
 		ev.button_index = MOUSE_ACTIONS[action]
 		InputMap.action_add_event(action, ev)

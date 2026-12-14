@@ -20,7 +20,8 @@ signal damaged(amount: float)
 ## Rifle scope (aim with a gun: 4x rifle, 8x sniper) and binoculars (hold B / D-pad up).
 enum Optic { NONE, SCOPE, BINOCULARS }
 const SCOPE_ZOOM := 4.0
-const SNIPER_ZOOM := 8.0
+const SNIPER_ZOOMS: Array[float] = [8.0, 12.0, 18.0]   ## V / mouse wheel / D-pad right switches
+var sniper_zoom := 8.0
 const BINOCULAR_ZOOM := 8.0
 var optic := Optic.NONE
 var start_grenades := 4   ## what an ammo crate tops you up to
@@ -32,12 +33,16 @@ const STAND_HEIGHT := 1.8
 const CROUCH_HEIGHT := 1.1
 const STAND_EYE := 1.6
 const CROUCH_EYE := 0.95
+const PRONE_HEIGHT := 0.7   ## capsule can't be shorter than its 0.35 m radius x 2
+const PRONE_EYE := 0.35
 const GRAVITY := 9.8
 
 var health := 100.0
 var controls_enabled := true
 var is_dead := false
-var crouching := false
+var crouching := false   ## true when crouched or prone (enemies find you harder to hit)
+var prone := false       ## Z / D-pad down: lie down and stay down
+@export var prone_speed := 0.9
 
 @onready var head: Node3D = $Head
 @onready var camera: Camera3D = $Head/Camera
@@ -120,6 +125,8 @@ func _process(delta: float) -> void:
 			select(Slot.LAUNCHER)
 		elif Input.is_action_just_pressed("weapon_sniper"):
 			select(Slot.SNIPER)
+		if slot == Slot.SNIPER and Input.is_action_just_pressed("scope_zoom"):
+			cycle_sniper_zoom()
 		if optic == Optic.BINOCULARS:
 			pass   # hands full: no firing through binoculars
 		elif gun:
@@ -150,13 +157,23 @@ func _physics_process(delta: float) -> void:
 	var wants_sprint := false
 	if controls_enabled and not is_dead:
 		input_dir = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-		_set_crouch(Input.is_action_pressed("crouch"))
-		wants_sprint = Input.is_action_pressed("sprint") and input_dir.y < 0.0
-		if Input.is_action_just_pressed("jump") and is_on_floor() and not crouching:
+		if Input.is_action_just_pressed("prone"):
+			set_prone(not prone)
+		elif prone and (Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("crouch")):
+			set_prone(false)   # get up: jump stands, crouch rises to a crouch
+		if not prone:
+			_set_crouch(Input.is_action_pressed("crouch"))
+		wants_sprint = Input.is_action_pressed("sprint") and input_dir.y < 0.0 and not prone
+		if Input.is_action_just_pressed("jump") and is_on_floor() and not crouching and not prone:
 			velocity.y = jump_velocity
+	var steady := 0.45 if prone else (0.75 if crouching else 1.0)
+	rifle.steady = steady
+	sniper.steady = steady
 
 	var speed := walk_speed
-	if crouching:
+	if prone:
+		speed = prone_speed
+	elif crouching:
 		speed = crouch_speed
 	elif wants_sprint and not weapon.aiming:
 		speed = sprint_speed
@@ -173,7 +190,7 @@ func _physics_process(delta: float) -> void:
 		Sounds.play_2d(self, Sounds.LAND, -14.0 + minf(_fall_speed - 4.0, 8.0), 0.08)
 	_footsteps(delta)
 
-	var eye := CROUCH_EYE if crouching else STAND_EYE
+	var eye := PRONE_EYE if prone else (CROUCH_EYE if crouching else STAND_EYE)
 	head.position.y = lerpf(head.position.y, eye, clampf(10.0 * delta, 0.0, 1.0))
 
 
@@ -205,9 +222,32 @@ func _set_crouch(value: bool) -> void:
 	if value == crouching:
 		return
 	crouching = value
-	var h := CROUCH_HEIGHT if crouching else STAND_HEIGHT
+	_set_height(CROUCH_HEIGHT if crouching else STAND_HEIGHT)
+
+
+func _set_height(h: float) -> void:
 	_shape.height = h
 	_collider.position.y = h / 2.0
+
+
+## Lie down (and stay down until Z, jump or crouch) or get up. Prone you crawl
+## slowly, can't sprint or jump, are a small target and shoot steadier.
+func set_prone(value: bool) -> void:
+	if value == prone or is_dead:
+		return
+	prone = value
+	if prone:
+		crouching = true
+		_set_height(PRONE_HEIGHT)
+	else:
+		crouching = Input.is_action_pressed("crouch")
+		_set_height(CROUCH_HEIGHT if crouching else STAND_HEIGHT)
+
+
+## Sniper scope: 8x, 12x, 18x, then back to 8x.
+func cycle_sniper_zoom() -> void:
+	var i := SNIPER_ZOOMS.find(sniper_zoom)
+	sniper_zoom = SNIPER_ZOOMS[(i + 1) % SNIPER_ZOOMS.size()]
 
 
 ## Called by the weapon after each shot.
@@ -217,9 +257,9 @@ func add_recoil(pitch: float, yaw: float) -> void:
 	_recoil_to_recover += pitch * 0.6
 
 
-## Point enemies aim at: chest height, lower when crouching.
+## Point enemies aim at: chest height, lower when crouching or prone.
 func aim_point() -> Vector3:
-	return global_position + Vector3.UP * (0.8 if crouching else 1.3)
+	return global_position + Vector3.UP * (0.3 if prone else (0.8 if crouching else 1.3))
 
 
 ## Switches between the rifle, the launcher and the sniper rifle.
@@ -254,7 +294,7 @@ func guns() -> Array[Weapon]:
 func zoom_level() -> float:
 	match optic:
 		Optic.SCOPE:
-			return SNIPER_ZOOM if slot == Slot.SNIPER else SCOPE_ZOOM
+			return sniper_zoom if slot == Slot.SNIPER else SCOPE_ZOOM
 		Optic.BINOCULARS:
 			return BINOCULAR_ZOOM
 	return 1.0
