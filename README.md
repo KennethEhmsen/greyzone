@@ -456,6 +456,8 @@ Tests and tools are left out of the build.
 
 ## Credits and asset licences
 
+- **Inter** typeface by Rasmus Andersson (SIL Open Font License 1.1, licence in `assets/ui/fonts/OFL.txt`): all menu and HUD text.
+- **Logo** by Kenneth (`assets/ui/logo.png`, `assets/ui/emblem.png`).
 - **PYROLUX Lite** by gennai (free for commercial use, no credit required, no redistribution of the pack on its own), `addons/pyrolux_fx`: explosions and fires.
 - **Steelfront Tanks & Armour** by Bluefrost (licensed for use in games; no redistribution of the files, no NFTs, no AI training), `assets/steelfront`: the enemy tank and IFV and the burnt-out wrecks. See `assets/steelfront/LICENSE.txt`.
 - **Ground textures** from ambientCG (Ground037, CC0), as packed in the Terrain3D demo, `assets/terrain/source`.
@@ -502,6 +504,7 @@ godot --headless --path . -s tests/city_test.gd       # 32 city, stairs, navigat
 godot --headless --path . -s tests/flow_test.gd       # 27 Next mission, demo, loading screen, credits, mixer and subtitle checks
 godot --headless --path . -s tests/perf_test.gd       # 8 draw distance and no-stall checks on the city map
 godot --headless --path . -s tests/music_test.gd      # 18 music player checks, and every campaign radio line has a voice
+godot --headless --path . -s tests/frontend_test.gd   # 35 splash, warnings, first-run setup, title, menu, confirm and display checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -557,6 +560,25 @@ One pull request per batch:
 - [x] **3. Audio:** music (`scripts/music.gd`: the theme in the menus, lobby, loading screen and results; in a mission it stays quiet until there is fighting, then a combat track fades in, fades out about 12 s after things calm down, and ducks under radio messages) and voiced radio for all 91 lines of Missions 3 to 20. Both made with Suno on Kenneth's plan; the voices were separated from a faint music bed with Suno stems and cut into one file per line
 - [x] **4. Performance:** a benchmark run per map, draw distances by graphics quality, and the city's quarter-second hitches fixed
 - [x] **5. Release:** store page text, system requirement estimates and placeholder capsules in `docs/store-page.md` and `docs/store/`, an Act 1 demo build ("Windows Demo" preset, also built by the Windows workflow). PSX characters' licence checked: commercial use allowed
+
+## Gap analysis, 14 Dec: release readiness
+
+Kenneth's verdict: not ready to release anything yet. The gap analysis and the
+plan with task ids (F front end, L legal, S story, T/A tutorial and
+accessibility, P play-test, V visual, C Steam) are Claude Docs linked from the
+pull requests. Phases:
+
+- [x] **Phase 1, front end (F1 to F9):** the game is now called "Grey Zone" (saves from the old "Grey Zone Prototype" folder are copied over once).
+  Start-up goes: boot splash with the logo, then the photosensitivity warning and a note that the setting is fiction. The first time, you must
+  press "I understand"; after that they show for a few seconds and skip. Then a first-run setup (brightness test pattern, a graphics preset
+  suggested from your graphics card, display mode), then the title screen ("Press any key") over a moving city backdrop with ash.
+  The main menu has Continue (your next unfinished mission), Campaign, Co-op, Settings, Credits and Quit. Quit, Restart mission and Quit to menu
+  ask before they act. Settings gained display mode (windowed, borderless, fullscreen), window size and brightness. One UI theme and the Inter font
+  everywhere (`scripts/ui_theme.gd`). Logo: Kenneth's stencil word mark (`assets/ui/logo.png`); the emblem alone is the game icon (`icon.png`, `icon.ico`)
+- [ ] Phase 2, legal (L1 to L6)
+- [ ] Phase 3, story frame (S1 to S7)
+- [ ] Phase 4, tutorial and accessibility (T1 to T3, A1 to A6)
+- [ ] Phase 5, Kenneth's play-test (P1 to P5), then visual pass (V) and Steam (C)
 
 Setting rules: fictional places, units and factions only, and no real people.
 See the project plan for the reasons.

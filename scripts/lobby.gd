@@ -72,7 +72,7 @@ func _ready() -> void:
 	_deploy = _button(bottom, "DEPLOY", deploy)
 	_deploy.custom_minimum_size = Vector2(260, 56)
 
-	var start := preselect if preselect >= 0 and preselect < MissionCatalog.count() else _first_open_mission()
+	var start := preselect if preselect >= 0 and preselect < MissionCatalog.count() else first_open_mission()
 	preselect = -1
 	select_mission(start)
 	_mission_buttons[selected].grab_focus.call_deferred()
@@ -261,7 +261,7 @@ func _refresh_kit() -> void:
 	_squad_names.text = ("With you: " + ", ".join(mates)) if mates else "Going in alone: nobody to revive you."
 
 
-func _first_open_mission() -> int:
+static func first_open_mission() -> int:
 	# The furthest mission you've opened that you haven't finished yet.
 	var pick := 0
 	for i in MissionCatalog.count():

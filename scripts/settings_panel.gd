@@ -15,7 +15,10 @@ var _effects: HSlider
 var _music: HSlider
 var _radio: HSlider
 var _subtitles: CheckButton
-var _fullscreen: CheckButton
+var _display_mode: OptionButton
+var _resolution: OptionButton
+var _brightness: HSlider
+var _res_list: Array[Vector2i] = []
 var _quality: OptionButton
 var _weather: OptionButton
 var _scale: HSlider
@@ -77,7 +80,13 @@ func _ready() -> void:
 	for f in GameSettings.MAX_FPS_CHOICES:
 		fps_names.append("No limit" if f == 0 else "%d" % f)
 	_max_fps = _options(video, "Frame rate limit", fps_names, maxi(GameSettings.MAX_FPS_CHOICES.find(GameSettings.max_fps), 0))
-	_fullscreen = _check(video, "Fullscreen", GameSettings.fullscreen)
+	_display_mode = _options(video, "Display mode", GameSettings.DISPLAY_MODE_NAMES, GameSettings.display_mode)
+	_res_list = GameSettings.resolutions_for_screen()
+	var res_names: Array[String] = []
+	for r in _res_list:
+		res_names.append("%d x %d" % [r.x, r.y])
+	_resolution = _options(video, "Window size (windowed mode)", res_names, maxi(_res_list.find(GameSettings.resolution), 0))
+	_brightness = _slider(video, "Brightness", GameSettings.BRIGHTNESS_MIN, GameSettings.BRIGHTNESS_MAX, 0.05, GameSettings.brightness)
 	_vsync = _check(video, "V-sync", GameSettings.vsync)
 	_show_fps = _check(video, "Show FPS", GameSettings.show_fps)
 
@@ -150,7 +159,10 @@ func _apply() -> void:
 	GameSettings.music_volume = _music.value
 	GameSettings.radio_volume = _radio.value
 	GameSettings.subtitles = _subtitles.button_pressed
-	GameSettings.fullscreen = _fullscreen.button_pressed
+	GameSettings.display_mode = _display_mode.selected
+	GameSettings.resolution = _res_list[clampi(_resolution.selected, 0, _res_list.size() - 1)]
+	_resolution.disabled = GameSettings.display_mode != 0
+	GameSettings.brightness = _brightness.value
 	GameSettings.difficulty = _difficulty.selected
 	GameSettings.quality = _quality.selected
 	GameSettings.weather = _weather.selected

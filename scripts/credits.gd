@@ -24,6 +24,7 @@ const LINES: Array = [
 	["Ground textures", "ambientCG (CC0)"],
 	["PSX characters", "Elbolilloduro"],
 	["Explosions and fire (PYROLUX Lite)", "gennai"],
+	["Inter typeface", "Rasmus Andersson (SIL Open Font License)"],
 	["", ""],
 	["SOUND", ""],
 	["Game Sound Pack", "Soundza"],

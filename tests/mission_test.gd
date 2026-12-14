@@ -24,6 +24,9 @@ func _run() -> void:
 	if not InputMap.has_action("fire"):
 		root.add_child(load("res://scripts/input_setup.gd").new())
 
+	# A fresh profile, so the menu shows "Play" whatever this machine has saved.
+	ScoreBoard.path = "user://test_scores_mission.cfg"
+	ScoreBoard.clear()
 	# Main menu
 	var menu: Control = load("res://scenes/menu.tscn").instantiate()
 	root.add_child(menu)

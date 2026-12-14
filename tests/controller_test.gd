@@ -57,6 +57,9 @@ func _run() -> void:
 			unbound.append(action)
 	_check(unbound.is_empty(), "every gameplay action has a gamepad binding %s" % [unbound])
 
+	# A fresh profile, so the menu shows "Play" whatever this machine has saved.
+	ScoreBoard.path = "user://test_scores_controller.cfg"
+	ScoreBoard.clear()
 	var menu: Control = load("res://scenes/menu.tscn").instantiate()
 	root.add_child(menu)
 	await _frames(3)

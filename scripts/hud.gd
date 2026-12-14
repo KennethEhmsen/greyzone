@@ -278,6 +278,7 @@ func set_objective(text: String) -> void:
 
 func _build_pause_menu() -> void:
 	_pause = _overlay(Color(0, 0, 0, 0.6))
+	_pause.theme = UiTheme.get_theme()
 	var column := _pause.get_child(1).get_child(0) as VBoxContainer
 	var title := Label.new()
 	title.text = "PAUSED"
@@ -289,8 +290,10 @@ func _build_pause_menu() -> void:
 	column.add_child(_pause_buttons)
 	_menu_button(_pause_buttons, "Resume", func() -> void: resume_pressed.emit())
 	_menu_button(_pause_buttons, "Settings", _open_settings)
-	_menu_button(_pause_buttons, "Restart mission", func() -> void: restart_pressed.emit())
-	_menu_button(_pause_buttons, "Quit to menu", func() -> void: menu_pressed.emit())
+	_menu_button(_pause_buttons, "Restart mission", func() -> void:
+		ConfirmBox.ask(_pause, "Restart the mission? Progress since the start is lost.", "Restart", func() -> void: restart_pressed.emit()))
+	_menu_button(_pause_buttons, "Quit to menu", func() -> void:
+		ConfirmBox.ask(_pause, "Quit to the main menu? Progress in this mission is lost.", "Quit to menu", func() -> void: menu_pressed.emit()))
 	_settings = SettingsPanel.new()
 	_settings.visible = false
 	_settings.closed.connect(_on_settings_closed)
@@ -324,6 +327,7 @@ func is_paused_menu_open() -> bool:
 
 func _build_end_screen() -> void:
 	_end = _overlay(Color(0, 0, 0, 0.75))
+	_end.theme = UiTheme.get_theme()
 	var column := _end.get_child(1).get_child(0) as VBoxContainer
 	_end_title = Label.new()
 	_end_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

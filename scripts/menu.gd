@@ -1,5 +1,6 @@
 extends Control
-## Main menu: Play opens the mission lobby, Co-op the online lobby; settings; quit.
+## Main menu over the backdrop: Continue (next unfinished mission), the
+## campaign lobby, the co-op lobby, settings, credits and quit (with a confirm).
 
 const GAME_SCENE := "res://scenes/main.tscn"
 const LOBBY_SCENE := "res://scenes/lobby.tscn"
@@ -7,45 +8,57 @@ const LOBBY_SCENE := "res://scenes/lobby.tscn"
 var _buttons: VBoxContainer
 var _settings: SettingsPanel
 var _credits: Credits
+var _settings_button: Button
+var _credits_button: Button
 
 
 func _ready() -> void:
 	GameSettings.ensure_loaded()
 	Music.play(get_tree(), Music.THEME)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	set_anchors_preset(Control.PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	theme = UiTheme.get_theme()
+	add_child(MenuBackdrop.new())
 
-	var bg := ColorRect.new()
-	bg.color = Color(0.11, 0.12, 0.11)
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
-
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
+	# The menu sits on the left, over the dark side of the backdrop.
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	margin.add_theme_constant_override("margin_left", 110)
+	margin.add_theme_constant_override("margin_top", 90)
+	margin.add_theme_constant_override("margin_bottom", 60)
+	add_child(margin)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 18)
-	center.add_child(column)
+	margin.add_child(column)
 
-	var title := Label.new()
-	title.text = "GREY ZONE"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 72)
-	column.add_child(title)
+	var logo := UiTheme.logo(520.0)
+	logo.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	column.add_child(logo)
 	var sub := Label.new()
+	sub.name = "Version"
 	sub.text = "%s  v%s" % ["Demo" if Campaign.is_demo() else "Early build", ProjectSettings.get_setting("application/config/version", "0")]
-	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub.add_theme_color_override("font_color", Color(0.7, 0.7, 0.65))
+	sub.add_theme_color_override("font_color", UiTheme.DIM)
 	column.add_child(sub)
+	var gap := Control.new()
+	gap.custom_minimum_size = Vector2(0, 24)
+	column.add_child(gap)
 
 	_buttons = VBoxContainer.new()
-	_buttons.add_theme_constant_override("separation", 10)
+	_buttons.add_theme_constant_override("separation", 8)
+	_buttons.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	column.add_child(_buttons)
-	var start := _button("Play", open_lobby)
+	var first: Button = null
+	var resume := continue_index()
+	if resume >= 0:
+		first = _button("Continue: %s" % Campaign.title(resume), continue_campaign)
+		first.name = "Continue"
+	var play := _button("Campaign" if resume >= 0 else "Play", open_lobby)
+	if first == null:
+		first = play
 	_button("Co-op", func() -> void: get_tree().change_scene_to_file(CoopLobby.SCENE))
-	_button("Settings", _open_settings)
-	_button("Credits", _open_credits)
-	_button("Quit", func() -> void: get_tree().quit())
+	_settings_button = _button("Settings", _open_settings)
+	_credits_button = _button("Credits", _open_credits)
+	_button("Quit", ask_quit).name = "Quit"
 
 	_settings = SettingsPanel.new()
 	_settings.visible = false
@@ -55,16 +68,37 @@ func _ready() -> void:
 	_credits.visible = false
 	_credits.closed.connect(func() -> void:
 		_buttons.visible = true
-		(_buttons.get_child(3) as Button).grab_focus())
+		_credits_button.grab_focus())
 	column.add_child(_credits)
-	start.grab_focus.call_deferred()   # so a controller can start right away
+	first.grab_focus.call_deferred()   # so a controller can start right away
+
+
+## The campaign mission Continue opens: the next one you haven't finished,
+## or -1 on a fresh profile (nothing finished yet).
+static func continue_index() -> int:
+	var any := false
+	for i in MissionCatalog.count():
+		if ScoreBoard.is_completed(MissionCatalog.id_of(i)):
+			any = true
+			break
+	return Lobby.first_open_mission() if any else -1
+
+
+func continue_campaign() -> void:
+	Lobby.preselect = continue_index()
+	open_lobby()
+
+
+func ask_quit() -> void:
+	ConfirmBox.ask(self, "Quit Grey Zone?", "Quit", func() -> void: get_tree().quit())
 
 
 func _button(text: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(320, 52)
-	b.add_theme_font_size_override("font_size", 22)
+	b.custom_minimum_size = Vector2(380, 50)
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.add_theme_font_size_override("font_size", 21)
 	b.pressed.connect(action)
 	_buttons.add_child(b)
 	Sounds.hook_button(b)
@@ -84,7 +118,7 @@ func _open_credits() -> void:
 
 func _on_settings_closed() -> void:
 	_buttons.visible = true
-	(_buttons.get_child(2) as Button).grab_focus()
+	_settings_button.grab_focus()
 
 
 func open_lobby() -> void:
