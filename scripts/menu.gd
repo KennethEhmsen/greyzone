@@ -11,6 +11,7 @@ var _credits: Credits
 
 func _ready() -> void:
 	GameSettings.ensure_loaded()
+	Music.play(get_tree(), Music.THEME)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 

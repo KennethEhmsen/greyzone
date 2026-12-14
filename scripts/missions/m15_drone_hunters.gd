@@ -23,10 +23,10 @@ func setup(_m: Main) -> void:
 	player_start = Vector3(30, 1.0, -10)
 	intro_line = "m15_start"
 	radio_lines = {
-		"m15_start": "Wolf Two, Anvil. Three drone teams are working from the woods across the river. Your finder has their signal. Hunt them down.",
+		"m15_start": "Wolf Two, Anvil. Three drone teams are working from the woods across the river. Your finder has their signal. Track them down.",
 		"m15_team": "Signal gone. One less drone team.",
 		"m15_done": "All three are off the air. Come back to the bridge.",
-		"m15_home": "Skies are quiet. Good hunting, Wolf Two. Anvil out.",
+		"m15_home": "Skies are quiet. Nice work, Wolf Two. Anvil out.",
 	}
 	outro_line = "m15_home"
 

@@ -27,7 +27,7 @@ const LINES: Array = [
 	["", ""],
 	["SOUND", ""],
 	["Game Sound Pack", "Soundza"],
-	["Radio voices", "Generated with Suno"],
+	["Music and radio voices", "Generated with Suno"],
 	["", ""],
 	["", "All places, units and people in this game are fictional."],
 ]

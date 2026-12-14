@@ -114,6 +114,7 @@ var armour_total := 0
 
 func _ready() -> void:
 	GameSettings.ensure_loaded()
+	Music.mission(get_tree())
 	CraterGround.clear()
 	ThermalView.on = false
 	if Coop.active:
@@ -263,9 +264,12 @@ func _ready() -> void:
 	radio.process_mode = Node.PROCESS_MODE_ALWAYS   # the sign-off plays over the results screen
 	add_child(radio)
 	radio.message_started.connect(func(id: String, text: String) -> void:
+		Music.duck(get_tree(), true)
 		if Radio.shows_subtitle(id):
 			hud.show_radio(text))
-	radio.message_finished.connect(func(_id: String) -> void: hud.show_radio(""))
+	radio.message_finished.connect(func(_id: String) -> void:
+		Music.duck(get_tree(), false)
+		hud.show_radio(""))
 	if coop and Coop.hosting:
 		radio.message_started.connect(func(id: String, _text: String) -> void: coop.radio_line(id))
 	if director:
@@ -335,6 +339,7 @@ func quit_to_menu() -> void:
 
 
 func _process(delta: float) -> void:
+	_music_check(delta)
 	if drone:
 		var fire := KeyBindings.hint("fire")
 		var aim := KeyBindings.hint("aim")
@@ -824,6 +829,7 @@ func continue_from_checkpoint() -> void:
 
 func _on_player_damaged(_amount: float) -> void:
 	hud.flash_damage()
+	Music.pulse(get_tree())
 	if not _hit_reported and not player.is_dead and player.health < 50.0:
 		_hit_reported = true
 		radio.say("hit")
@@ -914,6 +920,7 @@ func _end_round(title: String) -> void:
 		coop.share_score(score)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Music.play(get_tree(), Music.THEME)
 
 
 ## The results screen: stats, your score and, in co-op, the team's.
@@ -1005,3 +1012,24 @@ func stats_text() -> String:
 		mission.title(), int(elapsed) / 60, int(elapsed) % 60, kills, enemies_total, armour_destroyed, armour, roundi(accuracy),
 		_drones_at_start - drones_left, mission.index if not mission.done else mission.order().size(), mission.order().size(),
 		CONTINUES - continues_left]
+
+
+var _music_timer := 0.0
+
+
+## Twice a second: is anyone fighting? Enemies shooting or taking cover,
+## armour with a target, or the player under fire bring in the combat music.
+func _music_check(delta: float) -> void:
+	_music_timer -= delta
+	if _music_timer > 0.0:
+		return
+	_music_timer = 0.5
+	if _round_over:
+		return
+	if player and player.suppression > 0.2:
+		Music.pulse(get_tree())
+		return
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is Enemy and not (e as Enemy).puppet and (e as Enemy).state in [Enemy.State.COMBAT, Enemy.State.COVER, Enemy.State.FLANK]:
+			Music.pulse(get_tree())
+			return

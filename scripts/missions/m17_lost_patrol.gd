@@ -21,7 +21,7 @@ func setup(_m: Main) -> void:
 	intro_line = "m17_start"
 	radio_lines = {
 		"m17_start": "Wolf Two, Anvil. Wolf Four went quiet in the yard last night. Last position by the wagons. Find them. Fog's thick, so they can't see you either.",
-		"m17_found": "Wolf Four here... thank God. I can walk.",
+		"m17_found": "Wolf Four here... glad to see you. I can walk.",
 		"m17_all": "That's all of Wolf Four. Get them home.",
 		"m17_home": "Wolf Four is back. Good work in the fog, Wolf Two. Anvil out.",
 	}

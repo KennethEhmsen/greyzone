@@ -525,6 +525,7 @@ func puppet_fire() -> void:
 		return
 	_muzzle.light_energy = 3.0
 	_model.play_shot()
+	Music.pulse(get_tree())
 	Sounds.play_3d(get_parent() as Node3D, Sounds.ENEMY_SHOTS.pick_random(), _muzzle.global_position, 0.0, 0.08)
 
 

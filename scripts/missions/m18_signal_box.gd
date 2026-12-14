@@ -19,7 +19,7 @@ func setup(_m: Main) -> void:
 	farmland_civilians = false
 	intro_line = "m18_start"
 	radio_lines = {
-		"m18_start": "Wolf Two, Anvil. Something in that signal box is jamming every drone we have. Find it and kill it. Then the depot.",
+		"m18_start": "Wolf Two, Anvil. Something in that signal box is jamming every drone we have. Find it and shut it down. Then the depot.",
 		"m18_jammed": "No link. The jammer's still up.",
 		"m18_jammer": "Link's back! Drones are good to fly.",
 		"m18_ifv": "IFV's burning. Hold the signal box, relief is coming.",

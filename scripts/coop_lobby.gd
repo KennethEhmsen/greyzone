@@ -28,6 +28,7 @@ var _mission_indices: Array[int] = []   ## option index -> MissionCatalog index
 func _ready() -> void:
 	name = "CoopLobby"
 	GameSettings.ensure_loaded()
+	Music.play(get_tree(), Music.THEME)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_build()

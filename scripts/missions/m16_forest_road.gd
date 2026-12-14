@@ -28,10 +28,10 @@ func setup(_m: Main) -> void:
 	player_start = Vector3(-10, 1.0, -96)   # already across, in the woods north of the river
 	intro_line = "m16_start"
 	radio_lines = {
-		"m16_start": "Wolf Two, Anvil. Supply column on the forest road at first light. Set up at the bend and hit it hard.",
+		"m16_start": "Wolf Two, Anvil. Supply column on the forest road at first light. Set up at the bend and stop it there.",
 		"m16_coming": "Column is moving. Two IFVs, two trucks. Get set.",
-		"m16_sprung": "Ambush! Kill the vehicles!",
-		"m16_done": "Column destroyed. Get back across the river before they come looking.",
+		"m16_sprung": "Ambush! Take out the vehicles!",
+		"m16_done": "Column stopped. Get back across the river before they come looking.",
 		"m16_home": "That's their supplies gone. Good ambush, Wolf Two. Anvil out.",
 	}
 	outro_line = "m16_home"
