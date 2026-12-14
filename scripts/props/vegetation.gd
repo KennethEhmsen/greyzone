@@ -15,8 +15,8 @@ const PLANTS := {
 	"grass": [preload("res://assets/foliage/meshes/grass.res"), 60000, 0.7, 1.3, 50.0, false],
 	"clovers": [preload("res://assets/foliage/meshes/clovers.res"), 6000, 1.5, 2.5, 30.0, false],
 	"mouse_ears": [preload("res://assets/foliage/meshes/mouse_ears.res"), 6000, 1.5, 2.5, 30.0, false],
-	"bush_brush": [preload("res://assets/foliage/meshes/bush_brush.res"), 350, 1.0, 1.8, 160.0, true],
-	"bush_jello": [preload("res://assets/foliage/meshes/bush_jello.res"), 300, 0.8, 1.4, 160.0, true],
+	"bush_brush": [preload("res://assets/foliage/meshes/bush_brush.res"), 2200, 1.0, 1.8, 160.0, true],
+	"bush_jello": [preload("res://assets/foliage/meshes/bush_jello.res"), 1800, 0.8, 1.4, 160.0, true],
 }
 
 ## The patch of ground to plant, in world X/Z.

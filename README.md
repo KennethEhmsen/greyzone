@@ -82,7 +82,8 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Shoulder-fired launcher (2):** three rockets that fly fast and nearly flat with a smoke trail, 3.5 s to reload, and a backblast that hurts you if a wall is right behind you. A rocket goes through any wall it hits and also destroys the supply truck.
 - **Destruction:** house walls, roofs, chimneys, trees, fences, hay bales and sandbags break into chunks that tumble away and settle as rubble. Knock out two wall sections and the roof caves in. FPV drone hits break walls too. The navigation mesh rebakes in the background, so enemies use the new holes. Make any `StaticBody3D` breakable with `Destruction.make_breakable(body, hp)`.
 - **Explosions:** damage falls off with distance, and anything behind cover takes only 25%, so the trench matters.
-- **Vegetation:** junipers from the forest pack stand in the tree lines (a blast that snaps the trunk topples the whole tree), and about 68,000 grass clumps, clovers and bushes cover the fields and hills, but not the mud of the trenches, village and road. They're drawn as MultiMesh tiles that fade out with distance (`scripts/props/vegetation.gd`; change density or seed on the map's `Vegetation` node).
+- **Vegetation:** junipers from the forest pack stand in the tree lines (a blast that snaps the trunk topples the whole tree), and about 71,000 grass clumps, clovers and 4,000 bushes cover the fields and hills, but not the mud of the trenches, village and road. They're drawn as MultiMesh tiles that fade out with distance (`scripts/props/vegetation.gd`; change density or seed on the map's `Vegetation` node).
+- **Woods:** `scripts/props/woodland.gd` (the map's `Woodland` node) adds about 170 junipers in copses across the battlefield, each one solid cover that a blast can topple, and a forest of 2,600 trees with undergrowth on the hills around it, about 7,000 more bushes in all. Nothing grows on the mud, at the player's start or at the enemy position in front of the village. The forest is drawn as MultiMesh tiles with solid trunks, and the trees and bushes switch to simpler meshes (LODs, made by `tools/import_assets.gd`) with distance. Change the counts, depth or seed in the Inspector; if the game runs slowly, lower `forest_trees` or `forest_range` first.
 - **Map:** your sandbagged trench line in the south, then farmland with shell craters, hay bales and a burned-out wreck, two tree lines, and a six-house village (three of them shelled). It's a hand-built scene, `scenes/maps/farmland_village.tscn`, assembled from the prop scenes in `scenes/props/`. See "Editing the map" below.
 
 ## Project layout
@@ -200,7 +201,7 @@ godot --headless --path . -s tests/map_test.gd       # 10 map, prop and navigati
 godot --headless --path . -s tests/audio_test.gd     # 11 sound and radio checks
 godot --headless --path . -s tests/weapons_test.gd   # 16 grenade, launcher and destruction checks
 godot --headless --path . -s tests/controller_test.gd # 12 gamepad checks
-godot --headless --path . -s tests/content_test.gd   # 13 vegetation, soldier, gun and tank checks
+godot --headless --path . -s tests/content_test.gd   # 18 vegetation, woods, soldier, gun and tank checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
