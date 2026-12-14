@@ -255,7 +255,7 @@ func _trunk_body(trunks: Array) -> void:
 func _prop_positions() -> Array:
 	var out := []
 	for group in get_parent().get_children():
-		if group == self or not group is Node3D or group.name in ["Ground", "Vegetation", "WorldEnvironment", "Sun"]:
+		if group == self or not group is Node3D or group.name in ["Ground", "Vegetation", "Grass", "WorldEnvironment", "Sun"]:
 			continue
 		for prop in group.get_children():
 			if prop is Node3D:

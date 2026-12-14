@@ -52,7 +52,8 @@ func _run() -> void:
 
 func _assets() -> Terrain3DAssets:
 	var assets: Terrain3DAssets = ClassDB.instantiate("Terrain3DAssets")
-	var defs := [["Grass", "grass", 0.12], ["Mud", "mud", 0.2], ["Earth", "earth", 0.08]]
+	# ambientCG Ground037 (CC0) and two gradings of it, see tools/make_terrain_textures.py.
+	var defs := [["Grass", "grass", 0.3], ["Mud", "mud", 0.35], ["Dry grass", "earth", 0.25]]
 	for i in defs.size():
 		var t: Terrain3DTextureAsset = ClassDB.instantiate("Terrain3DTextureAsset")
 		t.name = defs[i][0]
@@ -81,6 +82,14 @@ func _maps() -> Array:
 	var churn := FastNoiseLite.new()
 	churn.seed = 77
 	churn.frequency = 0.08
+	var patches := FastNoiseLite.new()   # dry, sun-bleached patches in the grass
+	patches.seed = 913
+	patches.frequency = 0.025
+	patches.fractal_octaves = 3
+	var tint := FastNoiseLite.new()      # broad shifts in the grass colour
+	tint.seed = 4242
+	tint.frequency = 0.012
+	tint.fractal_octaves = 3
 
 	var height := Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RF)
 	var control := Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RF)
@@ -99,9 +108,17 @@ func _maps() -> Array:
 			height.set_pixel(px, py, Color(h, 0, 0))
 
 			var mud := _mud_amount(p, churn)
-			var bits: int = Terrain3DUtil.enc_base(Tex.GRASS) | Terrain3DUtil.enc_overlay(Tex.MUD) \
-					| Terrain3DUtil.enc_blend(int(mud * 255.0)) | Terrain3DUtil.enc_auto(rise > 0.2)
+			var overlay := Tex.MUD
+			var blend := mud
+			if mud < 0.05:
+				# Away from the mud, blend in dry grass where the patch noise is high.
+				overlay = Tex.EARTH
+				blend = smoothstep(0.05, 0.45, patches.get_noise_2d(p.x, p.y)) * 0.85
+			var bits: int = Terrain3DUtil.enc_base(Tex.GRASS) | Terrain3DUtil.enc_overlay(overlay) \
+					| Terrain3DUtil.enc_blend(int(blend * 255.0)) | Terrain3DUtil.enc_auto(rise > 0.2)
 			control.set_pixel(px, py, Color(Terrain3DUtil.as_float(bits), 0, 0))
+			var t := tint.get_noise_2d(p.x, p.y) * 0.5 + 0.5
+			color.set_pixel(px, py, Color(0.86, 0.9, 0.8).lerp(Color(1.08, 1.04, 0.92), t).clamp(Color(0, 0, 0, 0), Color(1, 1, 1, 1)))
 	return [height, control, color]
 
 

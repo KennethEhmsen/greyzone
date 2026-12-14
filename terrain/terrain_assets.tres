@@ -31,7 +31,7 @@ lod0_range = 128.0
 name = "Grass"
 albedo_texture = ExtResource("1_a2w1x")
 normal_texture = ExtResource("2_gjg8q")
-uv_scale = 0.12
+uv_scale = 0.3
 detiling_rotation = 0.3
 
 [sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_dra47"]
@@ -39,15 +39,15 @@ name = "Mud"
 id = 1
 albedo_texture = ExtResource("3_mjbmp")
 normal_texture = ExtResource("4_yf4c1")
-uv_scale = 0.2
+uv_scale = 0.35
 detiling_rotation = 0.3
 
 [sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_l7rge"]
-name = "Earth"
+name = "Dry grass"
 id = 2
 albedo_texture = ExtResource("5_joagp")
 normal_texture = ExtResource("6_bx0mb")
-uv_scale = 0.08
+uv_scale = 0.25
 detiling_rotation = 0.3
 
 [resource]

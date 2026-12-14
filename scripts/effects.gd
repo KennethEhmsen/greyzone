@@ -95,6 +95,7 @@ static func crater(world: Node3D, pos: Vector3, radius: float, depth: float) -> 
 	data.call("update_maps", 0, false, false)   # TYPE_HEIGHT
 	data.call("update_maps", 2, false, false)   # TYPE_COLOR
 	craters_dug += 1
+	world.get_tree().call_group("grass", "dig", pos, radius * 1.15)
 	return true
 
 

@@ -4,7 +4,8 @@ extends Node3D
 ## A tree: a solid trunk you can take cover behind and a canopy bullets pass
 ## through. Pick a kind and height in the Inspector; the seed varies the shape.
 ## The juniper kinds use the modelled trees from the forest pack (Renard Noir,
-## MIT); a blast that snaps their trunk topples the whole tree.
+## MIT) and broadleaf ones are grown by TreeBuilder; a blast that snaps their
+## trunk topples the whole tree.
 
 enum Kind { BROADLEAF, PINE, DEAD, JUNIPER, JUNIPER_DEAD }
 
@@ -41,7 +42,10 @@ func _rebuild() -> void:
 	var h := height
 	var trunk_r := 0.12 + h * 0.025
 	if JUNIPER_MESHES.has(kind):
-		_juniper(rng)
+		_modelled(rng, JUNIPER_MESHES[kind], JUNIPER_MODEL_HEIGHT, 0.32, 0.22)
+		return
+	if kind == Kind.BROADLEAF:
+		_modelled(rng, TreeBuilder.broadleaf(shape_seed), TreeBuilder.REF_HEIGHT, 0.4, 0.26)
 		return
 	var trunk := PropBuilder.cylinder(self, Vector3(0, h / 2.0, 0), trunk_r * 0.6, trunk_r, h, "bark", Vector3.ZERO, true, 8)
 	Destruction.make_breakable(trunk, 60.0 + h * 15.0)
@@ -72,19 +76,21 @@ func _rebuild() -> void:
 				branch.basis = Basis(Quaternion(Vector3.UP, dir))
 
 
-## A juniper model on an invisible trunk collider. Scaled to `height`, turned
-## by the seed so neighbours don't look cloned.
-func _juniper(rng: RandomNumberGenerator) -> void:
-	var s := height / JUNIPER_MODEL_HEIGHT
+## A modelled tree (a forest-pack juniper or a grown broadleaf, see
+## TreeBuilder) on an invisible trunk collider. Scaled to `height`, turned by
+## the seed so neighbours don't look cloned. `bottom` and `top` are the
+## collider's radii at the model's own size.
+func _modelled(rng: RandomNumberGenerator, mesh: Mesh, model_height: float, bottom: float, top: float) -> void:
+	var s := height / model_height
 	var pivot := Node3D.new()   # the tree falls around its base
 	pivot.name = "Model"
 	add_child(pivot)
 	var model := MeshInstance3D.new()
-	model.mesh = JUNIPER_MESHES[kind]
+	model.mesh = mesh
 	model.scale = Vector3.ONE * s
 	model.rotation.y = rng.randf() * TAU
 	pivot.add_child(model)
-	var trunk := PropBuilder.cylinder(self, Vector3(0, height * 0.3, 0), 0.22 * s, 0.32 * s, height * 0.6, "bark", Vector3.ZERO, true, 8)
+	var trunk := PropBuilder.cylinder(self, Vector3(0, height * 0.3, 0), top * s, bottom * s, height * 0.6, "bark", Vector3.ZERO, true, 8)
 	for child in trunk.get_children():
 		if child is MeshInstance3D:
 			(child as MeshInstance3D).visible = false   # no chunks: the model topples instead
@@ -93,7 +99,7 @@ func _juniper(rng: RandomNumberGenerator) -> void:
 	trunk.set_meta("break_sound", Sounds.BREAK_WOOD)
 
 
-## The juniper falls over, away from nothing in particular, and stays down.
+## The tree falls over, away from nothing in particular, and stays down.
 func _topple(pivot: Node3D) -> void:
 	if not is_instance_valid(pivot) or not pivot.is_inside_tree():
 		return

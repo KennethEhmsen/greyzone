@@ -103,6 +103,9 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Enemy grenades:** when you duck out of sight, a rifleman 9 to 32 m away may lob a grenade at where he last saw you (one every 16 to 28 s each, never two at once across the squad, none on Easy). A pulsing grenade icon round the crosshair shows where a live one is and how far, so move.
 - **Craters:** grenades, rockets, drones and tank shells that go off on open ground dig a crater into the terrain (about 3 m across for a grenade, 5 m for the big ones) with a low rim and scorched soil. Air bursts, floors and roofs leave none. They are for the look only: the ground collision stays flat.
 - **Leaning (Q / E):** your head slides 40 cm out to the side and tilts, to look and shoot round corners and over the trench without stepping out. A wall right beside you stops the lean short. Weapon cycling moved from Q to X.
+- **Landscape:** photo-scanned ground (ambientCG Ground037, graded into grass, wet mud and dry straw by `tools/make_terrain_textures.py`) with dry patches and colour shifts across the fields; a sky shader with drifting clouds and a sun glow (`assets/shaders/sky.gdshader`); AgX tone mapping, haze that blues the distance, soft shadows and a little bloom.
+- **Wind-blown grass:** a carpet of thin grass blades round you, out to about 38 m, planted in 10 m chunks that follow you as you move (`scripts/props/grass_field.gd`, `assets/shaders/grass.gdshader`). Gusts roll across the field, the blades turn straw-coloured on dry patches, there is none on the mud or in houses, and a blast clears it from its crater. Lower `density` or `radius` on the map's Grass node if your GPU struggles.
+- **Broadleaf trees:** the field and village trees are grown in code (`scripts/props/tree_builder.gd`): a crooked trunk forking into limbs and twigs, clumps of leaf cards (`tools/gen_leaves.py`) that shade like one round crown and sway in the wind. Six shapes, shared by every tree, under 900 triangles each.
 - **Difficulty:** Easy, Normal or Hard in Settings. It scales enemy bullet damage (x0.55 / x1 / x1.5) and accuracy (x0.7 / x1 / x1.25), and how often they throw grenades. Saved with the other settings.
 - **Hands:** gloved hands and olive sleeves hold the rifle, the sniper rifle and the launcher, and your arm swings up and throws when you throw a grenade (the gun drops out of view for half a second). They're built from simple shapes in `scripts/fp_hands.gd`, so change colours or sizes there.
 - **Prone (Z / D-pad down):** lie down and stay down until you press Z, jump or crouch. You crawl slowly, can't sprint or jump, enemies aim at a much smaller target, and your shots are steadier (less spread and recoil; crouching helps a little too).
@@ -213,6 +216,7 @@ trenches, village and road come from `tools/build_terrain.gd`.
 
 - **PYROLUX Lite** by gennai (free for commercial use, no credit required, no redistribution of the pack on its own), `addons/pyrolux_fx`: explosions and fires.
 - **Steelfront Tanks & Armour** by Bluefrost (licensed for use in games; no redistribution of the files, no NFTs, no AI training), `assets/steelfront`: the enemy tank and IFV and the burnt-out wrecks. See `assets/steelfront/LICENSE.txt`.
+- **Ground textures** from ambientCG (Ground037, CC0), as packed in the Terrain3D demo, `assets/terrain/source`.
 - **Terrain3D** by Cory Petkovsek, Roope Palmroos and contributors (MIT), `addons/terrain_3d`.
 - **Sounds** from the Soundza Game Sound Pack (Soundza Standard License: free for commercial use, no redistribution of the files on their own), `addons/soundza_game_sfx_starter`.
 - **Soldier Cole** by Grigory Petrov (royalty-free for games, credit appreciated), `assets/cole`: the enemy soldiers. Cole's idle, walk, run and death animations, plus Blake's firing pose. See `assets/cole/LICENSE.txt` for rebaking.
@@ -240,6 +244,7 @@ godot --headless --path . -s tests/hud_test.gd       # 19 compass, hit marker, m
 godot --headless --path . -s tests/sniper_test.gd    # 30 sniper rifle, scope zoom, prone and hand checks
 godot --headless --path . -s tests/content_test.gd   # 18 vegetation, woods, soldier, gun and tank checks
 godot --headless --path . -s tests/tactics_test.gd   # 20 enemy grenade, difficulty, lean and crater checks
+godot --headless --path . -s tests/nature_test.gd    # 16 sky, ground, grass and tree checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
