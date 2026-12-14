@@ -69,7 +69,7 @@ Menus work with the D-pad or left stick and A. Settings has a controller look sp
 
 ## Mission 1: Tree Line
 
-The game opens on a main menu (Start mission, Settings, Quit). The mission has four objectives, shown top right:
+The game opens on a main menu (Mission 1, Mission 2, Settings, Quit). Mission 1 has four objectives, shown top right:
 
 1. Move up to the tree line.
 2. Destroy the supply truck in the village with an FPV drone. Rifle fire won't do it.
@@ -108,6 +108,8 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Landscape:** photo-scanned ground (ambientCG Ground037, graded into grass, wet mud and dry straw by `tools/make_terrain_textures.py`) with dry patches and colour shifts across the fields; a sky shader with drifting clouds and a sun glow (`assets/shaders/sky.gdshader`); AgX tone mapping, haze that blues the distance, soft shadows and a little bloom.
 - **Wind-blown grass:** a carpet of thin grass blades round you, out to about 38 m, planted in 10 m chunks that follow you as you move (`scripts/props/grass_field.gd`, `assets/shaders/grass.gdshader`). Gusts roll across the field, the blades turn straw-coloured on dry patches, there is none on the mud or in houses, and a blast clears it from its crater. Lower `density` or `radius` on the map's Grass node if your GPU struggles.
 - **Broadleaf trees:** the field and village trees are grown in code (`scripts/props/tree_builder.gd`): a crooked trunk forking into limbs and twigs, clumps of leaf cards (`tools/gen_leaves.py`) that shade like one round crown and sway in the wind. Six shapes, shared by every tree, under 900 triangles each.
+- **Mission 2: Hold the Line:** pick it on the main menu. It's dusk (a low orange sun, a darker sky, thicker haze) and you hold the trench against three waves of riflemen who come out of the village and push for the line (4, 6 and 7 of them, 15 s apart). The third wave brings an IFV down the track: knock it out with the launcher or a drone before it reaches the trench, or the line is broken and the mission fails.
+- **Checkpoints:** the start of the mission and every objective you reach are checkpoints. Killed, you can continue from the last one (three times per mission) with the kit you had there; the battle carries on where it was. The results screen names the mission and counts the checkpoints used.
 - **Squad mates:** two riflemen, Wolf Three and Wolf Four, go in with you (`scripts/friendly.gd`, `scenes/friendly.tscn`). They keep a spot behind you to either side, run to catch up, climb in and out of the trench over its walls (navigation links on layer 2 in `trench_segment.gd`), get low when you do and shoot any rifleman they can see, calling out contacts. Blue chevrons and names over their heads and blue armbands mark them. Enemies shoot at them too. Badly hit, one goes down: stand next to him and press H to patch him up with one of your bandages (4 s); leave him 90 s and he's lost.
 - **Stamina:** sprinting and jumping tire you (8 s of sprint). Winded, you can't sprint until you've got a third of it back; a bar under the crosshair shows it.
 - **Vaulting:** jump at a waist-high wall, sandbags, a fence or a hay bale and you climb over it.
@@ -263,7 +265,8 @@ godot --headless --path . -s tests/sniper_test.gd    # 30 sniper rifle, scope zo
 godot --headless --path . -s tests/content_test.gd   # 18 vegetation, woods, soldier, gun and tank checks
 godot --headless --path . -s tests/tactics_test.gd   # 20 enemy grenade, difficulty, lean and crater checks
 godot --headless --path . -s tests/nature_test.gd    # 19 sky, ground, grass, tree and graphics-quality checks
-godot --headless --path . -s tests/squad_test.gd     # 21 squad mate, stamina, vault and melee checks
+godot --headless --path . -s tests/squad_test.gd     # 20 squad mate, stamina, vault and melee checks
+godot --headless --path . -s tests/campaign_test.gd  # 23 Mission 2, mission select and checkpoint checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -301,7 +304,7 @@ Built in this order, one pull request per batch:
 
 - [x] **A. Settings and builds:** graphics quality, render scale, FPS limit and counter; a Windows build on GitHub Actions
 - [x] **B. Soldiering:** two friendly squad mates who follow and fight, stamina for sprinting, vaulting low walls, a rifle-butt melee
-- [ ] **C. Campaign:** Mission 2 (hold the trench at dusk against waves and armour), mission select, checkpoints, results stats (kills, accuracy, time)
+- [x] **C. Campaign:** Mission 2 (hold the trench at dusk against waves and armour), mission select, checkpoints
 - [ ] **D. Battlefield:** weather and time of day, an enemy machine gunner, an enemy sniper with scope glint, mortar barrages with a warning whistle
 - [ ] **E. Drones and ground:** a bomb-drop drone, thermal view on the drone camera, craters you can take cover in
 - [ ] Later: key rebinding, co-op (GodotSteam), more maps, real voice acting, Steam page

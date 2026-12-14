@@ -29,7 +29,7 @@ func _run() -> void:
 	root.add_child(menu)
 	await _frames(2)
 	var labels := menu.find_children("*", "Button", true, false).map(func(b: Node) -> String: return (b as Button).text)
-	_check("Start mission" in labels and "Settings" in labels and "Quit" in labels, "main menu shows Start, Settings and Quit")
+	_check(Mission.NAMES[0] in labels and Mission.NAMES[1] in labels and "Settings" in labels and "Quit" in labels, "main menu shows both missions, Settings and Quit")
 	menu.queue_free()
 	await _frames(2)
 

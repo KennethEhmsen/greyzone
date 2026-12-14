@@ -589,6 +589,38 @@ func damage(amount: float, source: Node = null) -> void:
 		died.emit()
 
 
+## What you carry, for a checkpoint.
+func snapshot() -> Dictionary:
+	return {
+		"rifle": [rifle.ammo, rifle.reserve_ammo], "sniper": [sniper.ammo, sniper.reserve_ammo],
+		"rockets": launcher.rockets, "grenades": grenades, "bandages": bandages,
+	}
+
+
+## Back on your feet at a checkpoint: full health, and the kit you had then.
+func respawn(at: Transform3D, kit: Dictionary) -> void:
+	global_transform = at
+	velocity = Vector3.ZERO
+	health = max_health
+	is_dead = false
+	controls_enabled = true
+	bandaging = 0.0
+	_patient = null
+	vaulting = 0.0
+	stamina = STAMINA_MAX
+	exhausted = false
+	set_prone(false)
+	if kit.has("rifle"):
+		rifle.ammo = kit["rifle"][0]
+		rifle.reserve_ammo = kit["rifle"][1]
+		sniper.ammo = kit["sniper"][0]
+		sniper.reserve_ammo = kit["sniper"][1]
+		launcher.rockets = kit["rockets"]
+		launcher.loaded = launcher.rockets > 0
+		grenades = kit["grenades"]
+		bandages = kit["bandages"]
+
+
 ## Slower turning while zoomed, so the view moves the same on screen.
 func look_scale() -> float:
 	if optic != Optic.NONE:

@@ -1,3 +1,4 @@
+class_name Main
 extends Node3D
 ## Runs a mission: loads the map scene, spawns the soldier, enemies and enemy
 ## drones from their scenes in scenes/, switches control between soldier and
@@ -52,6 +53,18 @@ var enemies_alive := 0
 var mission: Mission
 var kills := 0
 var squad: Array[Friendly] = []
+var enemies_total := 0
+## Checkpoint: where and with what you come back after being killed.
+const CONTINUES := 3
+var continues_left := CONTINUES
+var _checkpoint := Transform3D.IDENTITY
+var _checkpoint_kit := {}
+## Mission 2's waves.
+const WAVE_SIZES: Array[int] = [4, 6, 7]
+const WAVE_BREAK := 15.0
+var wave := 0               ## waves sent so far
+var _wave_timer := 12.0
+var ifv: ArmouredVehicle
 var civilians_harmed := 0
 var armour_destroyed := 0
 var elapsed := 0.0
@@ -93,13 +106,15 @@ func _ready() -> void:
 			add_child(f)
 			squad.append(f)
 
-	for p: Vector3 in ENEMY_SPAWNS:
+	var mission_id := Mission.selected
+	for p: Vector3 in (ENEMY_SPAWNS if mission_id == 0 else []):
 		var enemy: Enemy = EnemyScene.instantiate()
 		enemy.position = p
 		enemy.rotation.y = randf_range(-0.6, 0.6)
 		add_child(enemy)
 		enemy.killed.connect(_on_enemy_killed)
 		enemies_alive += 1
+		enemies_total += 1
 
 	for c: Array in CIVILIAN_SPAWNS:
 		var civ := Civilian.new()
@@ -110,7 +125,7 @@ func _ready() -> void:
 		add_child(civ)
 		civ.harmed.connect(_on_civilian_harmed)
 
-	for v: Array in ARMOUR_SPAWNS:
+	for v: Array in (ARMOUR_SPAWNS if mission_id == 0 else []):
 		var vehicle := ArmouredVehicle.new()
 		vehicle.kind = v[0]
 		vehicle.position = v[1]
@@ -123,7 +138,7 @@ func _ready() -> void:
 	truck = get_tree().get_first_node_in_group("objective_truck") as SupplyTruck
 	_drones_at_start = drones_left
 
-	mission = Mission.new()
+	mission = Mission.new(mission_id)
 	add_child(mission)
 	mission.objective_changed.connect(_on_objective_changed)
 	mission.completed.connect(_on_mission_completed)
@@ -132,6 +147,10 @@ func _ready() -> void:
 	hud.resume_pressed.connect(func() -> void: set_paused(false))
 	hud.restart_pressed.connect(restart)
 	hud.menu_pressed.connect(quit_to_menu)
+	hud.continue_pressed.connect(continue_from_checkpoint)
+	_save_checkpoint.call_deferred()
+	if mission_id == 1:
+		_set_dusk()
 
 	radio = Radio.new()
 	radio.process_mode = Node.PROCESS_MODE_ALWAYS   # the sign-off plays over the results screen
@@ -157,7 +176,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	hud.show_message("RMB scope   B binoculars   Z prone   H bandage   M map   R reload   1/2/3 rifle/launcher/sniper   G grenade   F FPV drone   Esc pause", 7.0)
 	get_tree().create_timer(8.0, false).timeout.connect(func() -> void:
-		hud.show_message("Civilians are still in the village. Check your target: hitting one fails the mission.", 6.0))
+		hud.show_message(Mission.BRIEFINGS[mission_id] if mission_id > 0 else "Civilians are still in the village. Check your target: hitting one fails the mission.", 6.0))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -220,6 +239,8 @@ func _process(delta: float) -> void:
 
 	if not _round_over:
 		elapsed += delta
+		if mission.id == 1:
+			_update_waves(delta)
 		_check_objective()
 		_enemy_drone_timer -= delta
 		if _enemy_drone_timer <= 0.0:
@@ -311,6 +332,17 @@ func objective_position() -> Variant:
 			return best if best != null else Vector3(0, 0, -95)
 		Mission.Goal.RETURN_TO_TRENCH:
 			return Vector3(clampf(player.global_position.x, -40.0, 40.0), 0.0, 0.0)
+		Mission.Goal.HOLD_1, Mission.Goal.HOLD_2, Mission.Goal.HOLD_3:
+			if ifv and not ifv.dead:
+				return ifv.global_position
+			var best: Variant = null
+			var best_d := INF
+			for e in get_tree().get_nodes_in_group("enemy"):
+				var d := (e as Node3D).global_position.distance_to(player.global_position)
+				if d < best_d:
+					best_d = d
+					best = (e as Node3D).global_position
+			return best
 	return null
 
 
@@ -328,6 +360,12 @@ func _objective_met(goal: Mission.Goal) -> bool:
 			return truck == null or truck.is_destroyed
 		Mission.Goal.CLEAR_VILLAGE:
 			return enemies_alive <= 0
+		Mission.Goal.HOLD_1:
+			return wave >= 1 and enemies_alive <= 0
+		Mission.Goal.HOLD_2:
+			return wave >= 2 and enemies_alive <= 0
+		Mission.Goal.HOLD_3:
+			return wave >= 3 and enemies_alive <= 0 and (ifv == null or ifv.dead)
 		Mission.Goal.RETURN_TO_TRENCH:
 			return player.global_position.z > -3.0 and player.global_position.z < 4.0 and absf(player.global_position.x) < 45.0
 	return false
@@ -335,6 +373,7 @@ func _objective_met(goal: Mission.Goal) -> bool:
 
 func _on_objective_changed(text: String) -> void:
 	hud.set_objective(text)
+	_save_checkpoint()
 	hud.show_message("New objective", 2.0)
 	match mission.current():
 		Mission.Goal.DESTROY_TRUCK:
@@ -343,6 +382,112 @@ func _on_objective_changed(text: String) -> void:
 			radio.say("truck_hit")
 		Mission.Goal.RETURN_TO_TRENCH:
 			radio.say("village_clear")
+
+
+## Mission 2: send the next wave once the last is beaten and the break is
+## over. Losing the trench to the IFV fails the mission.
+func _update_waves(delta: float) -> void:
+	if ifv and not ifv.dead and ifv.global_position.z > -9.0:
+		_end_round("MISSION FAILED: THE LINE WAS BROKEN")
+		return
+	if wave >= WAVE_SIZES.size() or enemies_alive > 0:
+		return
+	if wave > 0 and mission.index < wave:
+		return   # the objective for the wave just beaten hasn't ticked over yet
+	var before := _wave_timer
+	_wave_timer -= delta
+	if wave > 0 and ceili(before) != ceili(_wave_timer) and ceili(_wave_timer) in [15, 10, 5]:
+		hud.show_message("Next wave in %d s" % ceili(_wave_timer), 2.0)
+	if _wave_timer <= 0.0:
+		_wave_timer = WAVE_BREAK
+		send_wave()
+
+
+## Mission 2: riflemen come out of the village and push for the trench. The
+## third wave brings an IFV down the track.
+func send_wave() -> void:
+	var count: int = WAVE_SIZES[mini(wave, WAVE_SIZES.size() - 1)]
+	var nav := get_world_3d().navigation_map
+	for i in count:
+		var enemy: Enemy = EnemyScene.instantiate()
+		var at := Vector3(randf_range(-45.0, 45.0), 0.1, randf_range(-122.0, -100.0))
+		if NavigationServer3D.map_get_iteration_id(nav) > 0:
+			at = NavigationServer3D.map_get_closest_point(nav, at) + Vector3.UP * 0.1
+		enemy.position = at
+		enemy.rotation.y = PI
+		enemy.assault_point = Vector3(randf_range(-30.0, 30.0), 0.0, randf_range(-14.0, -7.0))
+		add_child(enemy)
+		enemy.killed.connect(_on_enemy_killed)
+		enemies_alive += 1
+		enemies_total += 1
+	wave += 1
+	if wave == 3:
+		ifv = ArmouredVehicle.new()
+		ifv.kind = ArmouredVehicle.Kind.IFV
+		ifv.position = Vector3(2, 0, -125)
+		ifv.rotation.y = PI   # facing south, at the trench
+		ifv.advance_to = Vector3(0, 0, -6)
+		add_child(ifv)
+		ifv.destroyed.connect(func() -> void:
+			armour_destroyed += 1
+			hud.show_message("IFV destroyed", 2.5))
+		hud.show_message("Wave 3: infantry and an IFV coming down the track. Stop it!", 4.0)
+	else:
+		hud.show_message("Wave %d: enemy infantry advancing" % wave, 3.0)
+	radio.say("contact")
+
+
+func _save_checkpoint() -> void:
+	if player and not player.is_dead:
+		_checkpoint = player.global_transform
+		_checkpoint_kit = player.snapshot()
+
+
+## Killed: back at the last checkpoint (mission start or the last objective
+## reached) with the kit you had then. The battlefield stays as it is.
+func continue_from_checkpoint() -> void:
+	if continues_left <= 0:
+		return
+	continues_left -= 1
+	_round_over = false
+	hud.hide_end_screen()
+	get_tree().paused = false
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	player.respawn(_checkpoint, _checkpoint_kit)
+	# Nobody is standing on top of you when you come back.
+	for e in get_tree().get_nodes_in_group("enemy"):
+		var en := e as Node3D
+		if en.global_position.distance_to(player.global_position) < 15.0:
+			en.global_position += (en.global_position - player.global_position).normalized() * 15.0
+	hud.show_message("Back at the checkpoint (%d left)" % continues_left, 3.0)
+
+
+## Mission 2 is fought at dusk: a low orange sun, a darker sky and thicker haze.
+## Works on copies, so Mission 1 in the same session keeps its daylight.
+func _set_dusk() -> void:
+	for env_node in find_children("*", "WorldEnvironment", true, false):
+		var we := env_node as WorldEnvironment
+		var env := we.environment.duplicate() as Environment
+		env.sky = env.sky.duplicate() as Sky
+		var sky_mat := env.sky.sky_material.duplicate() as ShaderMaterial
+		sky_mat.set_shader_parameter("zenith_color", Color(0.13, 0.16, 0.3))
+		sky_mat.set_shader_parameter("horizon_color", Color(0.86, 0.52, 0.32))
+		sky_mat.set_shader_parameter("ground_color", Color(0.2, 0.16, 0.14))
+		sky_mat.set_shader_parameter("cloud_lit", Color(1.0, 0.62, 0.42))
+		sky_mat.set_shader_parameter("cloud_shade", Color(0.3, 0.26, 0.34))
+		sky_mat.set_shader_parameter("cloud_coverage", 0.55)
+		sky_mat.set_shader_parameter("sun_glow", 0.6)
+		env.sky.sky_material = sky_mat
+		env.ambient_light_energy = 0.45
+		env.fog_light_color = Color(0.55, 0.42, 0.38)
+		env.fog_density = 0.0045
+		env.fog_sun_scatter = 0.6
+		we.environment = env
+	for sun in find_children("*", "DirectionalLight3D", true, false):
+		var light := sun as DirectionalLight3D
+		light.rotation = Vector3(deg_to_rad(-7.0), deg_to_rad(-60.0), 0.0)   # low in the west-north-west
+		light.light_color = Color(1.0, 0.62, 0.38)
+		light.light_energy = 0.85
 
 
 func _on_player_damaged(_amount: float) -> void:
@@ -397,7 +542,8 @@ func _end_round(title: String) -> void:
 		return
 	_round_over = true
 	hud.set_objective(mission.current_text())
-	hud.show_end_screen(title, stats_text())
+	var can_continue := player.is_dead and continues_left > 0 and not mission.done
+	hud.show_end_screen(title, stats_text(), continues_left if can_continue else 0)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -409,6 +555,8 @@ func stats_text() -> String:
 		shots += w.shots_fired
 		hits += w.hits
 	var accuracy := 0.0 if shots == 0 else 100.0 * hits / shots
-	return "Time %d:%02d    Kills %d/%d    Armour %d/%d    Accuracy %d%%    Drones used %d\nObjectives %d/%d" % [
-		int(elapsed) / 60, int(elapsed) % 60, kills, ENEMY_SPAWNS.size(), armour_destroyed, ARMOUR_SPAWNS.size(), roundi(accuracy),
-		_drones_at_start - drones_left, mission.index if not mission.done else Mission.ORDER.size(), Mission.ORDER.size()]
+	var armour := ARMOUR_SPAWNS.size() if mission.id == 0 else 1
+	return "%s\nTime %d:%02d    Kills %d/%d    Armour %d/%d    Accuracy %d%%    Drones used %d\nObjectives %d/%d    Checkpoints used %d" % [
+		Mission.NAMES[mission.id], int(elapsed) / 60, int(elapsed) % 60, kills, enemies_total, armour_destroyed, armour, roundi(accuracy),
+		_drones_at_start - drones_left, mission.index if not mission.done else mission.order().size(), mission.order().size(),
+		CONTINUES - continues_left]
