@@ -40,7 +40,9 @@ static func explode(world: Node3D, pos: Vector3, radius: float, damage: float, s
 		if source is CollisionObject3D:
 			query.exclude = [(source as CollisionObject3D).get_rid()]
 		var hit := space.intersect_ray(query)
-		if not hit.is_empty() and hit["collider"] != target:
+		# Something in the way takes most of it, unless that's the target's
+		# own collider (a vehicle's armour box).
+		if not hit.is_empty() and hit["collider"] != target and (hit["collider"] as Node).get_parent() != target:
 			amount *= 0.25
 		var before: Variant = target.get("health")
 		target.call("damage", amount, source)

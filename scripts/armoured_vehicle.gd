@@ -28,6 +28,11 @@ const ARMOUR := 140.0
 @export var main_gun_damage := 110.0
 
 var dead := false
+## On our side (Mission 6's IFV): it shoots the nearest enemy it can see with
+## its machine gun instead of you, and your own rockets don't hurt it.
+@export var friendly := false
+## Stops the advance for now (waiting for the infantry to catch up).
+var hold := false
 ## When set, the vehicle drives (nose first) towards this point at
 ## `advance_speed` m/s, firing as it comes, and stops there.
 var advance_to: Variant = null
@@ -74,7 +79,7 @@ static func hull_body(model: Node3D) -> StaticBody3D:
 
 func _ready() -> void:
 	add_to_group("damageable")
-	add_to_group("enemy_vehicle")
+	add_to_group("friendly_vehicle" if friendly else "enemy_vehicle")
 	_build(FILES[kind][0])
 	_turret = _find_suffix(_model, "_Turret")
 	_mg_timer = randf_range(1.5, 3.0)
@@ -102,7 +107,7 @@ func _find_suffix(root: Node, suffix: String) -> Node3D:
 func _physics_process(delta: float) -> void:
 	if dead:
 		return
-	if advance_to is Vector3:
+	if advance_to is Vector3 and not hold:
 		var to: Vector3 = advance_to - global_position
 		to.y = 0.0
 		if to.length() > 0.5:
@@ -113,6 +118,9 @@ func _physics_process(delta: float) -> void:
 				var h: float = terrain.get("data").call("get_height", global_position)
 				if not is_nan(h):
 					global_position.y = h
+	if friendly:
+		_friendly_fire_control(delta)
+		return
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player == null or player.is_dead:
 		return
@@ -134,6 +142,40 @@ func _physics_process(delta: float) -> void:
 		_mg_shot(player, muzzle)
 	if _gun_timer <= 0.0:
 		_main_gun(player)
+
+
+## Our IFV: turret onto the nearest enemy soldier in sight, MG bursts at him.
+func _friendly_fire_control(delta: float) -> void:
+	var muzzle := global_position + Vector3.UP * 2.2
+	var target: Enemy = null
+	var best := engage_range
+	for n in get_tree().get_nodes_in_group("enemy"):
+		var e := n as Enemy
+		if e == null or e.state == Enemy.State.DEAD:
+			continue
+		var d := muzzle.distance_to(e.global_position)
+		if d < best and _clear(muzzle, e.global_position + Vector3.UP * 1.2, e):
+			best = d
+			target = e
+	if _turret:
+		var want := _look + sin(Time.get_ticks_msec() / 3000.0) * 0.6
+		if target:
+			var local := _model.global_transform.affine_inverse() * target.global_position
+			want = atan2(local.x, local.z)
+		_turret.rotation.y = lerp_angle(_turret.rotation.y, want, minf(1.0, delta * 1.2))
+	if target == null:
+		return
+	_mg_timer -= delta
+	if _mg_timer > 0.0:
+		return
+	_burst += 1
+	_mg_timer = 0.12 if _burst % 5 != 0 else randf_range(1.4, 2.4)
+	Sounds.play_3d(get_parent() as Node3D, Sounds.ENEMY_SHOTS.pick_random(), muzzle, 2.0, 0.08)
+	Civilian.alarm_near(get_tree(), global_position, 90.0)
+	if randf() < clampf(0.35 - best / 400.0, 0.08, 0.35) * (0.6 if target.crouching else 1.0):
+		target.damage(34.0, self)
+	else:
+		target.suppress(muzzle)
 
 
 func _clear(from: Vector3, to: Vector3, player: Node) -> bool:
@@ -171,7 +213,7 @@ func _main_gun(player: Player) -> void:
 
 
 func damage(amount: float, source: Node = null) -> void:
-	if dead or amount < ARMOUR:
+	if dead or amount < ARMOUR or (friendly and Civilian.by_player(source)):
 		return
 	health -= amount
 	if health > 0.0:
@@ -179,7 +221,7 @@ func damage(amount: float, source: Node = null) -> void:
 		return
 	dead = true
 	remove_from_group("damageable")
-	remove_from_group("enemy_vehicle")
+	remove_from_group("friendly_vehicle" if friendly else "enemy_vehicle")
 	var world := get_parent() as Node3D
 	Effects.explode(world, global_position + Vector3.UP * 1.5, 7.0, 80.0, self, 0.0)
 	_build(FILES[kind][1])

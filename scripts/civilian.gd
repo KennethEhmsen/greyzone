@@ -25,6 +25,12 @@ const HIDE_SEARCH := 26.0
 @export var health := 50.0
 
 var state := State.CALM
+## Escort duty (medics on a casualty run): walks after this node and keeps
+## going under fire instead of hiding. Clear it to let them be.
+var follow: Node3D = null
+var follow_distance := 3.5
+## Kneeling and working (treating a casualty); stays put.
+var working := false
 var home := Vector3.ZERO
 var _model: CivilianModel
 var _agent: NavigationAgent3D
@@ -97,24 +103,32 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0.0
 	_quiet += delta
 	var move := Vector3.ZERO
-	match state:
-		State.CALM:
-			move = _calm(delta)
-		State.FLEE:
-			move = _toward(_target, RUN_SPEED)
-			if _arrived(_target):
-				state = State.HIDE
-		State.HIDE:
-			if _quiet > 25.0:
-				state = State.CALM
-				home = global_position
-				_target = home
-				_pause = randf_range(2.0, 5.0)
+	if working:
+		state = State.CALM
+	elif follow != null and is_instance_valid(follow):
+		state = State.CALM
+		var gap := Vector2(follow.global_position.x - global_position.x, follow.global_position.z - global_position.z).length()
+		if gap > follow_distance:
+			move = _toward(follow.global_position, RUN_SPEED if gap > follow_distance * 3.0 else WALK_SPEED * 1.6)
+	else:
+		match state:
+			State.CALM:
+				move = _calm(delta)
+			State.FLEE:
+				move = _toward(_target, RUN_SPEED)
+				if _arrived(_target):
+					state = State.HIDE
+			State.HIDE:
+				if _quiet > 25.0:
+					state = State.CALM
+					home = global_position
+					_target = home
+					_pause = randf_range(2.0, 5.0)
 	velocity.x = move.x
 	velocity.z = move.z
 	move_and_slide()
 	var speed := Vector2(velocity.x, velocity.z).length()
-	if state == State.HIDE:
+	if state == State.HIDE or working:
 		_model.play_cower()
 	elif speed > 0.2:
 		_model.play_move(speed)
@@ -157,7 +171,7 @@ func _arrived(point: Vector3) -> bool:
 
 ## Shooting or a blast nearby: run and hide.
 func alarm(from: Vector3) -> void:
-	if state == State.DEAD:
+	if state == State.DEAD or follow != null or working:
 		return
 	_quiet = 0.0
 	if state == State.FLEE or (state == State.HIDE and not _visible_from(global_position, from)):
