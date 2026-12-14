@@ -21,6 +21,11 @@ var _damage: Array = []   ## [{"from": Vector3, "left": float}]
 ## A live enemy grenade near you (world position), or null.
 var grenade_pos: Variant = null
 var _pulse := 0.0
+## Stamina left, 0..1, and whether you're winded (can't sprint). Set by main.gd.
+var stamina := 1.0
+var exhausted := false
+## Friendly soldiers to tag: [{"pos": Vector3 (head), "name": String, "down": bool}]. Set by main.gd.
+var friendlies: Array = []
 
 
 ## Bearing of a world direction, clockwise from north (-Z).
@@ -44,6 +49,32 @@ func set_view(pos: Vector3, yaw: float, objective: Variant, grenade: Variant = n
 	heading = heading_from_yaw(yaw)
 	objective_pos = objective
 	queue_redraw()
+
+
+## Blue chevrons and names over your squad mates, so you don't shoot them.
+## A downed one shows a red cross: go to him to patch him up.
+func _draw_friendlies(font: Font) -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null:
+		return
+	for f: Dictionary in friendlies:
+		var p: Vector3 = f["pos"]
+		if cam.is_position_behind(p):
+			continue
+		var dist := cam.global_position.distance_to(p)
+		if dist > 150.0:
+			continue
+		var at := cam.unproject_position(p + Vector3.UP * 0.45)
+		var down: bool = f["down"]
+		var col := Color(1.0, 0.3, 0.25, 0.95) if down else Color(0.45, 0.75, 1.0, 0.9)
+		if down:
+			draw_rect(Rect2(at + Vector2(-3, -9), Vector2(6, 18)), col)
+			draw_rect(Rect2(at + Vector2(-9, -3), Vector2(18, 6)), col)
+		else:
+			draw_polyline(PackedVector2Array([at + Vector2(-8, -6), at, at + Vector2(8, -6)]), col, 3.0)
+		if dist < 40.0:
+			var label: String = f["name"] + ("  (H to help)" if down and dist < 3.0 else "")
+			draw_string(font, at + Vector2(-60, -14), label, HORIZONTAL_ALIGNMENT_CENTER, 120, 14, col)
 
 
 ## Your shot hit an enemy; `kill` makes the marker red.
@@ -90,6 +121,12 @@ func _draw() -> void:
 	var c := size / 2.0
 	var font := get_theme_default_font()
 	_draw_compass(font)
+	_draw_friendlies(font)
+	if stamina < 0.999:
+		var bar := Rect2(c.x - 80.0, size.y - 118.0, 160.0, 5.0)
+		draw_rect(bar, Color(0, 0, 0, 0.35))
+		var col := Color(1.0, 0.55, 0.2, 0.9) if exhausted else Color(0.9, 0.9, 0.8, 0.75)
+		draw_rect(Rect2(bar.position, Vector2(bar.size.x * stamina, bar.size.y)), col)
 	if grenade_pos is Vector3:
 		_draw_grenade_warning(font, c)
 	# Hit marker: four short diagonal strokes around the crosshair.

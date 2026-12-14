@@ -29,9 +29,10 @@ expected until you build the Rust library.
 | Shift | sprint | A / D | roll |
 | Ctrl or C | crouch (drop below the parapet) | W / S | throttle up / down (about 41% hovers) |
 | Z | go prone / get up (stays down) | | |
-| H | bandage (+40 health, 4 s) | | |
+| H | bandage (+40 health, 4 s), or patch up a downed squad mate | | |
+| T | melee (rifle butt) | | |
 | M | full map | | |
-| Space | jump | Left mouse | detonate |
+| Space | jump (vaults low walls) | Left mouse | detonate |
 | Left mouse | fire | F | abandon, back to the soldier |
 | Right mouse | scope (rifle 4x, sniper 8x) | | |
 | B (hold) | binoculars (8x, can't fire) | | |
@@ -57,10 +58,11 @@ Any XInput, PlayStation or Switch Pro controller works (Godot maps them all to t
 | LT [L2] | aim | Y [Triangle] | abandon |
 | A [Cross] | jump | | |
 | B [Circle] | crouch | | |
+| R3 | melee | | |
 | X [Square] | reload | | |
 | Y [Triangle] | launch FPV drone | | |
 | RB [R1] | throw grenade | | |
-| LB [L1] | switch rifle / launcher (Q on keyboard) | | |
+| LB [L1] | next weapon (X on keyboard) | | |
 | Start | pause menu | | |
 
 Menus work with the D-pad or left stick and A. Settings has a controller look speed and an invert option.
@@ -106,6 +108,10 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Landscape:** photo-scanned ground (ambientCG Ground037, graded into grass, wet mud and dry straw by `tools/make_terrain_textures.py`) with dry patches and colour shifts across the fields; a sky shader with drifting clouds and a sun glow (`assets/shaders/sky.gdshader`); AgX tone mapping, haze that blues the distance, soft shadows and a little bloom.
 - **Wind-blown grass:** a carpet of thin grass blades round you, out to about 38 m, planted in 10 m chunks that follow you as you move (`scripts/props/grass_field.gd`, `assets/shaders/grass.gdshader`). Gusts roll across the field, the blades turn straw-coloured on dry patches, there is none on the mud or in houses, and a blast clears it from its crater. Lower `density` or `radius` on the map's Grass node if your GPU struggles.
 - **Broadleaf trees:** the field and village trees are grown in code (`scripts/props/tree_builder.gd`): a crooked trunk forking into limbs and twigs, clumps of leaf cards (`tools/gen_leaves.py`) that shade like one round crown and sway in the wind. Six shapes, shared by every tree, under 900 triangles each.
+- **Squad mates:** two riflemen, Wolf Three and Wolf Four, go in with you (`scripts/friendly.gd`, `scenes/friendly.tscn`). They keep a spot behind you to either side, run to catch up, climb in and out of the trench over its walls (navigation links on layer 2 in `trench_segment.gd`), get low when you do and shoot any rifleman they can see, calling out contacts. Blue chevrons and names over their heads and blue armbands mark them. Enemies shoot at them too. Badly hit, one goes down: stand next to him and press H to patch him up with one of your bandages (4 s); leave him 90 s and he's lost.
+- **Stamina:** sprinting and jumping tire you (8 s of sprint). Winded, you can't sprint until you've got a third of it back; a bar under the crosshair shows it.
+- **Vaulting:** jump at a waist-high wall, sandbags, a fence or a hay bale and you climb over it.
+- **Melee (T / right stick click):** a rifle-butt strike that drops a rifleman right in front of you.
 - **Graphics settings:** quality Low / Medium / High / Ultra (how far and how thick the grass grows, shadow distance and resolution, ambient occlusion, anti-aliasing), render scale 50 to 100% with AMD FSR upscaling, frame rate limit, V-sync and an FPS counter. Settings has two columns now: game and controls on the left, video on the right.
 - **Difficulty:** Easy, Normal or Hard in Settings. It scales enemy bullet damage (x0.55 / x1 / x1.5) and accuracy (x0.7 / x1 / x1.25), and how often they throw grenades. Saved with the other settings.
 - **Hands:** gloved hands and olive sleeves hold the rifle, the sniper rifle and the launcher, and your arm swings up and throws when you throw a grenade (the gun drops out of view for half a second). They're built from simple shapes in `scripts/fp_hands.gd`, so change colours or sizes there.
@@ -256,7 +262,8 @@ godot --headless --path . -s tests/hud_test.gd       # 19 compass, hit marker, m
 godot --headless --path . -s tests/sniper_test.gd    # 30 sniper rifle, scope zoom, prone and hand checks
 godot --headless --path . -s tests/content_test.gd   # 18 vegetation, woods, soldier, gun and tank checks
 godot --headless --path . -s tests/tactics_test.gd   # 20 enemy grenade, difficulty, lean and crater checks
-godot --headless --path . -s tests/nature_test.gd    # 16 sky, ground, grass and tree checks
+godot --headless --path . -s tests/nature_test.gd    # 19 sky, ground, grass, tree and graphics-quality checks
+godot --headless --path . -s tests/squad_test.gd     # 21 squad mate, stamina, vault and melee checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -293,7 +300,7 @@ It exits with code 0 when all pass. Rust unit tests: `cargo test` in `rust/`.
 Built in this order, one pull request per batch:
 
 - [x] **A. Settings and builds:** graphics quality, render scale, FPS limit and counter; a Windows build on GitHub Actions
-- [ ] **B. Soldiering:** two friendly squad mates who follow and fight, stamina for sprinting, vaulting low walls, a rifle-butt melee
+- [x] **B. Soldiering:** two friendly squad mates who follow and fight, stamina for sprinting, vaulting low walls, a rifle-butt melee
 - [ ] **C. Campaign:** Mission 2 (hold the trench at dusk against waves and armour), mission select, checkpoints, results stats (kills, accuracy, time)
 - [ ] **D. Battlefield:** weather and time of day, an enemy machine gunner, an enemy sniper with scope glint, mortar barrages with a warning whistle
 - [ ] **E. Drones and ground:** a bomb-drop drone, thermal view on the drone camera, craters you can take cover in

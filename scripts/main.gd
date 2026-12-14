@@ -6,6 +6,10 @@ extends Node3D
 const MapScene := preload("res://scenes/maps/farmland_village.tscn")
 const PlayerScene := preload("res://scenes/player.tscn")
 const EnemyScene := preload("res://scenes/enemy.tscn")
+const FriendlyScene := preload("res://scenes/friendly.tscn")
+## Your squad: [callsign, spot next to you in your local space (+Z behind)].
+const SQUAD := [["Wolf Three", Vector3(-3, 0, 3)], ["Wolf Four", Vector3(3, 0, 4)]]
+static var squad_enabled := true   ## tests that need a quiet field turn the squad off
 const EnemyDroneScene := preload("res://scenes/enemy_drone.tscn")
 const FpvDroneScene := preload("res://scenes/fpv_drone.tscn")
 const HudScript := preload("res://scripts/hud.gd")
@@ -47,6 +51,7 @@ var enemies_alive := 0
 
 var mission: Mission
 var kills := 0
+var squad: Array[Friendly] = []
 var civilians_harmed := 0
 var armour_destroyed := 0
 var elapsed := 0.0
@@ -77,6 +82,16 @@ func _ready() -> void:
 	add_child(player)
 	player.died.connect(_on_player_died)
 	player.damaged.connect(_on_player_damaged)
+
+	if squad_enabled:
+		for m: Array in SQUAD:
+			var f: Friendly = FriendlyScene.instantiate()
+			f.callsign = m[0]
+			f.slot_offset = m[1]
+			f.leader = player
+			f.position = PLAYER_SPAWN + Vector3(signf(m[1].x) * 2.2, 0, 0.3)   # beside you in the trench
+			add_child(f)
+			squad.append(f)
 
 	for p: Vector3 in ENEMY_SPAWNS:
 		var enemy: Enemy = EnemyScene.instantiate()
@@ -195,6 +210,13 @@ func _process(delta: float) -> void:
 		var sniper_scope := player.optic == Player.Optic.SCOPE and player.slot == Player.Slot.SNIPER
 		hud.set_optic(OpticsOverlay.Mode.SNIPER if sniper_scope else player.optic, player.zoom_level() if sniper_scope else 0.0)
 		hud.set_breath(player.breath / Player.BREATH_MAX)
+		hud.combat.stamina = player.stamina / Player.STAMINA_MAX
+		hud.combat.exhausted = player.exhausted
+		var tags := []
+		for f in squad:
+			if is_instance_valid(f) and f.state != Friendly.State.DEAD:
+				tags.append({"pos": f.global_position + Vector3.UP * (0.4 if f.is_down() else 1.85), "name": f.callsign, "down": f.is_down()})
+		hud.combat.friendlies = tags
 
 	if not _round_over:
 		elapsed += delta
