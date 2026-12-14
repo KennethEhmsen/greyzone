@@ -174,8 +174,8 @@ func damage_from(from: Vector3) -> void:
 
 
 ## Compass, minimap and full map, every frame from main.gd.
-func set_view(pos: Vector3, yaw: float, objective: Variant, crates: PackedVector3Array) -> void:
-	combat.set_view(pos, yaw, objective)
+func set_view(pos: Vector3, yaw: float, objective: Variant, crates: PackedVector3Array, grenade: Variant = null) -> void:
+	combat.set_view(pos, yaw, objective, grenade)
 	minimap.set_view(pos, yaw, objective, crates)
 	full_map.set_view(pos, yaw, objective, crates)
 

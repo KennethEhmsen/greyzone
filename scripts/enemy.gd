@@ -50,6 +50,11 @@ var _model: SoldierModel
 var _flank_point := Vector3.ZERO
 var _flank_time := 0.0
 var _flank_timer := 0.0
+var _grenade_timer := randf_range(8.0, 16.0)
+## Any rifleman's next grenade waits for this, so they don't all throw at once.
+static var _squad_grenade_wait := 0.0
+@export var grenade_range_min := 9.0
+@export var grenade_range_max := 32.0
 
 const EYE := 1.6
 const GRAVITY := 9.8
@@ -79,6 +84,7 @@ func _physics_process(delta: float) -> void:
 	if not is_on_floor():
 		velocity.y -= GRAVITY * delta
 	_cover_cooldown = maxf(_cover_cooldown - delta, 0.0)
+	_grenade_timer -= delta
 
 	_scan_timer -= delta
 	if _scan_timer <= 0.0:
@@ -102,6 +108,8 @@ func _physics_process(delta: float) -> void:
 				if _shot_timer <= 0.0:
 					_shoot()
 				_lost_time += delta
+				if _lost_time > 0.5:
+					_try_grenade()
 				if _lost_time > 1.5:
 					_start_search()
 				else:
@@ -271,17 +279,46 @@ func _shoot() -> void:
 	if not _can_see(_target):
 		return
 	var dist := global_position.distance_to(_target.global_position)
-	var chance := clampf(0.75 - dist / 120.0, 0.08, 0.75)
+	var chance := clampf(0.75 - dist / 120.0, 0.08, 0.75) * GameSettings.enemy_accuracy_scale()
 	if _target.get("crouching") == true:
 		chance *= 0.6
 	if _target.is_in_group("player_drone"):
 		chance *= 0.35
 	if randf() < chance:
-		_target.call("damage", shot_damage, self)
+		_target.call("damage", shot_damage * GameSettings.enemy_damage_scale(), self)
 	elif _target is Player:
 		# A miss still snaps past close by: the crack you hear before the shot.
 		var side := Vector3(randf_range(-1.0, 1.0), randf_range(0.2, 1.0), randf_range(-1.0, 1.0)).normalized() * randf_range(1.0, 2.5)
 		Sounds.play_3d(get_parent() as Node3D, Sounds.BULLET_CRACKS.pick_random(), _target.global_position + side, -3.0, 0.1, 40.0)
+
+
+## You've ducked out of sight: lob a grenade at where you were last seen,
+## if that's in throwing range and this rifleman (and the squad) is ready.
+## Returns the grenade, or null.
+func _try_grenade() -> Grenade:
+	var interval := GameSettings.enemy_grenade_interval()
+	if interval <= 0.0 or _grenade_timer > 0.0 or _squad_grenade_wait > Time.get_ticks_msec() / 1000.0:
+		return null
+	if not (_target is Player):
+		return null
+	var dist := _flat(_last_seen - global_position).length()
+	if dist < grenade_range_min or dist > grenade_range_max:
+		return null
+	_grenade_timer = interval * randf_range(0.8, 1.3)
+	_squad_grenade_wait = Time.get_ticks_msec() / 1000.0 + 7.0
+	return throw_grenade_at(_last_seen)
+
+
+## Throws a grenade in an arc to land near `point` (a little scatter).
+func throw_grenade_at(point: Vector3) -> Grenade:
+	var from := global_position + Vector3.UP * 1.7 + _flat(point - global_position).normalized() * 0.5
+	var aim := point + Vector3(randf_range(-2.0, 2.0), 0.3, randf_range(-2.0, 2.0))
+	var flat := _flat(aim - from)
+	var t := clampf(flat.length() / 13.0, 0.8, 2.2)   # seconds in the air
+	var vel := flat / t
+	vel.y = (aim.y - from.y) / t + 0.5 * GRAVITY * t
+	_model.play_shot()
+	return Grenade.throw(get_parent() as Node3D, from, vel, self)
 
 
 ## Nearest reachable point within `cover_search_radius` that the threat can't see.

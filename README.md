@@ -38,7 +38,8 @@ expected until you build the Rust library.
 | V or mouse wheel | sniper scope 8x / 12x / 18x | | |
 | R | reload | | |
 | 1 / 2 / 3 | rifle / launcher / sniper rifle | | |
-| Q | next weapon | | |
+| X | next weapon | | |
+| Q / E | lean left / right | | |
 | G | throw grenade (4) | | |
 | F | launch FPV drone (3 per round) | | |
 | Esc | pause menu (settings, restart, quit) | | |
@@ -94,11 +95,15 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 - **Civilians:** six villagers live in the village the enemy holds, and two medics and two firefighters man an aid post behind our trench (`scripts/civilian.gd`, spawned from `CIVILIAN_SPAWNS` in `main.gd`). They never fight and the enemy never targets them. Gunfire or a blast within about 70 to 90 m sends them running for a spot the shooting can't see, where they crouch until it has been quiet for 25 s. If the player's bullets, grenades, rockets or drone hurt one, the mission fails. Their bodies are PSX characters animated with Blake's animations through Godot's humanoid bone map (`assets/psx_characters/mixamo_bone_map.tres`).
 - **Ammo crates:** walk up to one and you're restocked to what you started with: rifle reserve, grenades and rockets (`scripts/props/ammo_crate.gd`, `scenes/props/ammo_crate.tscn`). No button needed. Each crate can restock you again after 10 s. There's one in the trench by the start, one at the tree line and one in the village; drop more into the map from the scene.
 - **Enemy armour:** a heavy tank and an IFV sit dug in north of the village (`scripts/armoured_vehicle.gd`, spawned from `ARMOUR_SPAWNS` in `main.gd`). Their turrets track you when they can see you within 150 m, fire machine-gun bursts and, every 11 s or so, the main gun. Bullets and grenades can't hurt them; two rockets or a drone hit knock one out, and it turns into the burnt-out model. Burnt-out wrecks from the same pack stand in the field as cover (`scripts/props/steelfront_wreck.gd`; pick the model in the Inspector).
-- **Sniper rifle (3):** a bolt-action rifle with an 8x scope and a mil-dot reticle. Five rounds, 3.2 s reload, one hit kills a rifleman, and it's zeroed at about 300 m with a flatter, faster bullet than the AK. One shot per trigger pull, no tracers, and it's wild from the hip, so scope in. Ammo crates refill it too. Model: Quaternius `SniperRifle_1`, made by `tools/import_assets.gd -- guns`. Q or LB cycles rifle, sniper, launcher. V, the mouse wheel or D-pad right steps the scope through 8x, 12x and 18x (shown in the scope).
+- **Sniper rifle (3):** a bolt-action rifle with an 8x scope and a mil-dot reticle. Five rounds, 3.2 s reload, one hit kills a rifleman, and it's zeroed at about 300 m with a flatter, faster bullet than the AK. One shot per trigger pull, no tracers, and it's wild from the hip, so scope in. Ammo crates refill it too. Model: Quaternius `SniperRifle_1`, made by `tools/import_assets.gd -- guns`. X or LB cycles rifle, sniper, launcher. V, the mouse wheel or D-pad right steps the scope through 8x, 12x and 18x (shown in the scope).
 - **Compass and hit feedback:** a compass strip at the top shows your heading and a gold marker with the distance to the current objective (the nearest rifleman left while clearing the village). Hitting an enemy flashes a white X at the crosshair, red when it's a kill, and red arcs round the crosshair point at whoever just hurt you (`scripts/combat_hud.gd`).
 - **Map:** an aerial photo of the battlefield, taken once at the start of each round by an overhead camera, so it always matches the map scene. A minimap in the bottom-right corner turns with you; M (Back on a controller) opens the full map with north up, a 50 m grid, the objective, ammo crates and the aid post (`scripts/tactical_map.gd`).
 - **Bandages (H / D-pad left):** three per round. Putting one on takes 4 s with your hands busy (no shooting), then gives back 40 health. Ammo crates refill them.
 - **Sniper sway and breath:** the sniper scope drifts slowly, more at higher zoom, much less lying down. Hold Shift while scoped to hold your breath and steady it for up to 5 s (the bar under the scope); run out and you shake for 3 s.
+- **Enemy grenades:** when you duck out of sight, a rifleman 9 to 32 m away may lob a grenade at where he last saw you (one every 16 to 28 s each, never two at once across the squad, none on Easy). A pulsing grenade icon round the crosshair shows where a live one is and how far, so move.
+- **Craters:** grenades, rockets, drones and tank shells that go off on open ground dig a crater into the terrain (about 3 m across for a grenade, 5 m for the big ones) with a low rim and scorched soil. Air bursts, floors and roofs leave none. They are for the look only: the ground collision stays flat.
+- **Leaning (Q / E):** your head slides 40 cm out to the side and tilts, to look and shoot round corners and over the trench without stepping out. A wall right beside you stops the lean short. Weapon cycling moved from Q to X.
+- **Difficulty:** Easy, Normal or Hard in Settings. It scales enemy bullet damage (x0.55 / x1 / x1.5) and accuracy (x0.7 / x1 / x1.25), and how often they throw grenades. Saved with the other settings.
 - **Hands:** gloved hands and olive sleeves hold the rifle, the sniper rifle and the launcher, and your arm swings up and throws when you throw a grenade (the gun drops out of view for half a second). They're built from simple shapes in `scripts/fp_hands.gd`, so change colours or sizes there.
 - **Prone (Z / D-pad down):** lie down and stay down until you press Z, jump or crouch. You crawl slowly, can't sprint or jump, enemies aim at a much smaller target, and your shots are steadier (less spread and recoil; crouching helps a little too).
 - **Optics:** right mouse brings up the rifle scope (4x, mil-dot style holdover marks for bullet drop), and holding B (D-pad up on a controller) raises binoculars (8x, with a ranging scale). Mouse look slows down to match the zoom. You can't fire through the binoculars.
@@ -234,6 +239,7 @@ godot --headless --path . -s tests/fx_test.gd        # 9 explosion and fire chec
 godot --headless --path . -s tests/hud_test.gd       # 19 compass, hit marker, map, bandage and sway checks
 godot --headless --path . -s tests/sniper_test.gd    # 30 sniper rifle, scope zoom, prone and hand checks
 godot --headless --path . -s tests/content_test.gd   # 18 vegetation, woods, soldier, gun and tank checks
+godot --headless --path . -s tests/tactics_test.gd   # 20 enemy grenade, difficulty, lean and crater checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,

@@ -12,6 +12,10 @@ static var invert_y := false
 static var fov := 75.0
 static var master_volume := 0.8   ## 0 to 1
 static var fullscreen := false
+## 0 Easy, 1 Normal, 2 Hard: how hard enemies hit, how well they aim, and
+## whether they throw grenades.
+static var difficulty := 1
+const DIFFICULTY_NAMES: Array[String] = ["Easy", "Normal", "Hard"]
 static var _loaded := false
 
 
@@ -34,6 +38,7 @@ static func load_settings() -> void:
 	fov = cfg.get_value("video", "fov", fov)
 	fullscreen = cfg.get_value("video", "fullscreen", fullscreen)
 	master_volume = cfg.get_value("audio", "master_volume", master_volume)
+	difficulty = clampi(cfg.get_value("game", "difficulty", difficulty), 0, 2)
 
 
 static func save_settings() -> void:
@@ -44,7 +49,23 @@ static func save_settings() -> void:
 	cfg.set_value("video", "fov", fov)
 	cfg.set_value("video", "fullscreen", fullscreen)
 	cfg.set_value("audio", "master_volume", master_volume)
+	cfg.set_value("game", "difficulty", difficulty)
 	cfg.save(PATH)
+
+
+## Enemy bullet damage multiplier for the difficulty.
+static func enemy_damage_scale() -> float:
+	return [0.55, 1.0, 1.5][difficulty]
+
+
+## Enemy hit-chance multiplier for the difficulty.
+static func enemy_accuracy_scale() -> float:
+	return [0.7, 1.0, 1.25][difficulty]
+
+
+## Seconds between grenades from any one rifleman (0 = they don't throw).
+static func enemy_grenade_interval() -> float:
+	return [0.0, 28.0, 16.0][difficulty]
 
 
 ## Pushes volume and window mode to the engine. The player reads sensitivity and FOV every frame.
