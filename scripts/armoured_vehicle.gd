@@ -213,7 +213,7 @@ func _main_gun(player: Player) -> void:
 
 
 func damage(amount: float, source: Node = null) -> void:
-	if dead or amount < ARMOUR or (friendly and Civilian.by_player(source)):
+	if dead or amount < ARMOUR or (friendly and Civilian.by_player(source)) or Coop.forward_damage(self, amount, source):
 		return
 	health -= amount
 	if health > 0.0:

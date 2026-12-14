@@ -40,6 +40,7 @@ class Bullet:
 var ammo := 0
 var start_reserve := 150   ## what an ammo crate tops you up to
 var shots_fired := 0
+const HEADSHOT_MULTIPLIER := 2.0   ## bullets to the head do double damage
 var hits := 0   ## rounds that hit an enemy
 var reloading := false
 var aiming := false
@@ -195,9 +196,15 @@ func _on_hit(hit: Dictionary) -> void:
 	var collider: Object = hit["collider"]
 	if collider.has_method("damage"):
 		var enemy := (collider as Node).is_in_group("enemy")
+		var dealt := damage
 		if enemy:
 			hits += 1
-		collider.call("damage", damage, owner_body)
+			if collider is Enemy:
+				var head := (collider as Enemy).is_head_hit(hit["position"])
+				(collider as Enemy).last_hit_head = head
+				if head:
+					dealt *= HEADSHOT_MULTIPLIER
+		collider.call("damage", dealt, owner_body)
 		if enemy and owner_body is Player:
 			get_tree().call_group("hud", "hit_marker", float(collider.get("health")) <= 0.0)
 	else:
