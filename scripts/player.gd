@@ -58,6 +58,7 @@ var _terrain: Node
 var launcher: Launcher
 var slot := Slot.RIFLE
 var _throw_cooldown := 0.0
+var _throw_anim := 0.0   ## seconds the throwing arm is up (guns lowered)
 
 
 func _ready() -> void:
@@ -71,6 +72,9 @@ func _ready() -> void:
 	sniper.owner_body = self
 	sniper.visible = false
 	camera.add_child(sniper)
+	# Hands on the guns (positions in each gun model's own space).
+	_add_hands(rifle, Vector3(0.0, -0.07, 0.12), Vector3(0.0, -0.035, -0.2))
+	_add_hands(sniper, Vector3(0.0, -0.06, 0.24), Vector3(0.0, -0.04, -0.12))
 	camera.current = true
 	launcher = Launcher.new()
 	launcher.owner_body = self
@@ -109,8 +113,9 @@ func _process(delta: float) -> void:
 	var want := GameSettings.fov * zoom
 	camera.fov = want if optic != Optic.NONE else lerpf(camera.fov, want, clampf(10.0 * delta, 0.0, 1.0))
 	# Through glass you see the view, not your gun.
-	weapon.get_node("Model").visible = optic == Optic.NONE
-	launcher.visible = slot == Slot.LAUNCHER and optic == Optic.NONE
+	_throw_anim = maxf(_throw_anim - delta, 0.0)
+	weapon.get_node("Model").visible = optic == Optic.NONE and _throw_anim <= 0.0
+	launcher.visible = slot == Slot.LAUNCHER and optic == Optic.NONE and _throw_anim <= 0.0
 	_throw_cooldown -= delta
 	if active:
 		var look := GameSettings.stick_look(delta) * look_scale()
@@ -262,6 +267,13 @@ func aim_point() -> Vector3:
 	return global_position + Vector3.UP * (0.3 if prone else (0.8 if crouching else 1.3))
 
 
+func _add_hands(gun: Weapon, right_hand: Vector3, left_hand: Vector3) -> void:
+	var model: Node3D = gun.get_node("Model")
+	var rest := model.transform
+	rest.origin = Weapon.HIP_POS
+	FPHands.attach(model, rest, right_hand, left_hand)
+
+
 ## Switches between the rifle, the launcher and the sniper rifle.
 func select(new_slot: Slot) -> void:
 	if new_slot == Slot.LAUNCHER and launcher.total() <= 0:
@@ -309,6 +321,8 @@ func throw_grenade() -> Grenade:
 	var forward := -camera.global_basis.z
 	var from := camera.global_position + forward * 0.5 + Vector3.UP * 0.1
 	var vel := forward * throw_speed + Vector3.UP * 3.0 + velocity
+	_throw_anim = 0.5
+	FPHands.throw_swing(camera)
 	return Grenade.throw(get_parent() as Node3D, from, vel, self)
 
 

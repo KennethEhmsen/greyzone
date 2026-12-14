@@ -1,5 +1,6 @@
 extends SceneTree
-## Headless test for the sniper rifle (3), its 8x / 12x scope, and lying prone.
+## Headless test for the sniper rifle (3), its 8x / 12x / 18x scope, lying
+## prone, and the first-person hands.
 ## Run: godot --headless --path . -s tests/sniper_test.gd
 
 var _failures := 0
@@ -130,6 +131,23 @@ func _run() -> void:
 	await _tap("prone")
 	await _frames(5)
 	_check(not player.prone, "Z again also gets you up")
+
+	# Hands on the guns, and the throwing arm.
+	for gun: Weapon in player.guns():
+		var hands := gun.get_node("Model").get_node_or_null("Hands")
+		_check(hands != null and hands.get_child_count() == 2, "two hands hold the %s" % gun.name)
+	_check(player.launcher.find_child("Hands", true, false) != null, "and the launcher")
+	player.select(Player.Slot.RIFLE)
+	player._throw_cooldown = 0.0
+	player.grenades = 4
+	player.throw_grenade()
+	await process_frame
+	await process_frame
+	_check(player.camera.find_child("ThrowArm", false, false) != null and not player.rifle.get_node("Model").visible,
+			"throwing a grenade swings your arm and lowers the rifle")
+	await _frames(45)
+	_check(player.camera.find_child("ThrowArm", false, false) == null and player.rifle.get_node("Model").visible,
+			"then the rifle comes back up")
 
 	print("\n%s: %d failure(s)" % ["OK" if _failures == 0 else "FAILED", _failures])
 	quit(1 if _failures else 0)
