@@ -46,6 +46,7 @@ func start() -> void:
 	ifv.position = Vector3(4, 0, 10)
 	ifv.rotation.y = 0.0   # facing north
 	main.add_child(ifv)
+	main._register(ifv)
 	ifv.advance_to = ROUTE[0]
 	# Riflemen in the fields and along the tree line.
 	for p: Vector3 in [Vector3(-20, 0.1, -50), Vector3(24, 0.1, -55), Vector3(-6, 0.1, -60)]:

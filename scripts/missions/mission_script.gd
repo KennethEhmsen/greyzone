@@ -104,10 +104,23 @@ func armour(kind: ArmouredVehicle.Kind, at: Vector3, yaw: float) -> ArmouredVehi
 	v.position = at
 	v.rotation.y = yaw
 	main.add_child(v)
+	main._register(v)
 	v.destroyed.connect(func() -> void:
+		main._net_destroyed(v)
 		main.armour_destroyed += 1
 		main.hud.show_message("Enemy armour destroyed", 2.5))
 	return v
+
+
+## Adds a damageable objective (a mortar pit, a jammer...) to the world and
+## to co-op sync. Spawn things in the same order on every machine.
+func place(node: Node3D, at: Vector3) -> Node3D:
+	node.position = at
+	main.add_child(node)
+	main._register(node)
+	if node.has_signal("destroyed"):
+		node.connect("destroyed", func() -> void: main._net_destroyed(node))
+	return node
 
 
 func message(text: String, seconds := 3.0) -> void:

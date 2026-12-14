@@ -41,9 +41,7 @@ func start() -> void:
 	enemy(Vector3(-4, 0.1, -70), Enemy.Role.MACHINE_GUNNER, "nest", PI)
 	var tank := armour(ArmouredVehicle.Kind.TANK_HEAVY, Vector3(-22, 0, -116), PI + 0.15)
 	tank.engage_range = 45.0   # buttoned up and half asleep
-	var pit := MortarPit.new()
-	pit.position = ground(Vector3(12, 0, -132))
-	main.add_child(pit)
+	place(MortarPit.new(), ground(Vector3(12, 0, -132)))
 	enemy(Vector3(10, 0.1, -130), Enemy.Role.RIFLEMAN, "crew", PI)
 	enemy(Vector3(14, 0.1, -134), Enemy.Role.RIFLEMAN, "crew", PI)
 	enemy(Vector3(30, 0.1, -150), Enemy.Role.SNIPER, "op", 0.0)

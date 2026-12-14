@@ -34,9 +34,7 @@ func setup(_m: Main) -> void:
 func start() -> void:
 	for i in TEAMS.size():
 		var at: Vector3 = TEAMS[i]
-		var pit := MortarPit.new()
-		pit.position = ground(at)
-		main.add_child(pit)
+		var pit := place(MortarPit.new(), ground(at)) as MortarPit
 		pit.destroyed.connect(_on_team_hit)
 		pits.append(pit)
 		enemy(at + Vector3(-1.6, 0.1, 1.4), Enemy.Role.RIFLEMAN, "crew_%d" % i, 0.0)

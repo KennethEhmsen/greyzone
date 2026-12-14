@@ -151,6 +151,21 @@ The game opens on a main menu (Mission 1, Mission 2, Settings, Quit). Mission 1 
 
 Finishing or dying shows a results screen with your time, kills, accuracy, drones used and objectives completed. Settings (mouse sensitivity, field of view, volume, fullscreen) are saved between sessions.
 
+## Campaign
+
+Twenty missions in four acts on four maps; the full plan is in [docs/campaign.md](docs/campaign.md). Built so far:
+
+| # | Mission | Map, time | What you do | New |
+| --- | --- | --- | --- | --- |
+| 1 | Tree Line | farmland, day | push up, destroy the truck, clear the village, fall back | |
+| 2 | Hold the Line | farmland, dusk | hold the trench against three waves and an IFV | |
+| 3 | Night Eyes | farmland, night | mark four enemy positions (MG nest, dug-in tank, mortar team, observation post) by holding binoculars, a scope or a drone camera on each for 2 s, then get home before the artillery lands on them. Being seen sends a patrol after you | spotting, night |
+| 4 | Casevac | farmland, overcast | take the two aid-post medics to two wounded soldiers in the west houses (they follow you and don't hide), hold for 60 s while they work against a counter-attack, then bring everyone home. Your bandages can't help these two. Both medics dead fails it | escort |
+| 5 | Counterbattery | farmland, dawn | three mortar teams on the rise shell the line; wreck each pit (grenade, rocket, drone, bomb) or kill its crew. Each barrage wears the line down, more with more teams firing; at 0% it fails | timed threat |
+| 6 | Breakout | farmland, day | our IFV ("Iron Six") drives to the tree line, through the village and up the rise, shooting enemies with its MG and waiting if you fall 45 m behind. Anti-tank teams fire rockets at it; three hits and it's lost | friendly armour |
+
+Missions live in `scripts/campaign.gd` (the list: id, name, map, time, weather, briefing, par time) and `scripts/missions/` (one script per mission, extending `MissionScript`: it spawns the enemies and props and says when each objective is done). Missions 1, 2 and the city's Tower Block are hand-coded in `main.gd` and `mission.gd`. Time of day (night, dawn) and fog come from `Weather.setup_for_mission`. New radio lines can be added as text in a mission script; they play as subtitles with squelches until a voice file `assets/audio/radio/<id>.wav` exists.
+
 ## What's in it
 
 - **Soldier:** walk, sprint, crouch and jump, plus mouse look and aim-down-sights zoom.
@@ -409,7 +424,8 @@ Built in this order, one pull request per batch:
 - [x] **D. Battlefield:** weather and time of day, an enemy machine gunner, an enemy sniper with scope glint, mortar barrages with a warning whistle, being suppressed
 - [x] **E. Drones and ground:** a bomb-drop drone, thermal view on the drone camera, craters you can take cover in
 - [x] **Key rebinding:** Settings > Controls, keyboard/mouse and controller, saved between runs
-- [ ] Later: co-op (GodotSteam), more maps, real voice acting, Steam page
+- [ ] Later: more maps, real voice acting, Steam page
+- [ ] **Campaign:** 20 missions (see docs/campaign.md). Done: 1 to 6. Next: forest and river map (13 to 16), city missions (7 to 12), rail junction (17 to 20)
 
 Setting rules: fictional places, units and factions only, and no real people.
 See the project plan for the reasons.
