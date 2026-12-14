@@ -127,7 +127,7 @@ func _run() -> void:
 	for i in 10:
 		await physics_frame
 	_axis(JOY_AXIS_RIGHT_X, 0.0)
-	_check(drone.rotation.y > drone_yaw + 0.05, "right stick yaws the drone")
+	_check(angle_difference(drone_yaw, drone.rotation.y) > 0.05, "right stick yaws the drone")
 
 	print("\n%s: %d failure(s)" % ["OK" if _failures == 0 else "FAILED", _failures])
 	main.queue_free()

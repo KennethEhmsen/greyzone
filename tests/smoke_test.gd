@@ -107,7 +107,7 @@ func _run() -> void:
 		_check(rs_path.size() == gd_path.size() and rs_path[-1].distance_to(gd_path[-1]) < 0.05, "Rust and GDScript ballistics match")
 
 	# Bullets take time to reach distant targets
-	var shooter_pos := Vector3(40, 0.1, 30)   # open ground east of the trench
+	var shooter_pos := Vector3(-70, 0.1, 18)  # open, flat ground behind the trench line
 	player.global_position = shooter_pos
 	player.rotation.y = -PI / 2.0              # face +X
 	player.head.rotation.x = 0.0

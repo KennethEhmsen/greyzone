@@ -161,6 +161,23 @@ collision shape so bullets and the navigation mesh see it. The textures in
 `assets/textures/` can be swapped the same way for photo-scanned CC0 ones
 (ambientCG, Poly Haven); keep the file names and every material picks them up.
 
+### Terrain (Terrain3D)
+
+The ground is a [Terrain3D](https://github.com/TokisanGames/Terrain3D) node
+(`Ground/Terrain3D`, addon in `addons/terrain_3d`, MIT). The battlefield
+itself stays flat; the hills, the ridge to the north and the painted mud on the
+trenches, village and road come from `tools/build_terrain.gd`.
+
+- **Sculpt and paint by hand:** turn on the plugin in Project > Project
+  Settings > Plugins > Terrain3D, select `Ground/Terrain3D` and use the tools
+  on the left of the viewport. Your edits save to `terrain/data/`.
+- **Regenerate from the script** (overwrites hand edits):
+  `godot --headless --path . -s tools/build_terrain.gd`
+- Ground textures live in `assets/terrain/` (made by `tools/gen_textures.py`);
+  swap in CC0 ones the same way as the prop textures.
+- The invisible `Ground/BattlefieldFloor` box under the flat area keeps the
+  navigation mesh bake simple; keep it if you sculpt only outside the battlefield.
+
 ## Test
 
 ```
