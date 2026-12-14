@@ -243,9 +243,66 @@ func fail(title: String) -> void:
 	main._end_round(title)
 
 
-## Whether the player is in the home trench (the farmland map's start line).
+## Whether the player is in the home trench (the map's home line; on the
+## farmland, the start trench).
 func in_trench(p: Vector3) -> bool:
+	var gl := level()
+	if gl:
+		return gl.in_home(p)
 	return p.z > -3.0 and p.z < 4.0 and absf(p.x) < 45.0
+
+
+## The point of the home line nearest the player (for the objective marker).
+func home_point() -> Vector3:
+	var gl := level()
+	var p := player().global_position
+	if gl:
+		var r := gl.home_rect
+		return Vector3(clampf(p.x, r.position.x + 2.0, r.end.x - 2.0), p.y, clampf(p.z, r.position.y + 1.0, r.end.y - 1.0))
+	return Vector3(clampf(p.x, -40.0, 40.0), 0.0, 0.0)
+
+
+## The generated map this mission plays on (null on the farmland and city).
+func level() -> GenLevel:
+	return main.get_tree().get_first_node_in_group("level") as GenLevel if main else null
+
+
+## A named spot on the map (its "Markers"), or `fallback` if it has none.
+func spot(spot_name: String, fallback := Vector3.ZERO) -> Vector3:
+	var gl := level()
+	return gl.spot(spot_name, fallback) if gl else fallback
+
+
+## The map's spots prefix1, prefix2... in order, or `fallback` where the
+## map has none (the farmland).
+func numbered(prefix: String, fallback: Array[Vector3]) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var gl := level()
+	if gl:
+		var i := 1
+		while gl.has_spot(prefix + str(i)):
+			out.append(gl.spot(prefix + str(i)))
+			i += 1
+	return out if not out.is_empty() else fallback
+
+
+## All spots whose names start with `prefix` ("Patrol" -> Patrol1, Patrol2...).
+func spots(prefix: String) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var gl := level()
+	if gl == null:
+		return out
+	var holder := gl.get_node_or_null("Markers")
+	if holder == null:
+		return out
+	var names: Array[String] = []
+	for c in holder.get_children():
+		if String(c.name).begins_with(prefix):
+			names.append(String(c.name))
+	names.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)
+	for n in names:
+		out.append((holder.get_node(n) as Node3D).global_position)
+	return out
 
 
 ## The ground at `p`, for props: the Terrain3D surface where there is one,

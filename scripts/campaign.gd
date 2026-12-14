@@ -24,6 +24,7 @@ const CITY := "res://scenes/maps/city.tscn"
 const RIVER := "res://scenes/maps/forest_river.tscn"
 const JUNCTION := "res://scenes/maps/rail_junction.tscn"
 const SCRIPTS := "res://scripts/missions/"
+const MAPS := "res://scenes/maps/"
 
 const ACTS: Array[String] = ["", "The Line", "Ironbridge", "The River", "The Junction"]
 
@@ -32,19 +33,19 @@ const MISSIONS: Array[Dictionary] = [
 	{"id": "m01_tree_line", "number": 1, "name": "Tree Line", "act": 1, "map": FARMLAND, "time": "day", "weather": "",
 		"briefing": "Push up to the tree line, knock out the supply truck, clear the village and fall back.",
 		"par_time": 600, "enemies": 7, "coop": true, "builtin": 0},
-	{"id": "m02_hold_the_line", "number": 2, "name": "Hold the Line", "act": 1, "map": FARMLAND, "time": "dusk", "weather": "",
+	{"id": "m02_hold_the_line", "number": 2, "name": "Hold the Line", "act": 1, "map": MAPS + "m02_trench_line.tscn", "time": "dusk", "weather": "",
 		"briefing": "Dusk. Enemy infantry is massing in the village. Hold the trench against three waves; the last brings an IFV. Don't let it reach the line.",
 		"par_time": 420, "enemies": 17, "coop": true, "builtin": 1},
-	{"id": "m03_night_eyes", "number": 3, "name": "Night Eyes", "act": 1, "map": FARMLAND, "time": "night", "weather": "",
+	{"id": "m03_night_eyes", "number": 3, "name": "Night Eyes", "act": 1, "map": MAPS + "m03_steppe.tscn", "time": "night", "weather": "",
 		"briefing": "Night recon. Get close and mark four enemy positions with your binoculars or a drone camera, then get back to the trench. Stay quiet: if they see you, they'll come looking.",
 		"par_time": 540, "enemies": 11, "coop": true, "script": SCRIPTS + "m03_night_eyes.gd"},
-	{"id": "m04_casevac", "number": 4, "name": "Casevac", "act": 1, "map": FARMLAND, "time": "day", "weather": "overcast",
+	{"id": "m04_casevac", "number": 4, "name": "Casevac", "act": 1, "map": MAPS + "m04_shelled_street.tscn", "time": "day", "weather": "overcast",
 		"briefing": "A patrol from Wolf One is down in the shelled houses. Take two medics to them, hold while they work, and bring everyone home.",
 		"par_time": 600, "enemies": 13, "coop": true, "script": SCRIPTS + "m04_casevac.gd"},
-	{"id": "m05_counterbattery", "number": 5, "name": "Counterbattery", "act": 1, "map": FARMLAND, "time": "dawn", "weather": "",
+	{"id": "m05_counterbattery", "number": 5, "name": "Counterbattery", "act": 1, "map": MAPS + "m05_ridges.tscn", "time": "dawn", "weather": "",
 		"briefing": "Three enemy mortar teams on the rise past the village are shelling the trench. Knock them all out before they wreck the line. The longer they stand, the harder they hit.",
 		"par_time": 480, "enemies": 13, "coop": true, "script": SCRIPTS + "m05_counterbattery.gd"},
-	{"id": "m06_breakout", "number": 6, "name": "Breakout", "act": 1, "map": FARMLAND, "time": "day", "weather": "",
+	{"id": "m06_breakout", "number": 6, "name": "Breakout", "act": 1, "map": MAPS + "m06_orchard_road.tscn", "time": "day", "weather": "",
 		"briefing": "We're going forward. Stay with our IFV as it drives through the village to the rise, and kill the anti-tank teams before they kill it.",
 		"par_time": 600, "enemies": 16, "coop": true, "script": SCRIPTS + "m06_breakout.gd"},
 	# Act 2: Ironbridge (city)

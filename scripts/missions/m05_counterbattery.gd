@@ -33,18 +33,19 @@ func setup(_m: Main) -> void:
 
 func start() -> void:
 	for i in TEAMS.size():
-		var at: Vector3 = TEAMS[i]
+		var at: Vector3 = spot("Team%d" % (i + 1), TEAMS[i])
 		var pit := place(MortarPit.new(), ground(at)) as MortarPit
 		pit.destroyed.connect(_on_team_hit)
 		pits.append(pit)
 		enemy(at + Vector3(-1.6, 0.1, 1.4), Enemy.Role.RIFLEMAN, "crew_%d" % i, 0.0)
 		enemy(at + Vector3(1.6, 0.1, 1.2), Enemy.Role.RIFLEMAN, "crew_%d" % i, 0.0)
 	# Covering them: the village garrison, an MG, a sniper and a dug-in IFV.
-	for p: Vector3 in [Vector3(-12, 0.1, -78), Vector3(14, 0.1, -82), Vector3(-26, 0.1, -96), Vector3(4, 0.1, -100)]:
+	for p in numbered("Garrison", [Vector3(-12, 0.1, -78), Vector3(14, 0.1, -82), Vector3(-26, 0.1, -96), Vector3(4, 0.1, -100)]):
 		enemy(p, Enemy.Role.RIFLEMAN, "garrison", PI + randf_range(-0.5, 0.5))
-	enemy(Vector3(-4, 0.1, -70), Enemy.Role.MACHINE_GUNNER, "garrison", PI)
-	enemy(Vector3(30, 0.1, -150), Enemy.Role.SNIPER, "garrison", PI)
-	armour(ArmouredVehicle.Kind.IFV, Vector3(24, 0, -114), PI - 0.2)
+	enemy(spot("MGPost", Vector3(-4, 0.1, -70)), Enemy.Role.MACHINE_GUNNER, "garrison", PI)
+	enemy(spot("Sniper", Vector3(30, 0.1, -150)), Enemy.Role.SNIPER, "garrison", PI)
+	var ifv_at := spot("IFV", Vector3(24, 0, -114))
+	armour(ArmouredVehicle.Kind.IFV, ifv_at - Vector3(0, 0.1, 0), PI - 0.2)
 
 
 ## A team is out when its pit is wrecked or its crew is dead.
@@ -114,7 +115,7 @@ func on_objective(s: int) -> void:
 
 func objective_position(s: int) -> Variant:
 	if s == 1:
-		return Vector3(clampf(player().global_position.x, -40.0, 40.0), 0.0, 0.0)
+		return home_point()
 	var best: Variant = null
 	var best_d := INF
 	for i in pits.size():

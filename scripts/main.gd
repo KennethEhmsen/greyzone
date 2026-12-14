@@ -144,8 +144,11 @@ func _ready() -> void:
 	# The hand-coded mission (0, 1, 2), or -1 for a scripted one. A mission
 	# that isn't built yet falls back to Mission 1.
 	var mission_id := maxi(0, Campaign.builtin(clampi(Mission.selected, 0, Campaign.count() - 1))) if director == null else -1
-	var map_path: String = Campaign.MISSIONS[Mission.selected]["map"] if director \
-			else (Mission.MAPS[mission_id] if mission_id < Mission.MAPS.size() else Mission.MAPS[0])
+	var map_path: String = Mission.MAPS[mission_id] if mission_id < Mission.MAPS.size() else Mission.MAPS[0]
+	if director or Mission.selected in range(Campaign.count()):
+		var campaign_map: String = Campaign.MISSIONS[clampi(Mission.selected, 0, Campaign.count() - 1)]["map"]
+		if ResourceLoader.exists(campaign_map):
+			map_path = campaign_map
 	var map: Node = MapScene.instantiate() if map_path == MapScene.resource_path else (load(map_path) as PackedScene).instantiate()
 	add_child(map)
 	city = map as CityLevel
@@ -163,6 +166,8 @@ func _ready() -> void:
 
 	player = PlayerScene.instantiate()
 	player.position = start
+	if map is GenLevel and not (director and director.player_start is Vector3):
+		player.rotation.y = (map as GenLevel).start_yaw
 	if city and not (director and director.player_start is Vector3):
 		player.transform = city.player_spawn()
 	if coop:
@@ -194,6 +199,13 @@ func _ready() -> void:
 		spawn_enemy(sp[1], sp[0])
 
 	var civilians: Array = CIVILIAN_SPAWNS if director == null or director.farmland_civilians else []
+	if map is GenLevel and not civilians.is_empty():
+		# Other maps: only the aid post's medics and firefighters, at its post.
+		civilians = []
+		var post := (map as GenLevel).aid_post
+		for c: Array in CIVILIAN_SPAWNS:
+			if c[1] != Civilian.Role.VILLAGER:
+				civilians.append([post + (c[0] as Vector3) - Vector3(0, 0, 14) + Vector3.UP * 0.1, c[1], c[2]])
 	var armour: Array = ARMOUR_SPAWNS if mission_id == 0 else []
 	if city and mission_id == 2:
 		# Tower Block spawns from the city map's markers; the scripted city
@@ -719,7 +731,7 @@ func _on_objective_changed(text: String) -> void:
 ## Mission 2: send the next wave once the last is beaten and the break is
 ## over. Losing the trench to the IFV fails the mission.
 func _update_waves(delta: float) -> void:
-	if ifv and not ifv.dead and ifv.global_position.z > -9.0:
+	if ifv and not ifv.dead and ifv.global_position.z > _spot("IFVGoal", Vector3(0, 0, -6)).z - 3.0:
 		_end_round("MISSION FAILED: THE LINE WAS BROKEN")
 		return
 	if wave >= WAVE_SIZES.size() or enemies_alive > 0:
@@ -750,12 +762,16 @@ func send_wave() -> void:
 			role = Enemy.Role.MACHINE_GUNNER
 		elif i == 0 and wave == 2:
 			role = Enemy.Role.SNIPER
-		var at := Vector3(randf_range(-45.0, 45.0), 0.1, randf_range(-122.0, -100.0))
+		var a := _spot("WaveFrom1", Vector3(-45, 0.1, -122))
+		var b := _spot("WaveFrom2", Vector3(45, 0.1, -100))
+		var at := Vector3(randf_range(minf(a.x, b.x), maxf(a.x, b.x)), maxf(a.y, b.y) + 0.1, randf_range(minf(a.z, b.z), maxf(a.z, b.z)))
 		var assault: Variant = null
 		if role == Enemy.Role.RIFLEMAN:
-			assault = Vector3(randf_range(-30.0, 30.0), 0.0, randf_range(-14.0, -7.0))
+			var c := _spot("WaveTo1", Vector3(-30, 0, -14))
+			var d := _spot("WaveTo2", Vector3(30, 0, -7))
+			assault = Vector3(randf_range(minf(c.x, d.x), maxf(c.x, d.x)), 0.0, randf_range(minf(c.z, d.z), maxf(c.z, d.z)))
 		elif role == Enemy.Role.MACHINE_GUNNER:
-			at = Vector3(randf_range(-15.0, 15.0), 0.1, -72.0)
+			at = _spot("WaveMG", Vector3(0, 0.1, -72)) + Vector3(randf_range(-15.0, 15.0), 0.1, 0.0)
 		spawn_enemy(at, role, assault).rotation.y = PI
 	wave += 1
 	if wave >= 2:
@@ -764,9 +780,9 @@ func send_wave() -> void:
 	if wave == 3:
 		ifv = ArmouredVehicle.new()
 		ifv.kind = ArmouredVehicle.Kind.IFV
-		ifv.position = Vector3(2, 0, -125)
+		ifv.position = _spot("IFVStart", Vector3(2, 0, -125))
 		ifv.rotation.y = PI   # facing south, at the trench
-		ifv.advance_to = Vector3(0, 0, -6)
+		ifv.advance_to = _spot("IFVGoal", Vector3(0, 0, -6))
 		add_child(ifv)
 		_register(ifv)
 		ifv.destroyed.connect(func() -> void:
@@ -778,6 +794,12 @@ func send_wave() -> void:
 	else:
 		hud.show_message("Wave %d: enemy infantry advancing" % wave, 3.0)
 	radio.say("contact")
+
+
+## A named spot on a generated map, else `fallback` (farmland numbers).
+func _spot(spot_name: String, fallback: Vector3) -> Vector3:
+	var gl := get_tree().get_first_node_in_group("level") as GenLevel
+	return gl.spot(spot_name, fallback) if gl else fallback
 
 
 ## Puts an enemy on the nearest walkable spot to `at` and counts it.

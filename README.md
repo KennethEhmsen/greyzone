@@ -429,6 +429,33 @@ trenches, village and road come from `tools/build_terrain.gd`.
 - The invisible `Ground/BattlefieldFloor` box under the flat area keeps the
   navigation mesh bake simple; keep it if you sculpt only outside the battlefield.
 
+## Mission maps (generated)
+
+Each mission gets its own map. A map is a spec in `scripts/maps/specs/<id>.gd`
+(a `MapSpec`: ground height and mud, size, start, home line, aid post, named
+spots for the mission, woods, sunflower fields and the props it places).
+Build it in two steps (navigation must bake in its own process, or Terrain3D
+crashes):
+
+```
+godot --headless --path . -s tools/build_maps.gd -- m04_shelled_street
+godot --headless --path . -s tools/bake_map_nav.gd -- m04_shelled_street
+```
+
+That writes `terrain/maps/<id>/` (Terrain3D data plus pre-baked navigation
+tiles) and `scenes/maps/<id>.tscn` (root is a `GenLevel`). Missions find
+their positions with `spot("Name")` and `numbered("Garrison", fallback)`,
+and keep farmland coordinates as fallbacks.
+
+| Mission | Map | Size |
+|---|---|---|
+| 1 Tree Line | farmland village | medium |
+| 2 Hold the Line | m02_trench_line: trench network, no man's land, ruined hamlet | close |
+| 3 Night Eyes | m03_steppe: 1.3 km steppe, gullies, windbreaks, farm, OP hill | big |
+| 4 Casevac | m04_shelled_street: one shelled village street, two blocks of flats | close |
+| 5 Counterbattery | m05_ridges: sunflower fields, village in a dip, mortars behind a ridge 400 m out | big |
+| 6 Breakout | m06_orchard_road: orchard, tree line, second village, trenches on a rise | medium |
+
 ## Benchmark
 
 `tools/benchmark.gd` plays the first seconds of one mission on each map and

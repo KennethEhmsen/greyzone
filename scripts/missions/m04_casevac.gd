@@ -8,6 +8,7 @@ const FriendlyScene := preload("res://scenes/friendly.tscn")
 const CASUALTY := Vector3(-19, 0.1, -96)
 const TREAT_TIME := 60.0
 
+var casualty := CASUALTY
 var medics: Array[Civilian] = []
 var wounded: Array[Friendly] = []
 var treat_left := TREAT_TIME
@@ -29,6 +30,7 @@ func setup(_m: Main) -> void:
 
 
 func start() -> void:
+	casualty = spot("Casualty", CASUALTY)
 	# The aid post's two medics come with you.
 	for c in main.get_tree().get_nodes_in_group("civilian"):
 		var civ := c as Civilian
@@ -42,14 +44,14 @@ func start() -> void:
 		var f: Friendly = FriendlyScene.instantiate()
 		f.callsign = ["Wolf One-Two", "Wolf One-Four"][i]
 		f.slot_offset = Vector3(-2.5 + i * 5.0, 0, 6)
-		f.position = CASUALTY + Vector3(i * 1.6, 0, i * 0.8)
+		f.position = casualty + Vector3(i * 1.6, 0, i * 0.8)
 		main.add_child(f)
 		f.start_wounded()
 		wounded.append(f)
 	# The enemy holding the village.
-	for p: Vector3 in [Vector3(-12, 0.1, -76), Vector3(6, 0.1, -80), Vector3(20, 0.1, -74), Vector3(2, 0.1, -98), Vector3(-30, 0.1, -108)]:
+	for p in numbered("Garrison", [Vector3(-12, 0.1, -76), Vector3(6, 0.1, -80), Vector3(20, 0.1, -74), Vector3(2, 0.1, -98), Vector3(-30, 0.1, -108)]):
 		enemy(p, Enemy.Role.RIFLEMAN, "garrison", PI + randf_range(-0.6, 0.6))
-	enemy(Vector3(-4, 0.1, -70), Enemy.Role.MACHINE_GUNNER, "garrison", PI)
+	enemy(spot("MGPost", Vector3(-4, 0.1, -70)), Enemy.Role.MACHINE_GUNNER, "garrison", PI)
 
 
 func _medics_alive() -> Array[Civilian]:
@@ -73,18 +75,19 @@ func tick(delta: float) -> void:
 			_wave_sent = true
 			say("m04_wave")
 			message("Enemy counter-attack from the north!", 3.0)
+			var froms := [spot("WaveFromW", Vector3(-30, 0.1, -132)), spot("WaveFromE", Vector3(0, 0.1, -132))]
 			for i in 7:
 				var role := Enemy.Role.MACHINE_GUNNER if i == 0 else Enemy.Role.RIFLEMAN
-				var e := enemy(Vector3(randf_range(-45, 10), 0.1, randf_range(-140, -125)), role, "wave")
+				var e := enemy(froms[i % 2] + Vector3(randf_range(-8, 8), 0, randf_range(-5, 5)), role, "wave")
 				if role == Enemy.Role.RIFLEMAN:
-					e.assault_point = CASUALTY + Vector3(randf_range(-10, 10), 0, randf_range(-14, -6))
+					e.assault_point = casualty + Vector3(randf_range(-10, 10), 0, randf_range(-14, -6))
 
 
 func objective_met(s: int) -> bool:
 	match s:
 		0:
-			var near := _medics_alive().filter(func(m: Civilian) -> bool: return _flat_dist(m.global_position, CASUALTY) < 8.0)
-			return not near.is_empty() and any_player(func(p: Vector3) -> bool: return _flat_dist(p, CASUALTY) < 15.0)
+			var near := _medics_alive().filter(func(m: Civilian) -> bool: return _flat_dist(m.global_position, casualty) < 8.0)
+			return not near.is_empty() and any_player(func(p: Vector3) -> bool: return _flat_dist(p, casualty) < 15.0)
 		1:
 			return treat_left <= 0.0
 		2:
@@ -124,10 +127,10 @@ func on_objective(s: int) -> void:
 func objective_position(s: int) -> Variant:
 	match s:
 		0:
-			return CASUALTY
+			return casualty
 		1:
 			return nearest_enemy()
-	return Vector3(clampf(player().global_position.x, -40.0, 40.0), 0.0, 0.0)
+	return home_point()
 
 
 func _flat_dist(a: Vector3, b: Vector3) -> float:
