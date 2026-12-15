@@ -9,6 +9,7 @@ signal restart_pressed
 signal menu_pressed
 signal continue_pressed   ## "Continue from checkpoint" on the end screen
 signal next_pressed       ## "Next mission" on the end screen
+signal scoreboard_pressed ## "Scoreboard" on the end screen
 
 const FEED_SHADER := """
 shader_type canvas_item;
@@ -67,6 +68,7 @@ var _end_title: Label
 var _end_stats: Label
 var _radio: Label
 var _end_buttons: VBoxContainer
+var _scoreboard: ScoreBoardPanel
 
 
 var fps_label: Label   ## frame counter, shown when Settings > Show FPS is on
@@ -344,6 +346,7 @@ func _build_end_screen() -> void:
 	_menu_button(buttons, "Continue from checkpoint", func() -> void: continue_pressed.emit())
 	_menu_button(buttons, "Next mission", func() -> void: next_pressed.emit())
 	_menu_button(buttons, "Play again", func() -> void: restart_pressed.emit())
+	_menu_button(buttons, "Scoreboard", func() -> void: scoreboard_pressed.emit())
 	_menu_button(buttons, "Main menu", func() -> void: menu_pressed.emit())
 
 
@@ -376,6 +379,22 @@ func next_mission_text() -> String:
 
 func hide_end_screen() -> void:
 	_end.visible = false
+	if _scoreboard:
+		_scoreboard.visible = false
+
+
+## The scoreboard over the results screen: mission `index`, with row `mark`
+## (the run you just played, -1 if it didn't make the board) marked.
+func open_scoreboard(index: int, mark := -1) -> void:
+	if _scoreboard == null:
+		_scoreboard = ScoreBoardPanel.new()
+		add_child(_scoreboard)
+		_scoreboard.closed.connect(func() -> void: (_end_buttons.get_child(3) as Button).grab_focus())
+	_scoreboard.open(maxi(index, 0), mark)
+
+
+func is_scoreboard_open() -> bool:
+	return _scoreboard != null and _scoreboard.visible
 
 
 func is_end_screen_open() -> bool:

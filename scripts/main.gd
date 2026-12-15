@@ -77,6 +77,7 @@ var player: Player
 var score: Score
 var score_hud: ScoreHud
 var new_best := false
+var board_place := -1       ## where this run landed on the mission's scoreboard (0 = top), -1 off it
 var coop: CoopSync = null   ## set in online co-op games
 var downs := 0              ## co-op: times you went down and came back
 var _end_title := ""
@@ -285,6 +286,7 @@ func _ready() -> void:
 	hud.menu_pressed.connect(quit_to_menu)
 	hud.continue_pressed.connect(continue_from_checkpoint)
 	hud.next_pressed.connect(next_mission)
+	hud.scoreboard_pressed.connect(func() -> void: hud.open_scoreboard(catalog_index, board_place))
 	_save_checkpoint.call_deferred()
 	weather = Weather.new()
 	add_child(weather)
@@ -963,6 +965,7 @@ func _end_round(title: String) -> void:
 	hud.set_objective(mission.current_text())
 	finish_score()
 	new_best = ScoreBoard.record(MissionCatalog.id_of(catalog_index), score)
+	board_place = ScoreBoard.last_place
 	refresh_end_screen()
 	if coop:
 		coop.share_score(score)
@@ -977,6 +980,8 @@ func refresh_end_screen() -> void:
 		return
 	var can_continue := player.is_dead and continues_left > 0 and not mission.done and coop == null
 	var text := stats_text() + "\n\n" + score.summary_text(new_best)
+	if board_place >= 0:
+		text += "\nScoreboard: #%d of %d runs on this mission" % [board_place + 1, ScoreBoard.top_runs(MissionCatalog.id_of(catalog_index)).size()]
 	var debrief := Story.debrief(MissionCatalog.id_of(catalog_index)) if mission.done else ""
 	if debrief != "":
 		text = "\"%s\"\n\n%s" % [debrief, text]
