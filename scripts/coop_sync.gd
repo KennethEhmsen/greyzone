@@ -440,19 +440,26 @@ func _store_score(peer: int, player_name: String, data: Dictionary) -> void:
 	main.refresh_end_screen()
 
 
-## The team's scores, best first, for the results screen.
+## The team's scores, best first: [{name, total, rank}], for the scoreboard.
+func team_rows() -> Array:
+	var rows: Array = []
+	for r: Dictionary in team_scores.values():
+		var s := Score.from_dict(r["score"])
+		rows.append({"name": r["name"], "total": s.total(), "rank": s.rank()})
+	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["total"] > b["total"])
+	return rows
+
+
+## The same as one line of text.
 func team_text() -> String:
-	if team_scores.is_empty():
+	var rows := team_rows()
+	if rows.is_empty():
 		return ""
-	var rows := team_scores.values()
-	rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		return Score.from_dict(a["score"]).total() > Score.from_dict(b["score"]).total())
 	var parts := PackedStringArray()
 	var team_total := 0
 	for r: Dictionary in rows:
-		var s := Score.from_dict(r["score"])
-		team_total += s.total()
-		parts.append("%s %d (%s)" % [r["name"], s.total(), s.rank()])
+		team_total += int(r["total"])
+		parts.append("%s %d (%s)" % [r["name"], r["total"], r["rank"]])
 	return "TEAM %d:   %s" % [team_total, "   ".join(parts)]
 
 

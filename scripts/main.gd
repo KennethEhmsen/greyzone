@@ -77,6 +77,7 @@ var player: Player
 var score: Score
 var score_hud: ScoreHud
 var new_best := false
+var previous_best := {}   ## the mission's best from before this run (for the scoreboard)
 var coop: CoopSync = null   ## set in online co-op games
 var downs := 0              ## co-op: times you went down and came back
 var _end_title := ""
@@ -962,6 +963,7 @@ func _end_round(title: String) -> void:
 		coop.end_round(title)
 	hud.set_objective(mission.current_text())
 	finish_score()
+	previous_best = ScoreBoard.best(MissionCatalog.id_of(catalog_index))
 	new_best = ScoreBoard.record(MissionCatalog.id_of(catalog_index), score)
 	refresh_end_screen()
 	if coop:
@@ -976,17 +978,16 @@ func refresh_end_screen() -> void:
 	if not _round_over:
 		return
 	var can_continue := player.is_dead and continues_left > 0 and not mission.done and coop == null
-	var text := stats_text() + "\n\n" + score.summary_text(new_best)
+	var text := stats_text()
 	var debrief := Story.debrief(MissionCatalog.id_of(catalog_index)) if mission.done else ""
 	if debrief != "":
 		text = "\"%s\"\n\n%s" % [debrief, text]
-	if coop and coop.team_text() != "":
-		text += "\n\n" + coop.team_text()
+	var board := ScoreTable.results_board(score, previous_best, new_best, coop.team_rows() if coop else [])
 	var next := next_mission_index()
 	var next_text := Campaign.title(next) if next >= 0 else ""
 	if ending_next():
 		next_text = "Epilogue"
-	hud.show_end_screen(_end_title, text, continues_left if can_continue else 0, next_text)
+	hud.show_end_screen(_end_title, text, continues_left if can_continue else 0, next_text, board)
 
 
 ## The campaign mission after this one, when you've just won this one and

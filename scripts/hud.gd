@@ -65,6 +65,7 @@ var _settings: SettingsPanel
 var _end: Control
 var _end_title: Label
 var _end_stats: Label
+var _end_board_slot: CenterContainer
 var _radio: Label
 var _end_buttons: VBoxContainer
 
@@ -337,6 +338,9 @@ func _build_end_screen() -> void:
 	_end_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_end_stats.add_theme_font_size_override("font_size", 22)
 	column.add_child(_end_stats)
+	_end_board_slot = CenterContainer.new()
+	_end_board_slot.name = "ScoreBoardSlot"
+	column.add_child(_end_board_slot)
 	var buttons := VBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 10)
 	column.add_child(buttons)
@@ -348,10 +352,16 @@ func _build_end_screen() -> void:
 
 
 ## `continues` > 0 shows "Continue from checkpoint (n left)" first; `next`
-## names the next mission and shows a button for it (after a win).
-func show_end_screen(title: String, stats: String, continues := 0, next := "") -> void:
+## names the next mission and shows a button for it (after a win). `board` is
+## the scoreboard (ScoreTable.results_board), shown under the stats.
+func show_end_screen(title: String, stats: String, continues := 0, next := "", board: Control = null) -> void:
 	_end_title.text = title
 	_end_stats.text = stats
+	for c in _end_board_slot.get_children():
+		_end_board_slot.remove_child(c)
+		c.queue_free()
+	if board:
+		_end_board_slot.add_child(board)
 	_end.visible = true
 	_pause.visible = false
 	var cont := _end_buttons.get_child(0) as Button
@@ -376,6 +386,11 @@ func next_mission_text() -> String:
 
 func hide_end_screen() -> void:
 	_end.visible = false
+
+
+## The scoreboard on the results screen, or null.
+func end_board() -> ScoreTable:
+	return _end_board_slot.get_child(0) as ScoreTable if _end_board_slot.get_child_count() > 0 else null
 
 
 func is_end_screen_open() -> bool:

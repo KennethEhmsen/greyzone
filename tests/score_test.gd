@@ -222,9 +222,10 @@ func _run() -> void:
 	player.global_position = Vector3(0, 0.1, 0)
 	await _frames(5)
 	_check(main.mission.done and main.score.objectives == 4 and main.score.completed, "completing the mission scores all four objectives")
-	var end_text: String = main.hud._end_stats.text
-	_check("SCORE" in end_text and "Rank" in end_text and "NEW BEST" in end_text, "the results screen shows the score, rank and a new best")
-	print("      " + end_text.replace("\n", " | "))
+	var end_board := main.hud.end_board()
+	_check(end_board != null and end_board.is_visible_in_tree(), "the results screen has a scoreboard")
+	_check(end_board.value("Total") == str(main.score.total()) and ("Rank " + main.score.rank()) in end_board.value("Rank") and "NEW BEST" in end_board.value("Best"), "it shows the total, rank and a new best")
+	print("      board: %s | %s | %s" % [end_board.value("Total"), end_board.value("Rank"), end_board.value("Best")])
 	_check(ScoreBoard.best_score("m01_tree_line") == main.score.total() and ScoreBoard.is_unlocked(1), "the best score is saved and Mission 2 opens")
 	var final_total := main.score.total()
 	paused = false
@@ -237,6 +238,19 @@ func _run() -> void:
 	_check(lobby2.selected == 1, "back in the lobby, the next mission is picked")
 	lobby2.select_mission(0)
 	_check(("Best score: %d" % final_total) in lobby2._best.text, "and Mission 1 shows its best score")
+	_check(lobby2.board != null and lobby2.board.is_visible_in_tree() and "Act 1" in lobby2.board.value("ScoreTable") + lobby2.board.get_child(0).get_child(0).text, "the lobby shows the act's scoreboard before the mission")
+	_check(("%d" % final_total) in lobby2.board.value("CampaignTotal") and "1 of" in lobby2.board.value("CampaignTotal"), "with the campaign total: " + lobby2.board.value("CampaignTotal"))
+	_check(lobby2.board.find_child("Row0", true, false) != null and lobby2.board.find_child("Row1", true, false) != null, "and a row for each mission of the act")
+	# A worse run afterwards: the board compares it with the best.
+	var worse := Score.new()
+	worse.completed = true
+	worse.kills = 1
+	var cmp := ScoreTable.results_board(worse, ScoreBoard.best("m01_tree_line"), false)
+	_check("short" in cmp.value("Best") and str(final_total) in cmp.value("Best"), "a worse run shows how far short of the best it is: " + cmp.value("Best"))
+	cmp.free()
+	var failed_run := ScoreTable.results_board(Score.new(), {}, false)
+	_check("isn't saved" in failed_run.value("Best"), "a failed run says the score isn't saved")
+	failed_run.free()
 	lobby2.queue_free()
 
 	GameSettings.difficulty = saved_difficulty

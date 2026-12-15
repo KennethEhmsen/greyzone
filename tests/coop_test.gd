@@ -139,7 +139,8 @@ func _run() -> void:
 	_check(main.hud.is_end_screen_open(), "mission complete on the host")
 	var both := await _until(func() -> bool: return coop.team_scores.size() == 2, 20.0)
 	_check(both and "Rook" in coop.team_text() and "Anvil" in coop.team_text(), "the results show the team's scores: " + coop.team_text())
-	_check("TEAM" in main.hud._end_stats.text, "on the results screen")
+	var team_board := main.hud.end_board()
+	_check(team_board != null and "TEAM" in team_board.value("Team"), "on the results screen's scoreboard")
 
 	_finish(pid)
 

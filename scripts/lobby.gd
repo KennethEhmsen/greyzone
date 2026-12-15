@@ -22,6 +22,8 @@ var _title: Label
 var _info: Label
 var _briefing: Label
 var _best: Label
+var _board_slot: VBoxContainer
+var board: ScoreTable   ## the act's scoreboard under the briefing
 var _points: Label
 var _counts := {}
 var _squad: OptionButton
@@ -177,6 +179,9 @@ func _build_briefing(parent: Container) -> void:
 	_best.add_theme_font_size_override("font_size", 20)
 	_best.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
 	col.add_child(_best)
+	_board_slot = VBoxContainer.new()
+	_board_slot.name = "ScoreBoardSlot"
+	col.add_child(_board_slot)
 
 
 func _build_kit(parent: Container) -> void:
@@ -247,6 +252,10 @@ func select_mission(index: int) -> void:
 	else:
 		_best.text = "Best score: %d   Rank %s   Time %d:%02d   %s" % [best["best"], best["rank"], int(best["time"]) / 60, int(best["time"]) % 60, GameSettings.DIFFICULTY_NAMES[clampi(best["difficulty"], 0, 2)]]
 	_deploy.disabled = not open
+	if board:
+		board.queue_free()
+	board = ScoreTable.act_board(int(m["act"]), selected)
+	_board_slot.add_child(board)
 	for i in _mission_buttons.size():
 		_mission_buttons[i].button_pressed = i == selected
 
