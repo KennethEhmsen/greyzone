@@ -1,0 +1,56 @@
+# Runs every headless test (tests/*_test.gd) on each pull request and on pushes
+# to main. Results show as a check on the PR; full logs are attached to the run.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT_VERSION: "4.8"
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      - name: Build the Rust extension
+        working-directory: rust
+        run: cargo build
+
+      - name: Download Godot
+        run: |
+          v="${GODOT_VERSION}"
+          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${v}-stable/Godot_v${v}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d "$RUNNER_TEMP/godot"
+          rm godot.zip
+          ln -s "$RUNNER_TEMP/godot/Godot_v${v}-stable_linux.x86_64" "$RUNNER_TEMP/godot/godot"
+          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+
+      - name: Import the project
+        run: timeout 900 godot --headless --path . --import 2>&1 | tail -20 || true
+
+      - name: Run the tests
+        run: JOBS=2 tools/run_tests.sh
+
+      - name: Keep the logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-logs
+          path: test-logs/
+          retention-days: 14

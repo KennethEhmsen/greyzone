@@ -181,6 +181,26 @@ func _run() -> void:
 	for l in panel.find_children("*", "Label", true, false):
 		labels += (l as Label).text + "|"
 	_check("Display mode" in labels and "Window size" in labels and "Brightness" in labels, "Settings has display mode, window size and brightness")
+	# Reset progress: asks first, Cancel keeps it, Reset wipes scores and story.
+	var story_was := Story.path
+	Story.path = "user://test_story_frontend.cfg"
+	ScoreBoard.record(MissionCatalog.id_of(0), s)
+	Story.mark_seen("prologue")
+	panel.find_child("ResetProgressButton", true, false).pressed.emit()
+	await _frames(1)
+	var box3: ConfirmBox = panel.find_child("ConfirmBox", true, false)
+	_check(box3 != null, "Reset campaign progress asks first")
+	box3.answer(false)
+	await _frames(1)
+	_check(ScoreBoard.is_completed(MissionCatalog.id_of(0)) and Story.seen("prologue"), "Keep progress keeps it")
+	panel.ask_reset_progress()
+	await _frames(1)
+	(panel.find_child("ConfirmBox", true, false) as ConfirmBox).answer(true)
+	await _frames(1)
+	_check(not ScoreBoard.is_completed(MissionCatalog.id_of(0)) and not Story.seen("prologue") and not ScoreBoard.is_unlocked(1),
+			"Reset wipes scores, unlocks and story cards")
+	Story.clear()
+	Story.path = story_was
 	panel.queue_free()
 
 	# --- Saves from the old folder -------------------------------------------

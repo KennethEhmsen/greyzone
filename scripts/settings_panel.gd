@@ -32,6 +32,7 @@ var _about: AboutPanel
 var _avatar: AvatarPanel
 var _avatar_button: Button
 var _about_button: Button
+var _reset_button: Button
 var _title: Label
 
 
@@ -89,6 +90,13 @@ func _ready() -> void:
 	_about_button.pressed.connect(show_about)
 	box.add_child(_about_button)
 	Sounds.hook_button(_about_button)
+	_reset_button = Button.new()
+	_reset_button.name = "ResetProgressButton"
+	_reset_button.text = "Reset campaign progress..."
+	_reset_button.custom_minimum_size = Vector2(0, 40)
+	_reset_button.pressed.connect(ask_reset_progress)
+	box.add_child(_reset_button)
+	Sounds.hook_button(_reset_button)
 
 	# Right: video.
 	_quality = _options(video, "Graphics quality (grass, shadows, ambient occlusion)", GameSettings.QUALITY_NAMES, GameSettings.quality)
@@ -263,6 +271,18 @@ func _on_back() -> void:
 		_avatar_button.grab_focus()
 	else:
 		close()
+
+
+## Asks first, then wipes scores, unlocks and seen story cards. Settings,
+## controls and your soldier stay.
+func ask_reset_progress() -> void:
+	ConfirmBox.ask(self, "Reset campaign progress?\nAll scores, unlocked missions and seen story cards are wiped.\nSettings, controls and your soldier stay.",
+		"Reset", reset_progress, "Keep progress").answered.connect(func(_yes: bool) -> void: _reset_button.grab_focus())
+
+
+static func reset_progress() -> void:
+	ScoreBoard.clear()
+	Story.clear()
 
 
 func close() -> void:
