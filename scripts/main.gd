@@ -23,11 +23,12 @@ const SQUAD := [
 const SQUAD_MIN := 2
 const SQUAD_MAX := 8
 static var squad_enabled := true   ## tests that need a quiet field turn the squad off
-## Training (main menu > Training): the farmland with scripts/missions/training.gd,
-## solo, nothing scored or saved. Everything that starts a campaign or co-op
-## mission sets this back to false.
+## Training (main menu > Training): the training ground with
+## scripts/missions/m00_training.gd (Campaign.TRAINING), solo, nothing scored
+## or saved. Everything that starts a campaign or co-op mission sets this
+## back to false.
 static var training := false
-const TRAINING_SCRIPT := "res://scripts/missions/training.gd"
+const TRAINING_SCRIPT := "res://scripts/missions/m00_training.gd"
 static var squad_size := 3          ## how many squad mates come along (0 = solo, else 2 to 8; picked in the lobby)
 const EnemyDroneScene := preload("res://scenes/enemy_drone.tscn")
 const FpvDroneScene := preload("res://scenes/fpv_drone.tscn")
@@ -152,7 +153,7 @@ func _ready() -> void:
 	var mission_id := maxi(0, Campaign.builtin(clampi(Mission.selected, 0, Campaign.count() - 1))) if director == null else -1
 	var map_path: String = Mission.MAPS[mission_id] if mission_id < Mission.MAPS.size() else Mission.MAPS[0]
 	if training:
-		map_path = Campaign.FARMLAND
+		map_path = Campaign.TRAINING["map"]
 	elif director or Mission.selected in range(Campaign.count()):
 		var campaign_map: String = Campaign.MISSIONS[clampi(Mission.selected, 0, Campaign.count() - 1)]["map"]
 		if ResourceLoader.exists(campaign_map):
@@ -279,7 +280,7 @@ func _ready() -> void:
 
 	mission = Mission.new(mission_id) if director == null else Mission.new()
 	if training:
-		mission.id = -1   # scripted: Mission 1's map, the training script's steps
+		mission.id = -1   # scripted: the training script's steps
 	if director:
 		mission.set_objectives(director.objectives)
 	add_child(mission)

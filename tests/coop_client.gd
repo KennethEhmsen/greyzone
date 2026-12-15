@@ -50,6 +50,9 @@ func _run() -> void:
 	lobby._port_edit.text = str(PORT)
 	var joined := lobby.join_game() == OK and await _until(func() -> bool: return Coop.active, 20.0)
 	_check(joined and Coop.player_name(1) == "Anvil", "join the host's game and see their name")
+	# Give the host a moment to check it can't start before we're ready
+	# (pressing Ready straight away raced that check on slow CI runners).
+	await _frames(120)
 	lobby.toggle_ready()
 
 	var in_game := await _until(func() -> bool: return current_scene is Main and (current_scene as Main).coop != null and (current_scene as Main).coop.remotes.has(1), 40.0)

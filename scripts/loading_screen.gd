@@ -65,7 +65,7 @@ static func tip(i := -1) -> String:
 static func paths_for(index: int) -> Array[String]:
 	var out: Array[String] = [GAME_SCENE]
 	if Main.training:
-		out.append_array([Campaign.FARMLAND, Main.TRAINING_SCRIPT])
+		out.append_array([Campaign.TRAINING["map"], Main.TRAINING_SCRIPT])
 		return out
 	if index >= 0 and index < Campaign.count():
 		var m: Dictionary = Campaign.MISSIONS[index]
@@ -103,7 +103,7 @@ func _build() -> void:
 
 	var m: Dictionary = Campaign.MISSIONS[mission_index]
 	if Main.training:
-		m = {"act": 0, "time": "day", "briefing": "The basics, one step at a time: moving, shooting, grenades, the launcher, binoculars, the FPV drone and bandages. Nothing shoots back, and nothing here is scored."}
+		m = Campaign.TRAINING
 	var act := Label.new()
 	act.text = "TRAINING" if Main.training else "ACT %d  %s" % [m["act"], Campaign.ACTS[m["act"]].to_upper()]
 	act.add_theme_color_override("font_color", Color(0.65, 0.68, 0.6))

@@ -33,6 +33,8 @@ func _run() -> void:
 	if not InputMap.has_action("fire"):
 		root.add_child(load("res://scripts/input_setup.gd").new())
 	GameSettings.ensure_loaded()
+	# Its own settings file: other tests running alongside read the real one.
+	GameSettings.path = "user://test_settings_access.cfg"
 	var saved := [GameSettings.color_filter, GameSettings.color_filter_strength, GameSettings.subtitle_size,
 			GameSettings.toggle_aim, GameSettings.toggle_sprint, GameSettings.aim_assist]
 
@@ -107,6 +109,15 @@ func _run() -> void:
 	await _frames(4)
 	_check(not player.sprint_latched, "stopping ends the sprint")
 
+	GameSettings.toggle_crouch = true
+	await _tap("crouch")
+	await _frames(3)
+	_check(player.crouching, "toggle crouch: one press crouches")
+	await _tap("crouch")
+	await _frames(3)
+	_check(not player.crouching, "and another stands up")
+	GameSettings.toggle_crouch = false
+
 	# Aim assist: an enemy right on the aim line counts, one off to the side doesn't.
 	for other in get_nodes_in_group("enemy"):
 		(other as Node).queue_free()
@@ -117,6 +128,13 @@ func _run() -> void:
 	_check(player.aim_assist_target() == e, "aim assist finds the enemy under your sights")
 	e.global_position += player.global_basis.x * 10.0
 	_check(player.aim_assist_target() != e, "but not one 10 m to the side")
+	e.global_position -= player.global_basis.x * 10.0
+	var to := e.global_position + Vector3.UP * 1.2 - player.camera.global_position
+	player.rotation.y = atan2(-to.x, -to.z) + 0.02
+	var before := absf(wrapf(atan2(-to.x, -to.z) - player.rotation.y, -PI, PI))
+	player._assist_pull(1.0 / 60.0)
+	var after := absf(wrapf(atan2(-to.x, -to.z) - player.rotation.y, -PI, PI))
+	_check(after < before and after > 0.0, "while aiming, assist eases the view towards him, not all the way")
 	paused = false
 	main.queue_free()
 	await _frames(3)
@@ -150,7 +168,22 @@ func _run() -> void:
 	GameSettings.toggle_aim = saved[3]
 	GameSettings.toggle_sprint = saved[4]
 	GameSettings.aim_assist = saved[5]
+
+	# Menu and HUD size: saved, and scales the window's 2D.
+	var ui_page := AccessibilityPanel.new()
+	root.add_child(ui_page)
+	await _frames(1)
+	ui_page.ui_scale.value = 1.3
+	await _frames(1)
+	_check(is_equal_approx(root.content_scale_factor, 1.3), "Menu and HUD size scales the menus and HUD")
 	GameSettings.save_settings()
+	GameSettings.ui_scale = 1.0
+	GameSettings.load_settings()
+	_check(is_equal_approx(GameSettings.ui_scale, 1.3), "and is saved")
+	ui_page.set_ui_scale(1.0)
+	ui_page.free()
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameSettings.path))
+	GameSettings.path = GameSettings.PATH
 	Main.squad_enabled = true
 	print("\n%s: %d failure(s)" % ["OK" if _failures == 0 else "FAILED", _failures])
 	await _frames(5)

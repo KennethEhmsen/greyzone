@@ -1,14 +1,17 @@
 class_name AccessibilityPanel
 extends VBoxContainer
 ## Settings > Accessibility: the colour-blind filter and its strength, radio
-## subtitle size, toggle (instead of hold) for aim and sprint, and controller
-## aim assist. Every change applies at once; Settings saves them on close.
+## subtitle size, menu and HUD size, toggle (instead of hold) for aim, sprint
+## and crouch, and controller aim assist. Every change applies at once; Settings saves them on close.
 
 var color_filter: OptionButton
 var strength: HSlider
 var subtitle_size: OptionButton
 var toggle_aim: CheckButton
 var toggle_sprint: CheckButton
+var toggle_crouch: CheckButton
+var ui_scale: HSlider
+var _ui_dragging := false
 var aim_assist: CheckButton
 var _sample: Label
 
@@ -40,12 +43,30 @@ func _ready() -> void:
 	add_child(_sample)
 	_update_sample()
 
+	# Resizing the page under the mouse while dragging is jumpy: apply on release.
+	ui_scale = _slider("Menu and HUD size", 0.8, 1.5, 0.05, GameSettings.ui_scale)
+	ui_scale.name = "UiScale"
+	ui_scale.drag_started.connect(func() -> void: _ui_dragging = true)
+	ui_scale.drag_ended.connect(func(_changed: bool) -> void:
+		_ui_dragging = false
+		set_ui_scale(ui_scale.value))
+	ui_scale.value_changed.connect(func(v: float) -> void:
+		if not _ui_dragging:
+			set_ui_scale(v))
+
 	toggle_aim = _check("Toggle aim (press to aim, press again to stop)", GameSettings.toggle_aim)
 	toggle_aim.toggled.connect(func(on: bool) -> void: GameSettings.toggle_aim = on)
 	toggle_sprint = _check("Toggle sprint (press to run, stops when you stop)", GameSettings.toggle_sprint)
 	toggle_sprint.toggled.connect(func(on: bool) -> void: GameSettings.toggle_sprint = on)
-	aim_assist = _check("Controller aim assist (look slows down over an enemy)", GameSettings.aim_assist)
+	toggle_crouch = _check("Toggle crouch (press to crouch, again to stand)", GameSettings.toggle_crouch)
+	toggle_crouch.toggled.connect(func(on: bool) -> void: GameSettings.toggle_crouch = on)
+	aim_assist = _check("Controller aim assist (slows over an enemy, eases onto him while aiming)", GameSettings.aim_assist)
 	aim_assist.toggled.connect(func(on: bool) -> void: GameSettings.aim_assist = on)
+
+
+func set_ui_scale(v: float) -> void:
+	GameSettings.ui_scale = v
+	get_tree().root.content_scale_factor = v
 
 
 func focus_first() -> void:

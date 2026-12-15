@@ -5,6 +5,8 @@ extends RefCounted
 ## Static, so any script can read GameSettings.fov without an autoload.
 
 const PATH := "user://settings.cfg"
+## Where settings are read and saved (tests point it at their own file).
+static var path := PATH
 
 static var mouse_sensitivity := 0.0022
 static var stick_sensitivity := 160.0   ## degrees per second at full right-stick tilt
@@ -60,6 +62,9 @@ const SUBTITLE_SIZES: Array[int] = [18, 22, 30, 38]
 ## Press once to aim / sprint and again to stop, instead of holding the button.
 static var toggle_aim := false
 static var toggle_sprint := false
+static var toggle_crouch := false
+## Menus and HUD (the window's 2D), 0.8 to 1.5.
+static var ui_scale := 1.0
 ## Controller: the look slows down while the sights are over an enemy.
 static var aim_assist := true
 const AIM_ASSIST_SLOW := 0.45      ## look speed over a target
@@ -80,7 +85,7 @@ static func ensure_loaded() -> void:
 
 static func load_settings() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(PATH) != OK:
+	if cfg.load(path) != OK:
 		return
 	mouse_sensitivity = cfg.get_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	stick_sensitivity = cfg.get_value("controls", "stick_sensitivity", stick_sensitivity)
@@ -109,6 +114,8 @@ static func load_settings() -> void:
 	subtitle_size = clampi(cfg.get_value("access", "subtitle_size", subtitle_size), 0, SUBTITLE_SIZES.size() - 1)
 	toggle_aim = cfg.get_value("access", "toggle_aim", toggle_aim)
 	toggle_sprint = cfg.get_value("access", "toggle_sprint", toggle_sprint)
+	toggle_crouch = cfg.get_value("access", "toggle_crouch", toggle_crouch)
+	ui_scale = clampf(cfg.get_value("access", "ui_scale", ui_scale), 0.8, 1.5)
 	aim_assist = cfg.get_value("access", "aim_assist", aim_assist)
 
 
@@ -141,8 +148,10 @@ static func save_settings() -> void:
 	cfg.set_value("access", "subtitle_size", subtitle_size)
 	cfg.set_value("access", "toggle_aim", toggle_aim)
 	cfg.set_value("access", "toggle_sprint", toggle_sprint)
+	cfg.set_value("access", "toggle_crouch", toggle_crouch)
+	cfg.set_value("access", "ui_scale", ui_scale)
 	cfg.set_value("access", "aim_assist", aim_assist)
-	cfg.save(PATH)
+	cfg.save(path)
 
 
 ## Enemy bullet damage multiplier for the difficulty.
@@ -183,6 +192,7 @@ static func apply() -> void:
 		AudioBuses.hook(tree)
 		apply_graphics(tree)
 		ColorFilter.apply(tree)
+		tree.root.content_scale_factor = ui_scale
 
 
 ## Quality and render scale for whatever level is loaded.

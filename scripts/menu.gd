@@ -222,7 +222,7 @@ func open_lobby() -> void:
 	get_tree().change_scene_to_file(LOBBY_SCENE)
 
 
-## Training: the controls step by step on the farmland, solo and unscored.
+## Training: the controls step by step on the training ground, solo and unscored.
 func start_training() -> void:
 	LoadingScreen.go_training(get_tree())
 
