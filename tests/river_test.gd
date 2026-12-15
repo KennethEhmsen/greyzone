@@ -20,6 +20,16 @@ func _frames(n: int) -> void:
 		await physics_frame
 
 
+## Waits up to `n` physics frames for `cond` to hold. Objectives are checked
+## once per process frame, and on this heavy map several physics frames can
+## pass in one, so a fixed frame count is flaky.
+func _until(cond: Callable, n := 120) -> void:
+	for i in n:
+		if cond.call():
+			return
+		await physics_frame
+
+
 func _new_main(index: int) -> Main:
 	Mission.selected = index
 	var main: Main = load("res://scenes/main.tscn").instantiate()
@@ -88,10 +98,10 @@ func _run() -> void:
 	_check(main.mission.index == 1, "on the north bank: go for the radio")
 	for e in d.alive("radio"):
 		e.damage(1000.0, main.player)
-	await _frames(3)
+	await _until(func() -> bool: return main.mission.index >= 2)
 	_check(main.mission.index == 2 and d.alive("counter").size() == 6, "radio silenced: hold the camp against a counter-attack")
 	d.hold_left = 0.0
-	await _frames(3)
+	await _until(func() -> bool: return main.mission.done)
 	_check(main.mission.done, "held: Mission 13 complete")
 	await _done(main)
 

@@ -62,6 +62,10 @@ func _ready() -> void:
 	var play := _button("Campaign" if resume >= 0 else "Play", open_lobby)
 	if first == null:
 		first = play
+	var train := _button("Training", start_training)
+	train.name = "Training"
+	if resume < 0:
+		train.text = "Training (new? start here)"
 	_button("Co-op", func() -> void: get_tree().change_scene_to_file(CoopLobby.SCENE))
 	_scoreboard_button = _button("Scoreboard", open_scoreboard)
 	_scoreboard_button.name = "ScoreboardButton"
@@ -72,6 +76,10 @@ func _ready() -> void:
 	_button("Quit", ask_quit).name = "Quit"
 
 	_settings = SettingsPanel.new()
+	_settings.allow_reset = true
+	_settings.progress_reset.connect(func() -> void:
+		# Continue and the scoreboard change: build the menu again.
+		get_tree().change_scene_to_file.call_deferred(Lobby.MENU_SCENE))
 	_settings.visible = false
 	_settings.closed.connect(_on_settings_closed)
 	column.add_child(_settings)
@@ -214,7 +222,13 @@ func open_lobby() -> void:
 	get_tree().change_scene_to_file(LOBBY_SCENE)
 
 
+## Training: the controls step by step on the farmland, solo and unscored.
+func start_training() -> void:
+	LoadingScreen.go_training(get_tree())
+
+
 ## Straight into a mission, skipping the lobby (tests).
 func start_game(mission_id := 0) -> void:
 	Mission.selected = mission_id
+	Main.training = false
 	get_tree().change_scene_to_file(GAME_SCENE)

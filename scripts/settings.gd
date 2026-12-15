@@ -45,6 +45,26 @@ const MAX_FPS_CHOICES: Array[int] = [0, 30, 60, 120, 144]
 static var show_fps := false
 ## Weather.Kind: 0 random, 1 clear, 2 overcast, 3 rain.
 static var weather := 0
+
+# Accessibility (Settings > Accessibility).
+## Colour filter for colour-blind players: 0 off, else the kind of colour
+## blindness it corrects for (ColorFilter shifts the colours you can't tell
+## apart into ones you can).
+static var color_filter := 0
+const COLOR_FILTER_NAMES: Array[String] = ["Off", "Protanopia (red-weak)", "Deuteranopia (green-weak)", "Tritanopia (blue-weak)"]
+static var color_filter_strength := 1.0   ## 0.25 to 1
+## Radio subtitle text size: index into SUBTITLE_SIZES.
+static var subtitle_size := 1
+const SUBTITLE_SIZE_NAMES: Array[String] = ["Small", "Normal", "Large", "Extra large"]
+const SUBTITLE_SIZES: Array[int] = [18, 22, 30, 38]
+## Press once to aim / sprint and again to stop, instead of holding the button.
+static var toggle_aim := false
+static var toggle_sprint := false
+## Controller: the look slows down while the sights are over an enemy.
+static var aim_assist := true
+const AIM_ASSIST_SLOW := 0.45      ## look speed over a target
+const AIM_ASSIST_ANGLE := 3.5      ## degrees from the aim line that count as "over"
+const AIM_ASSIST_RANGE := 160.0
 static var _loaded := false
 
 
@@ -84,6 +104,12 @@ static func load_settings() -> void:
 	max_fps = cfg.get_value("video", "max_fps", max_fps)
 	show_fps = cfg.get_value("video", "show_fps", show_fps)
 	weather = clampi(cfg.get_value("game", "weather", weather), 0, 3)
+	color_filter = clampi(cfg.get_value("access", "color_filter", color_filter), 0, COLOR_FILTER_NAMES.size() - 1)
+	color_filter_strength = clampf(cfg.get_value("access", "color_filter_strength", color_filter_strength), 0.25, 1.0)
+	subtitle_size = clampi(cfg.get_value("access", "subtitle_size", subtitle_size), 0, SUBTITLE_SIZES.size() - 1)
+	toggle_aim = cfg.get_value("access", "toggle_aim", toggle_aim)
+	toggle_sprint = cfg.get_value("access", "toggle_sprint", toggle_sprint)
+	aim_assist = cfg.get_value("access", "aim_assist", aim_assist)
 
 
 static func save_settings() -> void:
@@ -110,6 +136,12 @@ static func save_settings() -> void:
 	cfg.set_value("video", "max_fps", max_fps)
 	cfg.set_value("video", "show_fps", show_fps)
 	cfg.set_value("game", "weather", weather)
+	cfg.set_value("access", "color_filter", color_filter)
+	cfg.set_value("access", "color_filter_strength", color_filter_strength)
+	cfg.set_value("access", "subtitle_size", subtitle_size)
+	cfg.set_value("access", "toggle_aim", toggle_aim)
+	cfg.set_value("access", "toggle_sprint", toggle_sprint)
+	cfg.set_value("access", "aim_assist", aim_assist)
 	cfg.save(PATH)
 
 
@@ -150,6 +182,7 @@ static func apply() -> void:
 	if tree:
 		AudioBuses.hook(tree)
 		apply_graphics(tree)
+		ColorFilter.apply(tree)
 
 
 ## Quality and render scale for whatever level is loaded.
@@ -174,6 +207,11 @@ static func apply_graphics(tree: SceneTree) -> void:
 	var g := grass_settings()
 	tree.call_group("grass", "set_quality", g.x, g.y)
 	DrawDistance.apply(tree, quality)
+
+
+## The radio subtitle font size in pixels.
+static func subtitle_px() -> int:
+	return SUBTITLE_SIZES[clampi(subtitle_size, 0, SUBTITLE_SIZES.size() - 1)]
 
 
 ## Right-stick look for this frame, in radians: x is yaw, y is pitch.

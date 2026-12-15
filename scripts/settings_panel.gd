@@ -4,6 +4,10 @@ extends PanelContainer
 ## Changes apply immediately and are saved when the panel closes.
 
 signal closed
+signal progress_reset   ## after "Reset progress" wiped scores, unlocks and story
+
+## Show "Reset progress..." (the main menu does; the pause menu doesn't).
+var allow_reset := false
 
 var _sens: HSlider
 var _stick: HSlider
@@ -32,6 +36,9 @@ var _about: AboutPanel
 var _avatar: AvatarPanel
 var _avatar_button: Button
 var _about_button: Button
+var _reset_button: Button
+var _access: AccessibilityPanel
+var _access_button: Button
 var _title: Label
 
 
@@ -75,6 +82,13 @@ func _ready() -> void:
 	_controls_button.pressed.connect(show_controls)
 	box.add_child(_controls_button)
 	Sounds.hook_button(_controls_button)
+	_access_button = Button.new()
+	_access_button.name = "AccessibilityButton"
+	_access_button.text = "Accessibility (colour filter, subtitles, toggle aim)..."
+	_access_button.custom_minimum_size = Vector2(0, 40)
+	_access_button.pressed.connect(show_accessibility)
+	box.add_child(_access_button)
+	Sounds.hook_button(_access_button)
 	_avatar_button = Button.new()
 	_avatar_button.name = "SoldierButton"
 	_avatar_button.text = "Your soldier (look and call sign)..."
@@ -89,6 +103,14 @@ func _ready() -> void:
 	_about_button.pressed.connect(show_about)
 	box.add_child(_about_button)
 	Sounds.hook_button(_about_button)
+	_reset_button = Button.new()
+	_reset_button.name = "ResetProgress"
+	_reset_button.text = "Reset progress..."
+	_reset_button.custom_minimum_size = Vector2(0, 40)
+	_reset_button.visible = allow_reset
+	_reset_button.pressed.connect(ask_reset)
+	box.add_child(_reset_button)
+	Sounds.hook_button(_reset_button)
 
 	# Right: video.
 	_quality = _options(video, "Graphics quality (grass, shadows, ambient occlusion)", GameSettings.QUALITY_NAMES, GameSettings.quality)
@@ -121,6 +143,10 @@ func _ready() -> void:
 	_about = AboutPanel.new()
 	_about.visible = false
 	outer.add_child(_about)
+	_access = AccessibilityPanel.new()
+	_access.name = "AccessibilityPage"
+	_access.visible = false
+	outer.add_child(_access)
 	_avatar = AvatarPanel.new()
 	_avatar.name = "SoldierPage"
 	_avatar.visible = false
@@ -198,6 +224,27 @@ func _apply() -> void:
 	GameSettings.apply()
 
 
+## "Reset progress": asks first, then wipes every score, the scoreboard, the
+## unlocks and the story you've seen. Settings, controls, kit and your
+## soldier stay.
+func ask_reset() -> ConfirmBox:
+	var box := ConfirmBox.ask(self, "Reset all progress?\nScores, the scoreboard, unlocked missions and story cards are wiped.\nSettings, controls, kit and your soldier stay.", "Reset", reset_progress)
+	box.answered.connect(func(_yes: bool) -> void:
+		if is_instance_valid(_reset_button):
+			_reset_button.grab_focus())
+	return box
+
+
+static func wipe_progress() -> void:
+	ScoreBoard.clear()
+	Story.clear()
+
+
+func reset_progress() -> void:
+	wipe_progress()
+	progress_reset.emit()
+
+
 ## Puts keyboard/controller focus on the first control, so the D-pad works.
 ## Always opens on the main settings page.
 func focus_first() -> void:
@@ -211,6 +258,18 @@ func show_controls() -> void:
 	_controls.visible = true
 	_title.text = "SETTINGS  >  CONTROLS"
 	_controls.focus_first()
+
+
+## Swaps the settings columns for the Accessibility page.
+func show_accessibility() -> void:
+	_columns.visible = false
+	_access.visible = true
+	_title.text = "SETTINGS  >  ACCESSIBILITY"
+	_access.focus_first()
+
+
+func is_accessibility_open() -> bool:
+	return _access.visible
 
 
 ## Swaps the settings columns for the About page (terms and privacy).
@@ -247,6 +306,7 @@ func _show_main_page() -> void:
 	_controls.visible = false
 	_about.visible = false
 	_avatar.visible = false
+	_access.visible = false
 	_columns.visible = true
 	_title.text = "SETTINGS"
 
@@ -258,6 +318,9 @@ func _on_back() -> void:
 	elif _about.visible:
 		_show_main_page()
 		_about_button.grab_focus()
+	elif _access.visible:
+		_show_main_page()
+		_access_button.grab_focus()
 	elif _avatar.visible:
 		_show_main_page()
 		_avatar_button.grab_focus()

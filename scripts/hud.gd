@@ -201,6 +201,10 @@ func show_message(text: String, seconds := 3.0) -> void:
 ## Radio subtitle; an empty string hides it.
 func show_radio(text: String) -> void:
 	_radio.text = ("RADIO  " + text) if text != "" else ""
+	_radio.add_theme_font_size_override("font_size", GameSettings.subtitle_px())
+	# Bigger text wraps onto more lines: grow the box upwards.
+	_radio.offset_top = -170 - 60 * (1 + GameSettings.subtitle_size)
+	_radio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 
 func radio_text() -> String:

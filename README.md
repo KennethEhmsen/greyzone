@@ -21,6 +21,34 @@ If you skip step 2, the game still runs, using the GDScript ballistics. Godot
 will print "GDExtension dynamic library not found" in the Output panel; that's
 expected until you build the Rust library.
 
+## Training
+
+**Training** in the main menu (marked "new? start here" on a fresh profile)
+is a quiet run through the controls on the farmland, one step at a time,
+with your own key names in every prompt: walk, sprint, crouch and go prone,
+shoot three practice targets, reload, throw a grenade, fire the launcher,
+spot the supply truck through binoculars, fly the FPV drone into it, bandage
+a graze and fall back to the trench. Solo, no enemies or civilians, and
+nothing is scored or saved (`scripts/missions/training.gd`,
+`scripts/props/practice_target.gd`).
+
+## Accessibility
+
+**Settings > Accessibility:**
+- **Colour-blind filter:** Protanopia, Deuteranopia or Tritanopia, with a
+  strength slider. It "daltonizes" the whole screen, menus included (moves
+  the colours you can't tell apart into ones you can): `scripts/color_filter.gd`,
+  `assets/shaders/color_filter.gdshader`.
+- **Subtitle size:** Small, Normal, Large or Extra large for the radio text.
+- **Toggle aim / toggle sprint:** press once instead of holding. Toggle sprint
+  stops when you stop running forward.
+- **Controller aim assist** (on by default): the right-stick look slows down
+  while your sights are over an enemy. Mouse aim is never touched.
+
+**Settings > Reset progress...** (main menu only) asks first, then wipes your
+scores, the scoreboard, unlocked missions and the story cards you've seen.
+Settings, controls, kit and your soldier stay.
+
 ## Controls
 
 These are the defaults. **Settings > Controls** lets you rebind every action
@@ -610,7 +638,13 @@ godot --headless --path . -s tests/frontend_test.gd   # 36 splash, warnings, fir
 godot --headless --path . -s tests/legal_test.gd      # 28 notices, licences page, export preset, About and crash-log checks
 godot --headless --path . -s tests/story_test.gd      # 28 prologue, act intro, debrief, ending, credits roll and Extras checks
 godot --headless --path . -s tests/night_test.gd      # 14 night lighting and night vision goggle checks
+godot --headless --path . -s tests/training_test.gd   # Training: every step, results, nothing saved
+godot --headless --path . -s tests/accessibility_test.gd # colour filter, subtitle size, toggle aim/sprint, aim assist, reset progress
 ```
+
+**CI:** `.github/workflows/tests.yml` runs `cargo test` and every
+`tests/*_test.gd` suite on Linux for each pull request and each push to main.
+The run's summary lists every suite with its time; a failing suite fails the run.
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
 drone flight and detonation, navigation, cover seeking, bullet travel time, suppression, call-outs, flanking, ballistics (and that the
@@ -691,8 +725,10 @@ pull requests. Phases:
   screen after a win (S5), and after Mission 20 the ending cards, rolling credits and a "Campaign complete" screen with your totals (S6). Each plays
   once (`user://story.cfg`); Extras in the menu replays them. Card player: `scripts/story_cards.gd`, texts: `scripts/story.gd`. Still to do: the
   lobby briefing map (S4) and the voices (S7, after the text is approved)
-- [ ] Phase 4, tutorial and accessibility (T1 to T3, A1 to A6)
-- [ ] Editor warnings on Kenneth's PC: the forest pack's materials ask for `res://textures/...` but the folder is `res://Textures/` (Plant JelloBush, Plant1, Bark1, Grassy Vegetation1: breaks on case-sensitive platforms), and a nested `project.godot` in `Blake- The adventurer` (Godot ignores that folder). Fix the paths and tidy the folder
+- [x] Phase 4, tutorial and accessibility: **Training** in the main menu, and **Settings > Accessibility** (colour-blind filter,
+  subtitle size, toggle aim and sprint, controller aim assist); plus **Settings > Reset progress** and CI for the test suites
+- [x] Editor warnings on Kenneth's PC: no `res://textures/` paths are left in the project; the nested `project.godot` in
+  `Blake- The adventurer` (a local folder, not in git) was replaced with a `.gdignore`, so Godot still skips the folder without warning
 - [ ] Phase 5, Kenneth's play-test (P1 to P5), then visual pass (V) and Steam (C)
 
 Setting rules: fictional places, units and factions only, and no real people.
