@@ -5,7 +5,7 @@ extends Node
 ##   Mission 1, "Tree Line": push up, destroy the truck, clear the village, fall back.
 ##   Mission 2, "Hold the Line": at dusk, hold the trench against three waves of
 ##   infantry; the last comes with an IFV that must not reach the trench.
-##   Mission 3, "Tower Block": the city. Fight through the private houses,
+##   Mission 9, "Tower Block": the city. Fight through the private houses,
 ##   clear Block 14 floor by floor, take the tower's roof, knock out the IFV on
 ##   the square and clear the town hall.
 
@@ -15,7 +15,7 @@ signal completed
 enum Goal { REACH_TREE_LINE, DESTROY_TRUCK, CLEAR_VILLAGE, RETURN_TO_TRENCH, HOLD_1, HOLD_2, HOLD_3,
 		CITY_REACH, CITY_CLEAR_BLOCK, CITY_TAKE_TOWER, CITY_DESTROY_IFV, CITY_CLEAR_SQUARE }
 
-const NAMES: Array[String] = ["Mission 1: Tree Line", "Mission 2: Hold the Line", "Mission 3: Tower Block"]
+const NAMES: Array[String] = ["Mission 1: Tree Line", "Mission 2: Hold the Line", "Mission 9: Tower Block"]
 ## The map each mission is played on.
 const MAPS: Array[String] = [
 	"res://scenes/maps/farmland_village.tscn",
@@ -91,9 +91,8 @@ func info() -> Dictionary:
 	return Campaign.MISSIONS[campaign_index]
 
 
+## "Mission 9: Tower Block": numbered by its place in the campaign.
 func title() -> String:
-	if id >= 0 and id < NAMES.size():
-		return NAMES[id]
 	return Campaign.title(campaign_index)
 
 

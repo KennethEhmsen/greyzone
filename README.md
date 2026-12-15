@@ -154,7 +154,7 @@ Finishing or dying shows a results screen with your time, kills, accuracy, drone
 
 ## Campaign
 
-Twenty missions in four acts on four maps; the full plan is in [docs/campaign.md](docs/campaign.md). Built so far:
+Twenty missions in four acts on four maps; the full plan is in [docs/campaign.md](docs/campaign.md). All twenty are built:
 
 | # | Mission | Map, time | What you do | New |
 | --- | --- | --- | --- | --- |
@@ -164,10 +164,31 @@ Twenty missions in four acts on four maps; the full plan is in [docs/campaign.md
 | 4 | Casevac | farmland, overcast | take the two aid-post medics to two wounded soldiers in the west houses (they follow you and don't hide), hold for 60 s while they work against a counter-attack, then bring everyone home. Your bandages can't help these two. Both medics dead fails it | escort |
 | 5 | Counterbattery | farmland, dawn | three mortar teams on the rise shell the line; wreck each pit (grenade, rocket, drone, bomb) or kill its crew. Each barrage wears the line down, more with more teams firing; at 0% it fails | timed threat |
 | 6 | Breakout | farmland, day | our IFV ("Iron Six") drives to the tree line, through the village and up the rise, shooting enemies with its MG and waiting if you fall 45 m behind. Anti-tank teams fire rockets at it; three hits and it's lost | friendly armour |
+| 7 | Outskirts | city, day | three apartment blocks on the south edge of Ironbridge are held, a few men on each floor and a machine gunner at a window. Clear them (civilians in the yards), then hold the first crossroads against a counter-attack | room clearing |
+| 8 | Rooftops | city, day | climb Block 14 to its roof and cover Wolf One up the boulevard. They stop while shooters within 45 m are alive (windows either side, a sniper in the tower). Lose both and it fails | overwatch |
+| 9 | Tower Block | city, dusk | the city mission described below (hand-coded in `main.gd`) | climbing, house-to-house |
+| 10 | Supply Run | city, night | escort a supply truck through the streets to Wolf Three. It waits if you fall 35 m behind or an enemy is near; anti-tank teams in the side streets fire rockets at it, two hits and it burns. Drones come early | vehicle escort |
+| 11 | Hospital | city, rain | retake the clinic yard west of the square without hitting the six patients, hold it for 90 s against waves from the north, then cover the patients as they walk out to the ambulance. Three patients killed fails it | protect civilians |
+| 12 | The Square | city, dusk | take the town square, then hold it with Wolf Three against three waves: infantry, then an IFV, then a tank behind mortar fire. Four of them by the monument for 20 s and it's lost | hold with armour |
+
+
+| 13 | Silent Crossing | forest and river, night | cross the river (knee deep at the ford in the west), silence the radio operator in the forester's camp, hold the camp for 75 s. An alert meter fills while they're fighting or searching for you; at 100% the alarm brings their reserve and drones | stealth |
+| 14 | The Bridge | forest and river, day | clear the bridge guard, plant charges on both piers (stand on each spot for 4 s), then get back to the south bank as their tank and IFV come down the forest road: the bridge blows. A tank across the river fails it | demolition |
+| 15 | Drone Hunters | forest and river, overcast | three drone teams (mast, operator, guards) in the woods keep launching drones at you. The compass follows their signal: vague far off, exact within 25 m. Wreck the mast or kill the operator | direction finder |
+| 16 | Forest Road | forest and river, dawn | get to the road bend before the column (IFV, two trucks, IFV) rolls; the first shot or hit halts it and its infantry dismounts. Destroy all four vehicles before one reaches the bridge | ambush |
+
+| 17 | Lost Patrol | rail junction, fog | Wolf Four is down somewhere in the yard. Find all three in thick fog (stand beside each for 3 s to patch him up; he then follows you), then bring them back to our line. Patrols walk the yard. Lose all three and it fails | search in fog |
+| 18 | Signal Box | rail junction, night | a jammer on the signal box roof grounds your drones (the drone keys only say "link jammed"). Climb up and wreck it, knock out the IFV dug in by the depot (now a drone can), then hold the box for 75 s against a counter-attack | electronic warfare |
+| 19 | Grain Elevator | rail junction, day | clear the ten-storey grain elevator and its shed, climb to the roof, then hold binoculars (or a scope, or a drone camera) on each of three targets north of the junction for 2 s: tanks, a mortar line, a truck park. Our artillery lands 8 s later. Then hold the roof for 60 s | artillery spotting |
+| 20 | Grey Zone | rail junction, dusk | the finale, with four more of Wolf company: take the station, knock out the tank and IFV in the yard, take the depot, then hold it against two waves with armour, mortars and drones. Five of them in the depot yard for 20 s and it's lost | everything at once |
+
+**Forest and river map** (`scenes/maps/forest_river.tscn`): 320 x 340 m of hilly woods (about 5,400 trees and 15,000 bushes, `scripts/maps/river_woods.gd`) cut by a winding river (`river_water.gd`, wade across it, knee deep at the ford), with a concrete road bridge (`river_bridge.gd`, can be blown), the forest road, a dug-in start line on our bank, and on theirs a forester's camp, a sawmill and two hides in the woods. Everything's laid out in `scripts/maps/river_layout.gd`; `tools/build_river_terrain.gd` makes its Terrain3D ground (`terrain/river_data`) and `tools/build_river_map.gd` the scene. The navigation mesh follows the hills (`river_level.gd`).
+
+**Rail junction map** (`scenes/maps/rail_junction.tscn`): six tracks across a flat gravel yard with 18 goods wagons for cover (`scripts/maps/rail_yard.gd`), a station and platform, a signal box, a ten-storey grain elevator with its shed, an engine depot and offices, all climbable CityBuildings with stairs, and woods and fields round it (`rail_woods.gd`, about 2,700 trees). Everything's laid out in `scripts/maps/rail_layout.gd`; `tools/build_rail_terrain.gd` makes the ground (`terrain/rail_data`) and `tools/build_rail_map.gd` the scene.
 
 Missions live in `scripts/campaign.gd` (the list: id, name, map, time, weather, briefing, par time) and `scripts/missions/` (one script per mission, extending `MissionScript`: it spawns the enemies and props and says when each objective is done). Missions 1, 2 and the city's Tower Block are hand-coded in `main.gd` and `mission.gd`. Time of day (night, dawn) and fog come from `Weather.setup_for_mission`. New radio lines can be added as text in a mission script; they play as subtitles with squelches until a voice file `assets/audio/radio/<id>.wav` exists.
 
-## Tower Block (the city map)
+## Mission 9: Tower Block (the city)
 
 A big city map, about 360 x 400 m: a grid of 6 x 6 blocks with 12 m streets,
 73 apartment buildings you can go into, from two-storey houses to ten-storey
@@ -327,7 +348,9 @@ scripts/coop_lobby.gd   co-op lobby: host, join, players, ready, start
 scripts/coop_sync.gd    keeps a co-op mission in step (enemies, hits, objectives, scores)
 scripts/remote_soldier.gd  a team mate as seen on your screen
 tests/coop_test.gd      co-op test: hosts and starts a second game that joins
-tests/city_test.gd      Mission 3: the city, stairs, navigation, spawns, objectives
+tests/city_missions_test.gd  city Missions 7, 8, 10, 11, 12
+tests/rail_test.gd      rail junction map, Missions 17 to 20
+tests/city_test.gd      Mission 9 (Tower Block): the city, stairs, navigation, spawns, objectives
 ```
 
 The soldier, rifle, enemies and drones are scenes: open them in the editor to
@@ -449,7 +472,10 @@ godot --headless --path . -s tests/score_test.gd      # 58 scoring, best score, 
 godot --headless --path . -s tests/coop_test.gd       # 31 co-op checks over two games (starts tests/coop_client.gd itself)
 godot --headless --path . -s tests/controls_test.gd   # 20 key rebinding checks
 godot --headless --path . -s tests/missions_test.gd    # campaign list and Missions 3 to 6
-godot --headless --path . -s tests/city_test.gd       # 32 city, stairs, navigation and Mission 3 checks
+godot --headless --path . -s tests/river_test.gd       # forest and river map, Missions 13 to 16
+godot --headless --path . -s tests/city_missions_test.gd  # city Missions 7, 8, 10, 11 and 12
+godot --headless --path . -s tests/rail_test.gd       # rail junction map, Missions 17 to 20
+godot --headless --path . -s tests/city_test.gd       # 32 city, stairs, navigation and Tower Block checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -491,10 +517,9 @@ Built in this order, one pull request per batch:
 - [x] **D. Battlefield:** weather and time of day, an enemy machine gunner, an enemy sniper with scope glint, mortar barrages with a warning whistle, being suppressed
 - [x] **E. Drones and ground:** a bomb-drop drone, thermal view on the drone camera, craters you can take cover in
 - [x] **Key rebinding:** Settings > Controls, keyboard/mouse and controller, saved between runs
+- [x] **City map:** Mission 9 "Tower Block", house-to-house through a big city with enterable multi-storey buildings
 - [ ] Later: more maps, real voice acting, Steam page
-- [ ] **Campaign:** 20 missions (see docs/campaign.md). Done: 1 to 6. Next: forest and river map (13 to 16), city missions (7 to 12), rail junction (17 to 20)
-- [x] **City map:** Mission 3 "Tower Block", house-to-house through a big city with enterable multi-storey buildings
-- [ ] Later: co-op (GodotSteam), more maps, real voice acting, Steam page
+- [x] **Campaign:** 20 missions in four acts on four maps (see docs/campaign.md)
 
 Setting rules: fictional places, units and factions only, and no real people.
 See the project plan for the reasons.

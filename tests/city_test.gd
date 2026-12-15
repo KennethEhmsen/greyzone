@@ -46,19 +46,18 @@ func _run() -> void:
 	var menu: Control = load("res://scenes/menu.tscn").instantiate()
 	root.add_child(menu)
 	await _frames(2)
-	# The main menu opens the mission lobby, which lists the campaign: the
-	# Tower Block is the campaign entry built on hand-coded mission 2.
-	var tower_index := -1
-	for i in Campaign.count():
-		if Campaign.builtin(i) == 2:
-			tower_index = i
-	var listed: bool = tower_index >= 0 and MissionCatalog.count() > tower_index \
-			and (MissionCatalog.mission(tower_index) as Dictionary).get("map", Campaign.CITY) == Campaign.CITY
-	_check(listed, "Mission 3 can be picked from the menu")
+	var names := menu.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
+	var listed := names.any(func(n: String) -> bool: return "Tower Block" in n)
+	if not listed and ResourceLoader.exists("res://scripts/mission_catalog.gd"):
+		# The main menu opens the mission lobby instead: look in its list.
+		var catalog: Script = load("res://scripts/mission_catalog.gd")
+		for i: int in catalog.call("count"):
+			listed = listed or (catalog.call("mission", i) as Dictionary).get("name", "") == "Tower Block"
+	_check(listed, "Tower Block can be picked from the menu")
 	menu.queue_free()
 	await _frames(2)
 
-	Mission.selected = maxi(0, tower_index)
+	Mission.selected = Campaign.index_of("m09_tower_block")
 	Main.squad_enabled = true
 	var t := Time.get_ticks_msec()
 	var main: Main = load("res://scenes/main.tscn").instantiate()
@@ -199,7 +198,7 @@ func _run() -> void:
 	if not mission.done:
 		print("      round over: %s, civilians harmed %d, square left %d" % [main._round_over, main.civilians_harmed, main.tagged_alive("square")])
 	var stats: String = main.stats_text()
-	_check(Mission.NAMES[2] in stats and "Armour 1/1" in stats, "the results name Mission 3")
+	_check("Tower Block" in stats and "Armour 1/1" in stats, "the results name Tower Block")
 	print("      results: " + stats.replace("\n", " | "))
 
 	paused = false

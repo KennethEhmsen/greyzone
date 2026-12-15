@@ -23,6 +23,8 @@ var outro_line := "home"
 var farmland_civilians := true
 ## Hostile drones turning up every 45 to 75 s.
 var enemy_drones := true
+## Where the player starts (Vector3), or null for the map's own start.
+var player_start: Variant = null
 ## Armour you're expected to knock out (results screen).
 var armour_total := 0
 
@@ -131,6 +133,84 @@ func say(id: String) -> void:
 	main.radio.say(id)
 
 
+# --- City map helpers ------------------------------------------------------
+
+func city() -> CityLevel:
+	return main.city
+
+
+## A climbable building on the city map, or on any map that has them
+## (the rail junction's station, signal box, grain elevator...).
+func building(building_name: String) -> CityBuilding:
+	if main.city:
+		return main.city.building(building_name)
+	return main.find_child(building_name, true, false) as CityBuilding
+
+
+## Whether the view (binoculars, scope or drone camera) is held on `p`: in
+## range, near the middle of the screen and not hidden behind something.
+func looking_at(p: Vector3, max_range := 250.0, centre := 0.18) -> bool:
+	if main.drone == null and player().optic == Player.Optic.NONE:
+		return false
+	var cam := main.get_viewport().get_camera_3d()
+	if cam == null or cam.global_position.distance_to(p) > max_range or cam.is_position_behind(p):
+		return false
+	var size := main.get_viewport().get_visible_rect().size
+	if (cam.unproject_position(p) - size * 0.5).length() > size.y * centre:
+		return false
+	var q := PhysicsRayQueryParameters3D.create(cam.global_position, p)
+	q.exclude = [player().get_rid()]
+	var hit := main.get_world_3d().direct_space_state.intersect_ray(q)
+	return hit.is_empty() or (hit["position"] as Vector3).distance_to(p) < 4.0
+
+
+## Whether the player is on the roof of building `b`.
+func on_roof_of(b: CityBuilding) -> bool:
+	if b == null:
+		return false
+	var p := player().global_position
+	var local := b.to_local(p)
+	return p.y > b.global_position.y + b.roof_y() - 0.6 and absf(local.x) < b.width / 2.0 + 1.0 and absf(local.z) < b.depth / 2.0 + 1.0
+
+
+## The city map's own civilians: the aid post crews and the people still in
+## the yards (the markers Tower Block uses).
+func city_civilians() -> void:
+	if main.city == null:
+		return
+	for m in main.city.markers("civilian_spawn"):
+		var civ := Civilian.new()
+		civ.position = m.global_position
+		civ.role = m.get_meta("role", Civilian.Role.VILLAGER)
+		civ.wander_radius = m.get_meta("wander", 3.0)
+		civ.rotation.y = randf() * TAU
+		main.add_child(civ)
+		civ.harmed.connect(main._on_civilian_harmed)
+
+
+## Fills a building: riflemen in rooms on each floor (up to `per_floor`),
+## and a machine gunner at a front window on floor `mg_floor` (-1 for none).
+## All tagged `tag`. Returns how many.
+func garrison(b: CityBuilding, tag: String, per_floor := 1, mg_floor := 1, floors := 99) -> int:
+	if b == null:
+		return 0
+	var n := 0
+	for k in mini(b.floors, floors):
+		var pts := b.room_points(k)
+		for i in mini(per_floor, pts.size()):
+			var p: Vector3 = pts[(i * 3 + k) % pts.size()]
+			var e := enemy(p, Enemy.Role.RIFLEMAN, tag, b.rotation.y + PI, [p] as Array[Vector3])
+			e.add_to_group("tag_" + tag)
+			n += 1
+	if mg_floor >= 0 and mg_floor < b.floors:
+		var w := b.window_points(mg_floor, 1)
+		if not w.is_empty():
+			var e := enemy(w[w.size() / 2], Enemy.Role.MACHINE_GUNNER, tag, b.rotation.y + PI, [w[w.size() / 2]] as Array[Vector3])
+			e.add_to_group("tag_" + tag)
+			n += 1
+	return n
+
+
 ## Updates the text of the current objective on screen.
 func update_objective(text: String) -> void:
 	main.mission.set_current_text(text)
@@ -146,8 +226,14 @@ func in_trench(p: Vector3) -> bool:
 	return p.z > -3.0 and p.z < 4.0 and absf(p.x) < 45.0
 
 
-## Height of the ground at `p` (terrain or whatever is below), for props.
+## The ground at `p`, for props: the Terrain3D surface where there is one,
+## otherwise whatever is below.
 func ground(p: Vector3) -> Vector3:
+	var terrain := main.find_child("Terrain3D", true, false)
+	if terrain:
+		var h: float = terrain.get("data").call("get_height", p)
+		if not is_nan(h):
+			return Vector3(p.x, h, p.z)
 	var q := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 50.0, p + Vector3.DOWN * 50.0)
 	var hit := main.get_world_3d().direct_space_state.intersect_ray(q)
 	return hit["position"] if not hit.is_empty() else p

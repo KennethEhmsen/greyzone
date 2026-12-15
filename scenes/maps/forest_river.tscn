@@ -1,0 +1,245 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/river_level.gd" id="1_oe3nj"]
+[ext_resource type="Shader" path="res://assets/shaders/sky.gdshader" id="2_svjkt"]
+[ext_resource type="Terrain3DMaterial" path="res://terrain/terrain_material.tres" id="3_htrwn"]
+[ext_resource type="Terrain3DAssets" path="res://terrain/terrain_assets.tres" id="4_sad73"]
+[ext_resource type="Script" path="res://scripts/maps/river_water.gd" id="5_lk6t1"]
+[ext_resource type="Script" path="res://scripts/maps/river_bridge.gd" id="6_rglwr"]
+[ext_resource type="PackedScene" path="res://scenes/props/trench_segment.tscn" id="7_kwnag"]
+[ext_resource type="Script" path="res://scripts/props/trench_segment.gd" id="8_frh0c"]
+[ext_resource type="PackedScene" path="res://scenes/props/ammo_crate.tscn" id="9_gd500"]
+[ext_resource type="Script" path="res://scripts/props/ammo_crate.gd" id="10_xkenf"]
+[ext_resource type="PackedScene" path="res://scenes/props/house.tscn" id="11_u4ljs"]
+[ext_resource type="Script" path="res://scripts/props/house.gd" id="12_fpdi6"]
+[ext_resource type="PackedScene" path="res://scenes/props/sandbag_wall.tscn" id="13_kw6fw"]
+[ext_resource type="PackedScene" path="res://scenes/props/hay_bale.tscn" id="14_3xt6c"]
+[ext_resource type="PackedScene" path="res://scenes/props/fence.tscn" id="15_6xlh8"]
+[ext_resource type="Script" path="res://scripts/maps/river_woods.gd" id="16_h0ag0"]
+[ext_resource type="Script" path="res://scripts/props/grass_field.gd" id="17_12ojj"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gfwen"]
+shader = ExtResource("2_svjkt")
+shader_parameter/zenith_color = null
+shader_parameter/horizon_color = null
+shader_parameter/ground_color = null
+shader_parameter/sun_size = null
+shader_parameter/sun_glow = null
+shader_parameter/cloud_coverage = null
+shader_parameter/cloud_softness = null
+shader_parameter/cloud_lit = null
+shader_parameter/cloud_shade = null
+shader_parameter/cloud_scale = null
+shader_parameter/wind = null
+
+[sub_resource type="Sky" id="Sky_j60m5"]
+sky_material = SubResource("ShaderMaterial_gfwen")
+process_mode = 2
+radiance_size = 2
+
+[sub_resource type="Environment" id="Environment_6cien"]
+background_mode = 2
+sky = SubResource("Sky_j60m5")
+ambient_light_source = 3
+ambient_light_energy = 0.8
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.4
+glow_bloom = 0.04
+glow_hdr_threshold = 1.2
+fog_enabled = true
+fog_light_color = Color(0.68, 0.74, 0.8, 1)
+fog_sun_scatter = 0.25
+fog_density = 0.0036
+fog_aerial_perspective = 0.55
+fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.08
+
+[node name="ForestRiver" type="Node3D" unique_id=209277239]
+script = ExtResource("1_oe3nj")
+nav_bounds = AABB(-160, -4, -260, 320, 40, 340)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1019029684]
+environment = SubResource("Environment_6cien")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1965394961]
+transform = Transform3D(0.76604444, 0.3213938, -0.55667037, 0, 0.8660254, 0.5, 0.6427876, -0.38302222, 0.66341394, 0, 0, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.25
+light_angular_distance = 0.5
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 200.0
+
+[node name="Ground" type="Node3D" parent="." unique_id=928711797]
+
+[node name="Terrain3D" type="Terrain3D" parent="Ground" unique_id=1395892651]
+data_directory = "res://terrain/river_data"
+material = ExtResource("3_htrwn")
+assets = ExtResource("4_sad73")
+collision_mode = 3
+displacement_sharpness = 0.5
+
+[node name="River" type="Node3D" parent="." unique_id=1066677314]
+script = ExtResource("5_lk6t1")
+
+[node name="Bridge" type="Node3D" parent="." unique_id=1585287421]
+script = ExtResource("6_rglwr")
+
+[node name="StartLine" type="Node3D" parent="." unique_id=1775574358]
+
+[node name="TrenchSegment" type="Node3D" parent="StartLine" unique_id=196040033 instance=ExtResource("7_kwnag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.6780528, 42)
+script = ExtResource("8_frh0c")
+length = 14.0
+
+[node name="TrenchSegment2" type="Node3D" parent="StartLine" unique_id=2112859378 instance=ExtResource("7_kwnag")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.5, 42)
+script = ExtResource("8_frh0c")
+length = 14.0
+
+[node name="AmmoCrate" type="Node3D" parent="StartLine" unique_id=1158629208 instance=ExtResource("9_gd500")]
+transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.9553365, 2, 0.5, 54)
+script = ExtResource("10_xkenf")
+
+[node name="ForesterCamp" type="Node3D" parent="." unique_id=1997612719]
+
+[node name="House" type="Node3D" parent="ForesterCamp" unique_id=662855707 instance=ExtResource("11_u4ljs")]
+transform = Transform3D(0.9800666, 0, 0.19866933, 0, 1, 0, -0.19866933, 0, 0.9800666, -44, 1.5, -136)
+script = ExtResource("12_fpdi6")
+
+[node name="House2" type="Node3D" parent="ForesterCamp" unique_id=1717032781 instance=ExtResource("11_u4ljs")]
+transform = Transform3D(0.921061, 0, -0.38941833, 0, 1, 0, 0.38941833, 0, 0.921061, -30, 1.5, -124)
+script = ExtResource("12_fpdi6")
+width = 6.0
+depth = 5.0
+damaged = true
+
+[node name="SandbagWall" type="Node3D" parent="ForesterCamp" unique_id=7366499 instance=ExtResource("13_kw6fw")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, -46, 1.5, -116)
+
+[node name="SandbagWall2" type="Node3D" parent="ForesterCamp" unique_id=1900240125 instance=ExtResource("13_kw6fw")]
+transform = Transform3D(0.9800666, 0, -0.19866933, 0, 1, 0, 0.19866933, 0, 0.9800666, -36, 1.5388645, -114)
+
+[node name="SandbagWall3" type="Node3D" parent="ForesterCamp" unique_id=207431220 instance=ExtResource("13_kw6fw")]
+transform = Transform3D(0.16996716, 0, 0.98544973, 0, 1, 0, -0.98544973, 0, 0.16996716, -54, 1.5, -126)
+
+[node name="AmmoCrate" type="Node3D" parent="ForesterCamp" unique_id=117416745 instance=ExtResource("9_gd500")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -38, 1.5, -132)
+script = ExtResource("10_xkenf")
+
+[node name="HayBale" type="Node3D" parent="ForesterCamp" unique_id=459311749 instance=ExtResource("14_3xt6c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26, 1.5255803, -138)
+
+[node name="HayBale2" type="Node3D" parent="ForesterCamp" unique_id=1968215372 instance=ExtResource("14_3xt6c")]
+transform = Transform3D(0.921061, 0, 0.38941833, 0, 1, 0, -0.38941833, 0, 0.921061, -24.4, 1.7093148, -138)
+
+[node name="HayBale3" type="Node3D" parent="ForesterCamp" unique_id=709826938 instance=ExtResource("14_3xt6c")]
+transform = Transform3D(0.6967067, 0, 0.7173561, 0, 1, 0, -0.7173561, 0, 0.6967067, -22.8, 2.0487297, -138)
+
+[node name="Sawmill" type="Node3D" parent="." unique_id=231690361]
+
+[node name="House" type="Node3D" parent="Sawmill" unique_id=1942368830 instance=ExtResource("11_u4ljs")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 2, -178)
+script = ExtResource("12_fpdi6")
+width = 12.0
+depth = 8.0
+walls = 1
+
+[node name="House2" type="Node3D" parent="Sawmill" unique_id=418806653 instance=ExtResource("11_u4ljs")]
+transform = Transform3D(0.0007962743, 0, -0.9999997, 0, 1, 0, 0.9999997, 0, 0.0007962743, 76, 2, -162)
+script = ExtResource("12_fpdi6")
+width = 9.0
+depth = 7.0
+walls = 1
+
+[node name="House3" type="Node3D" parent="Sawmill" unique_id=1869728240 instance=ExtResource("11_u4ljs")]
+transform = Transform3D(0.0007962743, 0, 0.9999997, 0, 1, 0, -0.9999997, 0, 0.0007962743, 46, 2, -166)
+script = ExtResource("12_fpdi6")
+width = 7.0
+damaged = true
+
+[node name="Fence" type="Node3D" parent="Sawmill" unique_id=11138540 instance=ExtResource("15_6xlh8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 2.6216824, -150)
+
+[node name="Fence2" type="Node3D" parent="Sawmill" unique_id=2058768103 instance=ExtResource("15_6xlh8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53, 2.2291276, -150)
+
+[node name="Fence3" type="Node3D" parent="Sawmill" unique_id=401825236 instance=ExtResource("15_6xlh8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 2.0989063, -150)
+
+[node name="Fence4" type="Node3D" parent="Sawmill" unique_id=1212227932 instance=ExtResource("15_6xlh8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, 2.116974, -150)
+
+[node name="Fence5" type="Node3D" parent="Sawmill" unique_id=941989618 instance=ExtResource("15_6xlh8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 2.3197234, -150)
+
+[node name="HayBale" type="Node3D" parent="Sawmill" unique_id=196260299 instance=ExtResource("14_3xt6c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 66, 2, -158)
+
+[node name="HayBale2" type="Node3D" parent="Sawmill" unique_id=351524584 instance=ExtResource("14_3xt6c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.7, 2, -158)
+
+[node name="HayBale3" type="Node3D" parent="Sawmill" unique_id=1794776556 instance=ExtResource("14_3xt6c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.4, 2, -158)
+
+[node name="HayBale4" type="Node3D" parent="Sawmill" unique_id=536824653 instance=ExtResource("14_3xt6c")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 71.1, 2, -158)
+
+[node name="SandbagWall" type="Node3D" parent="Sawmill" unique_id=1365522401 instance=ExtResource("13_kw6fw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 2.2823374, -150)
+
+[node name="AmmoCrate" type="Node3D" parent="Sawmill" unique_id=1366412806 instance=ExtResource("9_gd500")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 2, -172)
+script = ExtResource("10_xkenf")
+
+[node name="BridgeGuard" type="Node3D" parent="." unique_id=1212379230]
+
+[node name="SandbagWall" type="Node3D" parent="BridgeGuard" unique_id=1794316532 instance=ExtResource("13_kw6fw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 3.8599174, -78.34911)
+
+[node name="SandbagWall2" type="Node3D" parent="BridgeGuard" unique_id=1537283418 instance=ExtResource("13_kw6fw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 3.7818384, -78.34911)
+
+[node name="SandbagWall3" type="Node3D" parent="BridgeGuard" unique_id=1231007090 instance=ExtResource("13_kw6fw")]
+transform = Transform3D(0.0007962743, 0, 0.9999997, 0, 1, 0, -0.9999997, 0, 0.0007962743, 28, 4.0213795, -84.34911)
+
+[node name="HideWest" type="Node3D" parent="." unique_id=1100248189]
+
+[node name="SandbagWall" type="Node3D" parent="HideWest" unique_id=1436946340 instance=ExtResource("13_kw6fw")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -116, 1, -110)
+
+[node name="SandbagWall2" type="Node3D" parent="HideWest" unique_id=1784153658 instance=ExtResource("13_kw6fw")]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, -122, 1, -106.5359)
+
+[node name="SandbagWall3" type="Node3D" parent="HideWest" unique_id=436198332 instance=ExtResource("13_kw6fw")]
+transform = Transform3D(-0.8660254, 0, -0.50000006, 0, 1, 0, 0.50000006, 0, -0.8660254, -122, 1, -113.4641)
+
+[node name="HideEast" type="Node3D" parent="." unique_id=1118125000]
+
+[node name="SandbagWall" type="Node3D" parent="HideEast" unique_id=1413143795 instance=ExtResource("13_kw6fw")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 114, 1, -95)
+
+[node name="SandbagWall2" type="Node3D" parent="HideEast" unique_id=1497538064 instance=ExtResource("13_kw6fw")]
+transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, 108, 1, -91.5359)
+
+[node name="SandbagWall3" type="Node3D" parent="HideEast" unique_id=96493683 instance=ExtResource("13_kw6fw")]
+transform = Transform3D(-0.8660254, 0, -0.50000006, 0, 1, 0, 0.50000006, 0, -0.8660254, 108, 1, -98.4641)
+
+[node name="Woods" type="Node3D" parent="." unique_id=1770465524]
+script = ExtResource("16_h0ag0")
+copse_trees = 0
+forest_trees = 2200
+forest_depth = 140.0
+
+[node name="Grass" type="Node3D" parent="." unique_id=75895309]
+script = ExtResource("17_12ojj")
+area = Rect2(-200, -300, 400, 420)

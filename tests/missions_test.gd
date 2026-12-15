@@ -15,9 +15,12 @@ func _check(ok: bool, what: String) -> void:
 		_failures += 1
 
 
+## n physics steps, each followed by an idle frame (objectives and mission
+## scripts tick in _process, which can lag behind physics under load).
 func _frames(n: int) -> void:
 	for i in n:
 		await physics_frame
+		await process_frame
 
 
 func _new_main(index: int) -> Main:
@@ -176,6 +179,8 @@ func _run() -> void:
 	main = await _new_main(5)
 	d = main.director
 	var ifv: ArmouredVehicle = d.ifv
+	main.player.max_health = 1e6  # stray fire must not end the round mid-test
+	main.player.health = 1e6
 	_check(ifv != null and ifv.friendly and ifv.is_in_group("friendly_vehicle"), "Mission 6 has our own IFV")
 	ifv.damage(400.0, main.player)
 	_check(not ifv.dead and ifv.health == 10000.0, "your rockets don't hurt it")
@@ -200,6 +205,7 @@ func _run() -> void:
 	main.player.global_position = d.ROUTE[0] + Vector3(0, 0.1, 4)
 	await _frames(5)
 	_check(main.mission.index == 1 and d.leg >= 1, "at the tree line: push into the village")
+	d.hits = 0  # ignore a real RPG that may already have landed
 	d.hit_ifv()
 	_check(d.hits == 1 and not main._round_over, "one rocket hit: damaged")
 	d.hit_ifv()

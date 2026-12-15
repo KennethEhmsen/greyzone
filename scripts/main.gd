@@ -58,6 +58,8 @@ var barrages := 0
 @export var bombers_left := 1   ## the bomb-drop drone: fly it back (F near home) to use again
 var _thermal_refresh := 0.0
 @export var first_enemy_drone_delay := 40.0
+## Set by a mission while an enemy jammer stands: our drones can't fly.
+var drones_jammed := false
 
 var player: Player
 var score: Score
@@ -127,20 +129,26 @@ func _ready() -> void:
 	# The hand-coded mission (0, 1, 2), or -1 for a scripted one. A mission
 	# that isn't built yet falls back to Mission 1.
 	var mission_id := maxi(0, Campaign.builtin(clampi(Mission.selected, 0, Campaign.count() - 1))) if director == null else -1
-	catalog_index = Mission.selected
-	var map_path: String = Campaign.MISSIONS[Mission.selected]["map"] if director else (Mission.MAPS[mission_id] if mission_id < Mission.MAPS.size() else Mission.MAPS[0])
+	var map_path: String = Campaign.MISSIONS[Mission.selected]["map"] if director \
+			else (Mission.MAPS[mission_id] if mission_id < Mission.MAPS.size() else Mission.MAPS[0])
 	var map: Node = MapScene.instantiate() if map_path == MapScene.resource_path else (load(map_path) as PackedScene).instantiate()
 	add_child(map)
 	city = map as CityLevel
-	TacticalMap.area = city.map_area if city else TacticalMap.AREA
-	TacticalMap.aid_post = city.aid_post if city else TacticalMap.AID_POST
+	TacticalMap.area = map.get("map_area") if map.get("map_area") is Rect2 else TacticalMap.AREA
+	TacticalMap.aid_post = map.get("aid_post") if map.get("aid_post") is Vector3 else TacticalMap.AID_POST
+	# Where you start: the mission's choice, else the map's, else the farmland trench.
+	var start := PLAYER_SPAWN
+	if map.get("player_start") is Vector3:
+		start = map.get("player_start")
+	if director and director.player_start is Vector3:
+		start = director.player_start
 
 	hud = HudScript.new()
 	add_child(hud)
 
 	player = PlayerScene.instantiate()
-	player.position = PLAYER_SPAWN
-	if city:
+	player.position = start
+	if city and not (director and director.player_start is Vector3):
 		player.transform = city.player_spawn()
 	if coop:
 		player.position += Coop.SPAWN_OFFSETS[clampi(Coop.players.get(multiplayer.get_unique_id(), {}).get("slot", 0), 0, Coop.SPAWN_OFFSETS.size() - 1)]
@@ -158,6 +166,7 @@ func _ready() -> void:
 			add_child(f)
 			squad.append(f)
 
+	catalog_index = Mission.selected
 	for p: Vector3 in (ENEMY_SPAWNS if mission_id == 0 else []):
 		spawn_enemy(p, Enemy.Role.RIFLEMAN).rotation.y = randf_range(-0.6, 0.6)
 	for sp: Array in (SPECIAL_SPAWNS if mission_id == 0 else []):
@@ -165,7 +174,9 @@ func _ready() -> void:
 
 	var civilians: Array = CIVILIAN_SPAWNS if director == null or director.farmland_civilians else []
 	var armour: Array = ARMOUR_SPAWNS if mission_id == 0 else []
-	if city and mission_id == 2:   # Tower Block; scripted city missions place their own
+	if city and mission_id == 2:
+		# Tower Block spawns from the city map's markers; the scripted city
+		# missions place their own.
 		civilians = []
 		armour = []
 		for m in city.markers("enemy_spawn"):
@@ -182,6 +193,8 @@ func _ready() -> void:
 			civilians.append([m.global_position, m.get_meta("role", Civilian.Role.VILLAGER), m.get_meta("wander", 3.0)])
 		for m in city.markers("armour_spawn"):
 			armour.append([m.get_meta("kind", ArmouredVehicle.Kind.IFV), m.global_position, m.global_rotation.y])
+	elif city:
+		civilians = []
 	for c: Array in civilians:
 		var civ := Civilian.new()
 		civ.position = c[0]
@@ -385,6 +398,9 @@ func _process(delta: float) -> void:
 ## Launches an FPV strike drone, or with `bomber` the bomb-drop drone.
 func launch_drone(bomber := false) -> void:
 	if player.is_dead or _round_over:
+		return
+	if drones_jammed:
+		hud.show_message("Drone link jammed", 2.0)
 		return
 	if bomber and bombers_left <= 0:
 		hud.show_message("Bomber drone lost", 2.0)
