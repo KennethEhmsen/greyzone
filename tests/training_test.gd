@@ -1,8 +1,9 @@
 extends SceneTree
-## Headless test for basic training (Campaign.TRAINING): the training ground
-## loads, every station can be walked to, the wall can be vaulted, a rifle
-## round knocks a plate down, and every step of the course completes, then
-## the results offer Mission 1 and nothing is scored.
+## Headless test for Training (Campaign.TRAINING, Main.training): the menu
+## button and loading screen, the training ground, every station can be
+## walked to, the wall can be vaulted, a rifle round knocks a plate down, a
+## drone launches, and every step of the course completes; then the results
+## say TRAINING COMPLETE and nothing is scored.
 ## Run: godot --headless --path . -s tests/training_test.gd
 
 const T := preload("res://scripts/missions/m00_training.gd")
@@ -49,15 +50,23 @@ func _stand(p: Player, at: Vector3, target: Vector3) -> void:
 func _run() -> void:
 	ScoreBoard.path = "user://test_scores_training.cfg"
 	ScoreBoard.clear()
-	var story_was := Story.path
-	Story.path = "user://test_story_training.cfg"
-	Story.clear()
+	var menu: Control = load("res://scenes/menu.tscn").instantiate()
+	root.add_child(menu)
+	await _frames(2)
+	var train: Button = menu.find_child("Training", true, false)
+	_check(train != null and "Training" in train.text, "the main menu has a Training button")
+	menu.queue_free()
+	await _frames(2)
+	Main.training = true
+	_check(LoadingScreen.paths_for(0).has(Main.TRAINING_SCRIPT) and LoadingScreen.paths_for(0).has(Campaign.TRAINING["map"]), "the loading screen preloads the training ground and script")
+	Main.training = false
+	_check(not LoadingScreen.paths_for(0).has(Main.TRAINING_SCRIPT), "and the campaign's loading doesn't")
 	_check(ResourceLoader.exists(Campaign.TRAINING["map"]) and ResourceLoader.exists(Campaign.TRAINING["script"]), "training map and script exist")
 	_check(Campaign.index_of(Campaign.TRAINING["id"]) < 0, "training is not one of the campaign missions")
 	for s in T.Step.size():
 		_check(T.text_for(s) != "" and not ("unbound" in T.text_for(s)), "step %d names its keys: %s" % [s, T.text_for(s)])
 
-	Mission.training = true
+	Main.training = true
 	var main: Main = load("res://scenes/main.tscn").instantiate()
 	root.add_child(main)
 	current_scene = main
@@ -67,7 +76,8 @@ func _run() -> void:
 	p.controls_enabled = false
 	p.max_health = 1e6
 	p.health = 1e6
-	_check(main.training() and main.mission.title() == "Basic Training", "basic training starts on its own map")
+	_check(Main.training and d != null and d.get_script() == load(Main.TRAINING_SCRIPT), "training runs its own course")
+	_check(main.get_children().any(func(n: Node) -> bool: return n.scene_file_path == Campaign.TRAINING["map"]), "on the training ground")
 	_check(main.squad.is_empty() and main.get_tree().get_nodes_in_group("enemy").is_empty(), "alone, and nobody to shoot back")
 	_check(main.mission.order().size() == T.Step.size(), "%d steps (%d)" % [T.Step.size(), main.mission.order().size()])
 	_check(get_nodes_in_group("practice_target").size() == 11, "eleven targets are up (%d)" % get_nodes_in_group("practice_target").size())
@@ -161,7 +171,9 @@ func _run() -> void:
 	_check(p.start_bandage(), "and can bandage")
 	await _frames(int((Player.BANDAGE_TIME + 0.3) * 60))
 	_check(main.mission.index == T.Step.DRONE, "bandaging passes step 13")
-	main.drones_left -= 1
+	main.launch_drone()
+	await _frames(3)
+	_check(main.drone != null and main.drones_left < d._drones_at, "the drone launches")
 	Effects.explode(main, d.drone_hulk.global_position + Vector3.UP, 4.0, 400.0, null)
 	await _frames(3)
 	_check(main.mission.index == T.Step.HOUSE, "a drone into the far car passes step 14")
@@ -172,30 +184,12 @@ func _run() -> void:
 	p.global_position = start + Vector3.UP * 0.1
 	await _frames(5)
 	_check(main.mission.done and main._round_over, "back at the start: training complete")
-	_check(main.next_mission_index() == 0 and ScoreBoard.top_runs(MissionCatalog.id_of(0)).is_empty(), "the results offer Mission 1 and nothing is scored")
-	_check(Story.seen(Mission.TRAINING_KEY), "training is remembered as done")
+	_check(main.hud.is_end_screen_open() and main.hud._end_title.text == "TRAINING COMPLETE", "the results say TRAINING COMPLETE")
+	_check(ScoreBoard.top_runs(MissionCatalog.id_of(0)).is_empty() and not ScoreBoard.is_completed(MissionCatalog.id_of(0)), "nothing goes on the scoreboard or unlocks")
 	main.free()
 	paused = false
-	Mission.training = false
+	Main.training = false
 	await _frames(2)
-
-	# The menu: Basic training button, and the first Play offers it once.
-	ScoreBoard.clear()
-	Story.clear()
-	var menu: Control = load("res://scenes/menu.tscn").instantiate()
-	root.add_child(menu)
-	await _frames(2)
-	_check(menu.find_child("Training", true, false) != null, "the menu has Basic training")
-	menu.play_pressed()
-	await _frames(1)
-	_check(menu.find_child("TrainingOffer", true, false) != null, "the first Play offers basic training")
-	(menu.find_child("TrainingOffer", true, false) as ConfirmBox).queue_free()
-	await _frames(1)
-	_check(Story.seen("training_offered"), "only once")
-	menu.queue_free()
-	await _frames(2)
-	Story.clear()
-	Story.path = story_was
 	ScoreBoard.clear()
 	print("OK: %d failure(s)" % _failures if _failures == 0 else "FAILED: %d failure(s)" % _failures)
 	quit(1 if _failures else 0)

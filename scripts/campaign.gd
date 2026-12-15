@@ -28,8 +28,8 @@ const MAPS := "res://scenes/maps/"
 
 const ACTS: Array[String] = ["", "The Line", "Ironbridge", "The River", "The Junction", "The Greyspine"]
 
-## Basic training: outside the campaign (no number, no score, no unlock).
-## Started from the menu's "Basic training" or offered on the first Play.
+## Training: outside the campaign (no number, no score, no unlock), started
+## from the menu's Training button (Main.training).
 const TRAINING := {"id": "m00_training", "number": 0, "name": "Basic Training", "act": 0, "map": MAPS + "m00_training_ground.tscn",
 	"time": "day", "weather": "overcast", "par_time": 600, "enemies": 0, "coop": false, "script": SCRIPTS + "m00_training.gd",
 	"briefing": "The training ground behind the lines. Learn to move, shoot, throw, use the launcher, bandage and fly a drone, one step at a time. Nobody shoots back."}

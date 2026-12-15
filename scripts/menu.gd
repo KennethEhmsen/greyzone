@@ -18,9 +18,6 @@ var _scoreboard_button: Button
 var _header: Array[Control] = []   # logo, version and gap: hidden behind Settings and Credits
 
 
-const TRAINING_OFFERED := "training_offered"
-
-
 func _ready() -> void:
 	GameSettings.ensure_loaded()
 	Music.play(get_tree(), Music.THEME)
@@ -62,11 +59,13 @@ func _ready() -> void:
 	if resume >= 0:
 		first = _button("Continue: %s" % Campaign.title(resume), continue_campaign)
 		first.name = "Continue"
-	var play := _button("Campaign" if resume >= 0 else "Play", play_pressed)
-	play.name = "Play"
+	var play := _button("Campaign" if resume >= 0 else "Play", open_lobby)
 	if first == null:
 		first = play
-	_button("Basic training", start_training).name = "Training"
+	var train := _button("Training", start_training)
+	train.name = "Training"
+	if resume < 0:
+		train.text = "Training (new? start here)"
 	_button("Co-op", func() -> void: get_tree().change_scene_to_file(CoopLobby.SCENE))
 	_scoreboard_button = _button("Scoreboard", open_scoreboard)
 	_scoreboard_button.name = "ScoreboardButton"
@@ -77,6 +76,10 @@ func _ready() -> void:
 	_button("Quit", ask_quit).name = "Quit"
 
 	_settings = SettingsPanel.new()
+	_settings.allow_reset = true
+	_settings.progress_reset.connect(func() -> void:
+		# Continue and the scoreboard change: build the menu again.
+		get_tree().change_scene_to_file.call_deferred(Lobby.MENU_SCENE))
 	_settings.visible = false
 	_settings.closed.connect(_on_settings_closed)
 	column.add_child(_settings)
@@ -215,29 +218,17 @@ func _on_settings_closed() -> void:
 	_settings_button.grab_focus()
 
 
-## The first Play on a fresh profile offers basic training once.
-func play_pressed() -> void:
-	if continue_index() < 0 and not Story.seen(Mission.TRAINING_KEY) and not Story.seen(TRAINING_OFFERED):
-		Story.mark_seen(TRAINING_OFFERED)
-		var box := ConfirmBox.ask(self, "New to Grey Zone?\nBasic training teaches the controls in about ten minutes, with nobody shooting back.",
-				"Basic training", start_training, "Skip to the campaign")
-		box.name = "TrainingOffer"
-		box.answered.connect(func(yes: bool) -> void:
-			if not yes:
-				open_lobby())
-		return
-	open_lobby()
-
-
-func start_training() -> void:
-	LoadingScreen.go_training(get_tree())
-
-
 func open_lobby() -> void:
 	get_tree().change_scene_to_file(LOBBY_SCENE)
+
+
+## Training: the controls step by step on the training ground, solo and unscored.
+func start_training() -> void:
+	LoadingScreen.go_training(get_tree())
 
 
 ## Straight into a mission, skipping the lobby (tests).
 func start_game(mission_id := 0) -> void:
 	Mission.selected = mission_id
+	Main.training = false
 	get_tree().change_scene_to_file(GAME_SCENE)

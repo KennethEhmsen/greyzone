@@ -172,6 +172,7 @@ func _begin(mission_index: int, difficulty: int, game_seed: int) -> void:
 	Coop.mission_index = mission_index
 	Coop.difficulty = difficulty
 	Coop.game_seed = game_seed
+	Main.training = false
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 

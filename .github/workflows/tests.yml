@@ -1,5 +1,7 @@
-# Runs every headless test (tests/*_test.gd) on each pull request and on pushes
-# to main. Results show as a check on the PR; full logs are attached to the run.
+# Runs every headless test suite (tests/*_test.gd) on each pull request and
+# on every push to main. A suite fails the run when it exits non-zero; the
+# summary lists each suite's time and its FAIL lines.
+# Run by hand too: Actions > Tests > Run workflow.
 name: Tests
 
 on:
@@ -8,17 +10,17 @@ on:
     branches: [main]
   workflow_dispatch:
 
+env:
+  GODOT_VERSION: "4.8"
+
 concurrency:
   group: tests-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  GODOT_VERSION: "4.8"
-
 jobs:
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -28,29 +30,53 @@ jobs:
         with:
           workspaces: rust
 
-      - name: Build the Rust extension
+      - name: Build the Rust extension (debug, as the editor binary loads)
         working-directory: rust
         run: cargo build
 
+      - name: Rust unit tests
+        working-directory: rust
+        run: cargo test
+
       - name: Download Godot
         run: |
-          v="${GODOT_VERSION}"
-          curl -fsSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${v}-stable/Godot_v${v}-stable_linux.x86_64.zip"
-          unzip -q godot.zip -d "$RUNNER_TEMP/godot"
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          curl -sSL -o godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q godot.zip -d godot-bin
           rm godot.zip
-          ln -s "$RUNNER_TEMP/godot/Godot_v${v}-stable_linux.x86_64" "$RUNNER_TEMP/godot/godot"
-          echo "$RUNNER_TEMP/godot" >> "$GITHUB_PATH"
+          echo "GODOT=$PWD/godot-bin/Godot_v${GODOT_VERSION}-stable_linux.x86_64" >> "$GITHUB_ENV"
 
       - name: Import the project
-        run: timeout 900 godot --headless --path . --import 2>&1 | tail -20 || true
+        run: |
+          # The first import can exit non-zero while class names register; a
+          # second pass settles it.
+          "$GODOT" --headless --path . --import > import.log 2>&1 || true
+          "$GODOT" --headless --path . --import >> import.log 2>&1 || true
+          if grep -E "SCRIPT ERROR|Parse Error" import.log; then exit 1; fi
 
-      - name: Run the tests
-        run: JOBS=2 tools/run_tests.sh
-
-      - name: Keep the logs
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-logs
-          path: test-logs/
-          retention-days: 14
+      - name: Run the test suites
+        run: |
+          failed=()
+          echo "| Suite | Result | Time |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          for t in tests/*_test.gd; do
+            start=$(date +%s)
+            set +e
+            timeout 1200 "$GODOT" --headless --path . -s "$t" > out.log 2>&1
+            rc=$?
+            set -e
+            secs=$(( $(date +%s) - start ))
+            if [ $rc -eq 0 ]; then
+              echo "::group::PASS $t (${secs}s)"; cat out.log; echo "::endgroup::"
+              echo "| $t | pass | ${secs}s |" >> "$GITHUB_STEP_SUMMARY"
+            else
+              failed+=("$t")
+              echo "::group::FAIL $t (exit $rc, ${secs}s)"; cat out.log; echo "::endgroup::"
+              grep -E "^FAIL|SCRIPT ERROR" out.log | head -20 | while read -r line; do echo "::error title=$t::$line"; done
+              echo "| $t | **FAIL** (exit $rc) | ${secs}s |" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+          if [ ${#failed[@]} -gt 0 ]; then
+            echo "Failed suites: ${failed[*]}"
+            exit 1
+          fi

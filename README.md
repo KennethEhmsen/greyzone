@@ -21,6 +21,39 @@ If you skip step 2, the game still runs, using the GDScript ballistics. Godot
 will print "GDExtension dynamic library not found" in the Output panel; that's
 expected until you build the Rust library.
 
+## Training
+
+**Training** in the main menu (marked "new? start here" on a fresh profile)
+is a quiet run through the controls on its own training ground, 16 steps,
+with your own key names in every prompt: walk, sprint, vault the low wall,
+crouch, go prone, three steel plates at 25 m, an aimed hit at 100 m, reload,
+the sniper rifle at 250 m, binoculars (find the red flag), a grenade over the
+sandbags, the launcher on a car hulk, a bandage, an FPV drone into the far
+car, a roofless shoot house, then the map and back to the start. Solo, no
+enemies or civilians, and nothing is scored or saved. Map
+`scripts/maps/specs/m00_training_ground.gd`, course
+`scripts/missions/m00_training.gd`, targets `scripts/props/practice_target.gd`
+(plates fall and stand up again; car hulks burn), entry `Campaign.TRAINING`.
+
+## Accessibility
+
+**Settings > Accessibility:**
+- **Colour-blind filter:** Protanopia, Deuteranopia or Tritanopia, with a
+  strength slider. It "daltonizes" the whole screen, menus included (moves
+  the colours you can't tell apart into ones you can): `scripts/color_filter.gd`,
+  `assets/shaders/color_filter.gdshader`.
+- **Subtitle size:** Small, Normal, Large or Extra large for the radio text.
+- **Menu and HUD size:** 0.8 to 1.5 (applies when you let go of the slider).
+- **Toggle aim / sprint / crouch:** press once instead of holding. Toggle sprint
+  stops when you stop running forward; jumping or going prone ends a crouch.
+- **Controller aim assist** (on by default): the right-stick look slows down
+  while your sights are over an enemy, and while aiming it eases the view a
+  little towards him. Mouse aim is never touched.
+
+**Settings > Reset progress...** (main menu only) asks first, then wipes your
+scores, the scoreboard, unlocked missions and the story cards you've seen.
+Settings, controls, kit and your soldier stay.
+
 ## Controls
 
 These are the defaults. **Settings > Controls** lets you rebind every action
@@ -153,24 +186,6 @@ are run by the host and shared, and so are radio lines, mission messages and
 objective counters. Objectives check every player: one of you reaching a
 place is enough, but "fall back" and "cross the river" need everybody. A Steam
 lobby (GodotSteam) can replace the IP address later.
-
-## Basic training
-
-Menu > **Basic training** (the first Play on a fresh profile offers it once) opens a training ground behind the lines
-(`scripts/maps/specs/m00_training_ground.gd`, mission `scripts/missions/m00_training.gd`). Sixteen steps, one at a time, each
-naming your own key: walk, sprint, vault the low wall, crouch, prone, three plates at 25 m, an aimed hit at 100 m, reload,
-the sniper rifle at 250 m, binoculars (find the red flag), a grenade over the sandbags, the launcher on a car hulk, a
-bandage, an FPV drone into the far car, a roofless shoot house, then the map and back to the start. Nobody shoots back,
-there's no squad and no score; the results screen then offers Mission 1. Targets are `PracticeTarget` props
-(`scripts/props/practice_target.gd`). It lives outside the campaign: `Campaign.TRAINING`, `Mission.training`.
-
-## Accessibility
-
-Settings > **Accessibility**: subtitle size (Small to Very large, with an outline), a colour-blind filter (protanopia,
-deuteranopia, tritanopia: a daltonisation pass over the whole window, `scripts/colour_filter.gd`), menu and HUD size
-(0.8 to 1.5), toggle instead of hold for aim, crouch and sprint, and controller aim assist (the stick slows over an
-enemy and eases towards him while aiming; never with the mouse). Settings > **Reset campaign progress** wipes scores,
-unlocks and seen story cards after asking.
 
 ## Mission 1: Tree Line
 
@@ -385,8 +400,6 @@ tests/coop_test.gd      co-op test: hosts and starts a second game that joins
 tests/city_missions_test.gd  city Missions 7, 8, 10, 11, 12
 tests/rail_test.gd      rail junction map, Missions 17 to 20
 tests/mountain_test.gd  the five mountain maps (tunnels, stairs, bridge), Missions 21 to 25
-tests/training_test.gd  basic training: the ground, every step, the menu offer
-tests/access_test.gd    accessibility options, toggles, filter, aim assist
 tests/city_test.gd      Mission 9 (Tower Block): the city, stairs, navigation, spawns, objectives
 ```
 
@@ -592,14 +605,6 @@ Keep the GitHub repository private: the Soundza, Blake, Steelfront and PYROLUX l
 
 ## Test
 
-All of them, two at a time, with a summary (GitHub runs this on every pull request, `.github/workflows/tests.yml`):
-
-```
-tools/run_tests.sh                 # or: JOBS=3 tools/run_tests.sh, tools/run_tests.sh city_test score_test
-```
-
-One at a time:
-
 ```
 godot --headless --path . -s tests/smoke_test.gd     # 26 gameplay checks
 godot --headless --path . -s tests/mission_test.gd   # 10 menu, settings and mission checks
@@ -638,7 +643,16 @@ godot --headless --path . -s tests/frontend_test.gd   # 36 splash, warnings, fir
 godot --headless --path . -s tests/legal_test.gd      # 28 notices, licences page, export preset, About and crash-log checks
 godot --headless --path . -s tests/story_test.gd      # 28 prologue, act intro, debrief, ending, credits roll and Extras checks
 godot --headless --path . -s tests/night_test.gd      # 14 night lighting and night vision goggle checks
+godot --headless --path . -s tests/training_test.gd   # Training: the ground, every step, results, nothing saved
+godot --headless --path . -s tests/accessibility_test.gd # colour filter, subtitle size, toggle aim/sprint, aim assist, reset progress
 ```
+
+**All at once, locally:** `tools/run_tests.sh` (two at a time, with a summary; `JOBS=3`, or name suites:
+`tools/run_tests.sh city_test score_test`).
+
+**CI:** `.github/workflows/tests.yml` runs `cargo test` and every
+`tests/*_test.gd` suite on Linux for each pull request and each push to main.
+The run's summary lists every suite with its time; a failing suite fails the run.
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
 drone flight and detonation, navigation, cover seeking, bullet travel time, suppression, call-outs, flanking, ballistics (and that the
@@ -719,10 +733,10 @@ pull requests. Phases:
   screen after a win (S5), and after Mission 20 the ending cards, rolling credits and a "Campaign complete" screen with your totals (S6). Each plays
   once (`user://story.cfg`); Extras in the menu replays them. Card player: `scripts/story_cards.gd`, texts: `scripts/story.gd`. Still to do: the
   lobby briefing map (S4) and the voices (S7, after the text is approved)
-- [x] Phase 4, tutorial and accessibility: Basic training (16 steps on its own training ground), Settings > Accessibility
-  (subtitle size, colour-blind filter, UI size, toggle aim/crouch/sprint, controller aim assist), Reset campaign progress,
-  and all tests on every PR (`tools/run_tests.sh`, `.github/workflows/tests.yml`)
-- [ ] Editor warnings on Kenneth's PC: the forest pack's materials ask for `res://textures/...` but the folder is `res://Textures/` (Plant JelloBush, Plant1, Bark1, Grassy Vegetation1: breaks on case-sensitive platforms), and a nested `project.godot` in `Blake- The adventurer` (Godot ignores that folder). Fix the paths and tidy the folder
+- [x] Phase 4, tutorial and accessibility: **Training** in the main menu, and **Settings > Accessibility** (colour-blind filter,
+  subtitle size, toggle aim and sprint, controller aim assist); plus **Settings > Reset progress** and CI for the test suites
+- [x] Editor warnings on Kenneth's PC: no `res://textures/` paths are left in the project; the nested `project.godot` in
+  `Blake- The adventurer` (a local folder, not in git) was replaced with a `.gdignore`, so Godot still skips the folder without warning
 - [ ] Phase 5, Kenneth's play-test (P1 to P5), then visual pass (V) and Steam (C)
 
 Setting rules: fictional places, units and factions only, and no real people.
