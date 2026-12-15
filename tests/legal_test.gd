@@ -121,6 +121,8 @@ func _run() -> void:
 	_check(terms != null and "END-USER LICENCE" in terms.text and "does not collect" in terms.text,
 		"with the licence terms and the privacy note")
 	_check(terms != null and ProjectSettings.globalize_path("user://") in terms.text, "which says where your saves are")
+	_check(terms != null and "governed by Danish law" in terms.text and "mandatory laws of the country where you live" in terms.text,
+		"under Danish law, keeping consumers' own rights")
 	sp._on_back()
 	_check(not sp.is_about_open() and sp.visible, "Back returns to the settings")
 	sp.queue_free()

@@ -1,7 +1,7 @@
 class_name AboutPanel
 extends VBoxContainer
 ## Settings > About: the version, the end-user licence terms and the privacy
-## note. Kenneth approves this text before any release (plan task L3).
+## note. Kenneth approved this text on 15 Dec 2026, with Danish law (plan task L3).
 
 const TERMS := """END-USER LICENCE
 
@@ -15,7 +15,9 @@ const TERMS := """END-USER LICENCE
 
 5. These terms end if you break them. You then have to delete the game.
 
-6. Grey Zone is a work of fiction. All places, units, factions and people in it are made up; any likeness to real ones is unintended."""
+6. Grey Zone is a work of fiction. All places, units, factions and people in it are made up; any likeness to real ones is unintended.
+
+7. These terms are governed by Danish law, and disputes go to the Danish courts. If you are a consumer, you keep the protection of the mandatory laws of the country where you live, and you may also bring a claim there."""
 
 const PRIVACY := """PRIVACY
 

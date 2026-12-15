@@ -725,14 +725,14 @@ pull requests. Phases:
 - [x] **Phase 2, legal (L1 to L5; L6, keeping receipts, is Kenneth's):** `THIRD_PARTY_NOTICES.txt` lists every pack, author, licence and folder
   (full MIT texts where the licence asks for them) and ships inside the game and beside the .exe. Credits > Licences shows it, then the Godot
   Engine's licence and its built-in libraries. Settings > About has the version, a short end-user licence and the privacy note
-  (`scripts/about_panel.gd`; **draft until Kenneth approves it**). Export presets leave out `addons/godot_ai`. The game writes log files, and
+  (`scripts/about_panel.gd`; approved by Kenneth on 15 Dec, under Danish law). Export presets leave out `addons/godot_ai`. The game writes log files, and
   after a run that didn't close properly (exported builds only) the menu says so once, with the log folder (`scripts/crash_guard.gd`).
   `tests/legal_test.gd` fails if an addon or asset folder is missing from the notices
-- [ ] **Phase 3, story frame:** the story is drafted in `docs/story.md` (S1, **waiting for Kenneth's OK**). Built from it: a 5-card prologue before
+- [ ] **Phase 3, story frame:** the story is drafted in `docs/story.md` (S1, approved by Kenneth on 15 Dec). Built from it: a 5-card prologue before
   Mission 1 (S2), an intro card with a drawn map of the front (`scripts/front_map.gd`) when each act starts (S3), a debrief line on the results
   screen after a win (S5), and after Mission 20 the ending cards, rolling credits and a "Campaign complete" screen with your totals (S6). Each plays
   once (`user://story.cfg`); Extras in the menu replays them. Card player: `scripts/story_cards.gd`, texts: `scripts/story.gd`. Still to do: the
-  lobby briefing map (S4) and the voices (S7, after the text is approved)
+  lobby briefing map (S4) and the voices (S7)
 - [x] Phase 4, tutorial and accessibility: **Training** in the main menu, and **Settings > Accessibility** (colour-blind filter,
   subtitle size, toggle aim and sprint, controller aim assist); plus **Settings > Reset progress** and CI for the test suites
 - [x] Editor warnings on Kenneth's PC: no `res://textures/` paths are left in the project; the nested `project.godot` in
