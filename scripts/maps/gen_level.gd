@@ -178,22 +178,25 @@ func _tile_mesh(tile: Vector2i) -> NavigationMesh:
 ## Adds `node`'s colliders to `source`. Each parse starts its own data,
 ## relative to the node it starts from, so it's parsed apart and moved into
 ## place (parsing into `source` directly would keep only the last node).
+## The parsed data is appended as it is: add_faces() would turn every
+## triangle over, which left the tops of boxes thicker than the climb height
+## (tunnel floors, platforms) unwalkable.
 func _add_parsed(probe: NavigationMesh, source: NavigationMeshSourceGeometryData3D, node: Node) -> void:
 	var part := NavigationMeshSourceGeometryData3D.new()
 	NavigationServer3D.parse_source_geometry_data(probe, part, node)
 	if not part.has_data():
 		return
 	var v := part.get_vertices()
-	var idx := part.get_indices()
-	var faces := PackedVector3Array()
-	faces.resize(idx.size())
-	for i in idx.size():
-		var k := idx[i] * 3
-		faces[i] = Vector3(v[k], v[k + 1], v[k + 2])
 	var xf := Transform3D.IDENTITY
 	if node is Node3D:
 		xf = global_transform.affine_inverse() * (node as Node3D).global_transform
-	source.add_faces(faces, xf)
+	if not xf.is_equal_approx(Transform3D.IDENTITY):
+		for k in range(0, v.size(), 3):
+			var p := xf * Vector3(v[k], v[k + 1], v[k + 2])
+			v[k] = p.x
+			v[k + 1] = p.y
+			v[k + 2] = p.z
+	source.append_arrays(v, part.get_indices())
 
 
 ## The props' colliders (near `area`, or all when it's empty) plus the

@@ -1,0 +1,410 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/gen_level.gd" id="1_bs0ny"]
+[ext_resource type="Shader" path="res://assets/shaders/sky.gdshader" id="2_d5nid"]
+[ext_resource type="Terrain3DMaterial" path="res://terrain/terrain_material.tres" id="3_smw51"]
+[ext_resource type="Terrain3DAssets" path="res://terrain/terrain_assets.tres" id="4_uiqpp"]
+[ext_resource type="Script" path="res://scripts/city/city_building.gd" id="5_egxs2"]
+[ext_resource type="PackedScene" path="res://scenes/props/house.tscn" id="6_eqwpo"]
+[ext_resource type="Script" path="res://scripts/props/house.gd" id="7_y2f4a"]
+[ext_resource type="PackedScene" path="res://scenes/props/sandbag_wall.tscn" id="8_1bq06"]
+[ext_resource type="PackedScene" path="res://scenes/props/wreck.tscn" id="9_8rjyw"]
+[ext_resource type="PackedScene" path="res://scenes/props/tank_wreck.tscn" id="10_0clf3"]
+[ext_resource type="Script" path="res://scripts/props/tank_wreck.gd" id="11_fgo2p"]
+[ext_resource type="PackedScene" path="res://scenes/props/ammo_crate.tscn" id="12_xe1a3"]
+[ext_resource type="Script" path="res://scripts/props/ammo_crate.gd" id="13_gligx"]
+[ext_resource type="PackedScene" path="res://scenes/props/fence.tscn" id="14_mbbcc"]
+[ext_resource type="PackedScene" path="res://scenes/props/trench_segment.tscn" id="15_h6v8v"]
+[ext_resource type="Script" path="res://scripts/props/trench_segment.gd" id="16_32dyp"]
+[ext_resource type="Script" path="res://scripts/maps/gen_woods.gd" id="17_yqjys"]
+[ext_resource type="Script" path="res://scripts/props/grass_field.gd" id="18_v2sqo"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_uv3sl"]
+shader = ExtResource("2_d5nid")
+shader_parameter/zenith_color = null
+shader_parameter/horizon_color = null
+shader_parameter/ground_color = null
+shader_parameter/sun_size = null
+shader_parameter/sun_glow = null
+shader_parameter/cloud_coverage = null
+shader_parameter/cloud_softness = null
+shader_parameter/cloud_lit = null
+shader_parameter/cloud_shade = null
+shader_parameter/cloud_scale = null
+shader_parameter/wind = null
+
+[sub_resource type="Sky" id="Sky_jn58m"]
+sky_material = SubResource("ShaderMaterial_uv3sl")
+process_mode = 2
+radiance_size = 2
+
+[sub_resource type="Environment" id="Environment_7d6kf"]
+background_mode = 2
+sky = SubResource("Sky_jn58m")
+ambient_light_source = 3
+ambient_light_energy = 0.8
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.4
+glow_bloom = 0.04
+glow_hdr_threshold = 1.2
+fog_enabled = true
+fog_light_color = Color(0.68, 0.74, 0.8, 1)
+fog_sun_scatter = 0.25
+fog_density = 0.0016
+fog_aerial_perspective = 0.55
+fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.08
+
+[node name="M21ValleyTown" type="Node3D" unique_id=946845733]
+script = ExtResource("1_bs0ny")
+spec_id = "m21_valley_town"
+player_start = Vector3(29.098316, 0.6233939, 40)
+map_area = Rect2(-330, -560, 660, 660)
+aid_post = Vector3(37.098316, 0.098419495, 52)
+home_rect = Rect2(4.098316, 30, 50, 22)
+nav_cell = 0.5
+nav_dir = "res://terrain/maps/m21_valley_town"
+nav_bounds = AABB(-256, -10, -540, 512, 80, 640)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=184455938]
+environment = SubResource("Environment_7d6kf")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1937405727]
+transform = Transform3D(0.76604444, 0.3213938, -0.55667037, 0, 0.8660254, 0.5, 0.6427876, -0.38302222, 0.66341394, 0, 0, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.25
+light_angular_distance = 0.5
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 200.0
+
+[node name="Ground" type="Node3D" parent="." unique_id=1982448787]
+
+[node name="Terrain3D" type="Terrain3D" parent="Ground" unique_id=774486299]
+data_directory = "res://terrain/maps/m21_valley_town"
+material = ExtResource("3_smw51")
+assets = ExtResource("4_uiqpp")
+collision_mode = 3
+displacement_sharpness = 0.5
+
+[node name="Town" type="Node3D" parent="." unique_id=564193779]
+metadata/container = true
+
+[node name="TownHall" type="Node3D" parent="Town" unique_id=1515892901]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -258)
+script = ExtResource("5_egxs2")
+floors = 4
+style = 1
+damage = 0.15
+seed = 211
+
+[node name="Hotel" type="Node3D" parent="Town" unique_id=1160461559]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -40, 0, -224)
+script = ExtResource("5_egxs2")
+width = 20.0
+style = 2
+damage = 0.2
+seed = 212
+
+[node name="Flats" type="Node3D" parent="Town" unique_id=1047421725]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 40, 0, -224)
+script = ExtResource("5_egxs2")
+width = 20.0
+floors = 4
+damage = 0.25
+seed = 213
+
+[node name="School" type="Node3D" parent="Town" unique_id=49423073]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -178)
+script = ExtResource("5_egxs2")
+floors = 2
+style = 1
+damage = 0.1
+seed = 214
+
+[node name="Shops" type="Node3D" parent="Town" unique_id=2028359539]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0, -178)
+script = ExtResource("5_egxs2")
+width = 18.0
+depth = 10.0
+floors = 3
+style = 2
+damage = 0.3
+seed = 215
+
+[node name="House" type="Node3D" parent="Town" unique_id=662855707 instance=ExtResource("6_eqwpo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -290)
+script = ExtResource("7_y2f4a")
+width = 7.9345145
+depth = 6.8401046
+
+[node name="House2" type="Node3D" parent="Town" unique_id=1768124573 instance=ExtResource("6_eqwpo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -290)
+script = ExtResource("7_y2f4a")
+width = 7.785386
+depth = 6.011259
+walls = 1
+
+[node name="House3" type="Node3D" parent="Town" unique_id=1642725502 instance=ExtResource("6_eqwpo")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -62, 0, -276)
+script = ExtResource("7_y2f4a")
+width = 8.956756
+depth = 6.5167933
+damaged = true
+
+[node name="House4" type="Node3D" parent="Town" unique_id=448930450 instance=ExtResource("6_eqwpo")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 62, 0, -272)
+script = ExtResource("7_y2f4a")
+width = 7.2290454
+depth = 7.8634214
+damaged = true
+walls = 1
+
+[node name="House5" type="Node3D" parent="Town" unique_id=1621197409 instance=ExtResource("6_eqwpo")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -66, 0, -200)
+script = ExtResource("7_y2f4a")
+width = 9.052193
+depth = 7.08857
+
+[node name="House6" type="Node3D" parent="Town" unique_id=1476755779 instance=ExtResource("6_eqwpo")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 66, 0, -246)
+script = ExtResource("7_y2f4a")
+width = 7.2031994
+depth = 6.372754
+damaged = true
+walls = 1
+
+[node name="House7" type="Node3D" parent="Town" unique_id=241700054 instance=ExtResource("6_eqwpo")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -24, 0, -152)
+script = ExtResource("7_y2f4a")
+width = 9.689239
+depth = 6.495968
+
+[node name="House8" type="Node3D" parent="Town" unique_id=1518641840 instance=ExtResource("6_eqwpo")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 26, 0, -150)
+script = ExtResource("7_y2f4a")
+width = 7.964465
+depth = 7.020214
+damaged = true
+walls = 1
+
+[node name="House9" type="Node3D" parent="Town" unique_id=1534432173 instance=ExtResource("6_eqwpo")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -62, 0, -152)
+script = ExtResource("7_y2f4a")
+width = 8.139332
+depth = 6.7276077
+
+[node name="House10" type="Node3D" parent="Town" unique_id=673160846 instance=ExtResource("6_eqwpo")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 64, 0, -152)
+script = ExtResource("7_y2f4a")
+width = 8.652056
+depth = 6.9329805
+damaged = true
+walls = 1
+
+[node name="House11" type="Node3D" parent="Town" unique_id=949116068 instance=ExtResource("6_eqwpo")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -70, 0, -236)
+script = ExtResource("7_y2f4a")
+width = 7.7484636
+depth = 7.0734444
+damaged = true
+
+[node name="SandbagWall" type="Node3D" parent="Town" unique_id=7366499 instance=ExtResource("8_1bq06")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -238)
+
+[node name="SandbagWall2" type="Node3D" parent="Town" unique_id=477156168 instance=ExtResource("8_1bq06")]
+transform = Transform3D(0.9800666, 0, 0.19866933, 0, 1, 0, -0.19866933, 0, 0.9800666, 8, 0, -240)
+
+[node name="Wreck" type="Node3D" parent="Town" unique_id=1028613370 instance=ExtResource("9_8rjyw")]
+transform = Transform3D(0.9553365, 0, 0.29552022, 0, 1, 0, -0.29552022, 0, 0.9553365, 7.740242, 0, -200)
+
+[node name="Wreck2" type="Node3D" parent="Town" unique_id=690617658 instance=ExtResource("9_8rjyw")]
+transform = Transform3D(-0.58850116, 0, 0.80849636, 0, 1, 0, -0.80849636, 0, -0.58850116, 12, 0, -214)
+
+[node name="TankWreck" type="Node3D" parent="Town" unique_id=521552829 instance=ExtResource("10_0clf3")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, -16.720154, -0.22775923, -320)
+script = ExtResource("11_fgo2p")
+
+[node name="AmmoCrate" type="Node3D" parent="Town" unique_id=543416716 instance=ExtResource("12_xe1a3")]
+transform = Transform3D(0.36839142, 0, 0.92967075, 0, 1, 0, -0.92967075, 0, 0.36839142, 4.5042076, 0, -213.12881)
+script = ExtResource("13_gligx")
+
+[node name="AmmoCrate2" type="Node3D" parent="Town" unique_id=1849926246 instance=ExtResource("12_xe1a3")]
+transform = Transform3D(-0.0145863965, 0, -0.9998936, 0, 1, 0, 0.9998936, 0, -0.0145863965, 8.346239, 0, -212.3207)
+script = ExtResource("13_gligx")
+
+[node name="AmmoCrate3" type="Node3D" parent="Town" unique_id=1414730869 instance=ExtResource("12_xe1a3")]
+transform = Transform3D(0.14508013, 0, 0.98941994, 0, 1, 0, -0.98941994, 0, 0.14508013, -7.270873, 0, -222.25658)
+script = ExtResource("13_gligx")
+
+[node name="AmmoCrate4" type="Node3D" parent="Town" unique_id=1700571600 instance=ExtResource("12_xe1a3")]
+transform = Transform3D(-0.8564883, 0, 0.5161665, 0, 1, 0, -0.5161665, 0, -0.8564883, -1.6143513, 0, -216.73357)
+script = ExtResource("13_gligx")
+
+[node name="AmmoCrate5" type="Node3D" parent="Town" unique_id=939012661 instance=ExtResource("12_xe1a3")]
+transform = Transform3D(0.40462226, 0, 0.9144839, 0, 1, 0, -0.9144839, 0, 0.40462226, 7.9692287, 0, -236.17053)
+script = ExtResource("13_gligx")
+
+[node name="AmmoCrate6" type="Node3D" parent="Town" unique_id=1052037876 instance=ExtResource("12_xe1a3")]
+transform = Transform3D(0.046515375, 0, -0.9989176, 0, 1, 0, 0.9989176, 0, 0.046515375, -13.323347, 0, -229.00172)
+script = ExtResource("13_gligx")
+
+[node name="Fence" type="Node3D" parent="Town" unique_id=11138540 instance=ExtResource("14_mbbcc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -80, 0, -140)
+
+[node name="Fence2" type="Node3D" parent="Town" unique_id=1782658453 instance=ExtResource("14_mbbcc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0, -140)
+
+[node name="Fence3" type="Node3D" parent="Town" unique_id=1610331103 instance=ExtResource("14_mbbcc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -140)
+
+[node name="Fence4" type="Node3D" parent="Town" unique_id=927718816 instance=ExtResource("14_mbbcc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50, 0, -140)
+
+[node name="Fence5" type="Node3D" parent="Town" unique_id=959735960 instance=ExtResource("14_mbbcc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40, 0, -140)
+
+[node name="Fence6" type="Node3D" parent="Town" unique_id=1039833202 instance=ExtResource("14_mbbcc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, -140)
+
+[node name="Fence7" type="Node3D" parent="Town" unique_id=1424060016 instance=ExtResource("14_mbbcc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, -140)
+
+[node name="Fence8" type="Node3D" parent="Town" unique_id=1313598861 instance=ExtResource("14_mbbcc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0, -140)
+
+[node name="Fence9" type="Node3D" parent="Town" unique_id=2146327647 instance=ExtResource("14_mbbcc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 50, 0, -140)
+
+[node name="Fence10" type="Node3D" parent="Town" unique_id=1155602901 instance=ExtResource("14_mbbcc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -140)
+
+[node name="Fence11" type="Node3D" parent="Town" unique_id=104485257 instance=ExtResource("14_mbbcc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70, 0, -140)
+
+[node name="Fence12" type="Node3D" parent="Town" unique_id=1036565984 instance=ExtResource("14_mbbcc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80, 0, -140)
+
+[node name="Posts" type="Node3D" parent="." unique_id=1320035243]
+metadata/container = true
+
+[node name="SandbagWall" type="Node3D" parent="Posts" unique_id=1414993891 instance=ExtResource("8_1bq06")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -183, 12.125581, -200)
+
+[node name="SandbagWall2" type="Node3D" parent="Posts" unique_id=374908948 instance=ExtResource("8_1bq06")]
+transform = Transform3D(0.49999997, 0, 0.86602545, 0, 1, 0, -0.86602545, 0, 0.49999997, -185, 12.125581, -195)
+
+[node name="AmmoCrate" type="Node3D" parent="Posts" unique_id=1375383376 instance=ExtResource("12_xe1a3")]
+transform = Transform3D(0.921061, 0, 0.38941833, 0, 1, 0, -0.38941833, 0, 0.921061, -191, 12.125581, -203)
+script = ExtResource("13_gligx")
+
+[node name="SandbagWall3" type="Node3D" parent="Posts" unique_id=643852847 instance=ExtResource("8_1bq06")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 181, 11.260435, -262)
+
+[node name="SandbagWall4" type="Node3D" parent="Posts" unique_id=2075665916 instance=ExtResource("8_1bq06")]
+transform = Transform3D(0.49999997, 0, -0.86602545, 0, 1, 0, 0.86602545, 0, 0.49999997, 183, 11.260435, -257)
+
+[node name="AmmoCrate2" type="Node3D" parent="Posts" unique_id=612974315 instance=ExtResource("12_xe1a3")]
+transform = Transform3D(0.4535961, 0, 0.8912074, 0, 1, 0, -0.8912074, 0, 0.4535961, 189, 11.260435, -265)
+script = ExtResource("13_gligx")
+
+[node name="North" type="Node3D" parent="." unique_id=196085336]
+metadata/container = true
+
+[node name="SandbagWall" type="Node3D" parent="North" unique_id=1003267117 instance=ExtResource("8_1bq06")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, -0.29442888, -464)
+
+[node name="SandbagWall2" type="Node3D" parent="North" unique_id=1646498812 instance=ExtResource("8_1bq06")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38, -0.29442888, -464)
+
+[node name="Wreck" type="Node3D" parent="North" unique_id=1453089537 instance=ExtResource("9_8rjyw")]
+transform = Transform3D(0.16996716, 0, 0.98544973, 0, 1, 0, -0.98544973, 0, 0.16996716, -15.991483, 0.09800082, -380)
+
+[node name="OurLine" type="Node3D" parent="." unique_id=586488893]
+metadata/container = true
+
+[node name="TrenchSegment" type="Node3D" parent="OurLine" unique_id=196040033 instance=ExtResource("15_h6v8v")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.098316, -0.4682897, 32)
+script = ExtResource("16_32dyp")
+
+[node name="TrenchSegment2" type="Node3D" parent="OurLine" unique_id=2138690807 instance=ExtResource("15_h6v8v")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.098316, 0.48628372, 32)
+script = ExtResource("16_32dyp")
+
+[node name="Wreck" type="Node3D" parent="OurLine" unique_id=914488041 instance=ExtResource("9_8rjyw")]
+transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, 41.098316, 0.12956972, 12)
+
+[node name="Markers" type="Node3D" parent="." unique_id=2013552842]
+
+[node name="OPWest1" type="Marker3D" parent="Markers" unique_id=829083474]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 12.225581, -202)
+
+[node name="OPWest2" type="Marker3D" parent="Markers" unique_id=1821273903]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -185, 12.225581, -198)
+
+[node name="OPWestSniper" type="Marker3D" parent="Markers" unique_id=152797623]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -188, 12.225581, -197)
+
+[node name="OPEast1" type="Marker3D" parent="Markers" unique_id=1247627714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 188, 11.3604355, -264)
+
+[node name="OPEast2" type="Marker3D" parent="Markers" unique_id=1340431055]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 183, 11.3604355, -260)
+
+[node name="OPEastMG" type="Marker3D" parent="Markers" unique_id=852045194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 185, 11.3604355, -259)
+
+[node name="Square" type="Marker3D" parent="Markers" unique_id=1482454141]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -225)
+
+[node name="Mortars" type="Marker3D" parent="Markers" unique_id=1286239755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, -0.19442888, -470)
+
+[node name="Patrol1" type="Marker3D" parent="Markers" unique_id=1477229299]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.720154, 0.0957847, -130)
+
+[node name="Patrol2" type="Marker3D" parent="Markers" unique_id=1527599446]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.988176, 0.1, -300)
+
+[node name="Street1" type="Marker3D" parent="Markers" unique_id=715596470]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.1, -168)
+
+[node name="Street2" type="Marker3D" parent="Markers" unique_id=351609549]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.1, -284)
+
+[node name="Street3" type="Marker3D" parent="Markers" unique_id=122694422]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0.1, -246)
+
+[node name="Street4" type="Marker3D" parent="Markers" unique_id=1765551551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0.1, -206)
+
+[node name="CounterFrom" type="Marker3D" parent="Markers" unique_id=1610549058]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.641426, 0.08620658, -430)
+
+[node name="Civ1" type="Marker3D" parent="Markers" unique_id=1779158272]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0.1, -200)
+
+[node name="Civ2" type="Marker3D" parent="Markers" unique_id=1827391604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0.1, -262)
+
+[node name="Civ3" type="Marker3D" parent="Markers" unique_id=846088662]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58, 0.1, -176)
+
+[node name="Woods" type="Node3D" parent="." unique_id=1863384164]
+script = ExtResource("17_yqjys")
+spec_id = "m21_valley_town"
+copse_trees = 0
+forest_trees = 0
+
+[node name="Grass" type="Node3D" parent="." unique_id=401339477]
+script = ExtResource("18_v2sqo")
+area = Rect2(-200, -520, 400, 620)

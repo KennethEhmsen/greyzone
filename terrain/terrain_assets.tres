@@ -6,6 +6,10 @@
 [ext_resource type="Texture2D" path="res://assets/terrain/mud_normal_rough.png" id="4_yf4c1"]
 [ext_resource type="Texture2D" path="res://assets/terrain/earth_albedo_height.png" id="5_joagp"]
 [ext_resource type="Texture2D" path="res://assets/terrain/earth_normal_rough.png" id="6_bx0mb"]
+[ext_resource type="Texture2D" path="res://assets/terrain/rock_albedo_height.png" id="7_rock"]
+[ext_resource type="Texture2D" path="res://assets/terrain/rock_normal_rough.png" id="8_rock"]
+[ext_resource type="Texture2D" path="res://assets/terrain/snow_albedo_height.png" id="9_snow"]
+[ext_resource type="Texture2D" path="res://assets/terrain/snow_normal_rough.png" id="10_snow"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_djecn"]
 transparency = 4
@@ -50,6 +54,22 @@ normal_texture = ExtResource("6_bx0mb")
 uv_scale = 0.25
 detiling_rotation = 0.3
 
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_rock"]
+name = "Rock"
+id = 3
+albedo_texture = ExtResource("7_rock")
+normal_texture = ExtResource("8_rock")
+uv_scale = 0.12
+detiling_rotation = 0.2
+
+[sub_resource type="Terrain3DTextureAsset" id="Terrain3DTextureAsset_snow"]
+name = "Snow"
+id = 4
+albedo_texture = ExtResource("9_snow")
+normal_texture = ExtResource("10_snow")
+uv_scale = 0.2
+detiling_rotation = 0.3
+
 [resource]
 mesh_list = Array[Terrain3DMeshAsset]([SubResource("Terrain3DMeshAsset_54krh")])
-texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_nkfnt"), SubResource("Terrain3DTextureAsset_dra47"), SubResource("Terrain3DTextureAsset_l7rge")])
+texture_list = Array[Terrain3DTextureAsset]([SubResource("Terrain3DTextureAsset_nkfnt"), SubResource("Terrain3DTextureAsset_dra47"), SubResource("Terrain3DTextureAsset_l7rge"), SubResource("Terrain3DTextureAsset_rock"), SubResource("Terrain3DTextureAsset_snow")])

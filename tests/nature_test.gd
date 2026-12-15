@@ -43,7 +43,7 @@ func _run() -> void:
 	var terrain: Node = main.find_child("Terrain3D", true, false)
 	var list: Array = load("res://terrain/terrain_assets.tres").get("texture_list")
 	var grass_tex: Texture2D = list[0].get("albedo_texture") if list.size() > 0 else null
-	_check(list.size() == 3 and grass_tex != null and grass_tex.get_width() == 1024, "three photo-scanned ground textures (grass, mud, dry grass)")
+	_check(list.size() == 5 and grass_tex != null and grass_tex.get_width() == 1024, "five photo-scanned ground textures (grass, mud, dry grass, and rock and snow for the mountains)")
 	var data: Object = terrain.get("data")
 	var tints := {}
 	for x in range(-80, 81, 40):

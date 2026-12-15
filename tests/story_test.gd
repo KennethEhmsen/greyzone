@@ -36,7 +36,7 @@ func _run() -> void:
 	ScoreBoard.clear()
 
 	# Texts.
-	_check(Story.PROLOGUE.size() == 5 and Story.ACTS.size() == 4 and Story.ENDING.size() == 4, "5 prologue cards, 4 act intros, 4 ending cards")
+	_check(Story.PROLOGUE.size() == 5 and Story.ACTS.size() == 5 and Story.ENDING.size() == 4, "5 prologue cards, 5 act intros, 4 ending cards")
 	var no_debrief: Array = []
 	for m: Dictionary in Campaign.MISSIONS:
 		if Story.debrief(m["id"]) == "":
@@ -55,7 +55,7 @@ func _run() -> void:
 	var act2 := Story.cards_before(6)
 	_check(act2.size() == 1 and act2[0]["key"] == "act_2" and int(act2[0]["act"]) == 2, "Mission 7 opens Act 2 with its intro and map")
 	_check(Story.cards_before(12).size() == 1 and Story.cards_before(16).size() == 1, "Missions 13 and 17 open Acts 3 and 4")
-	_check(Story.is_final(Campaign.count() - 1) and not Story.is_final(0), "Mission 20 is the last")
+	_check(Story.is_final(Campaign.count() - 1) and not Story.is_final(0), "Mission 25 is the last")
 
 	# The card player: prologue into Mission 1.
 	StoryCards.play(self, before0, StoryCards.After.MISSION, 0, Story.keys_before(0))

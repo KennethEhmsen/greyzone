@@ -359,6 +359,7 @@ scripts/remote_soldier.gd  a team mate as seen on your screen
 tests/coop_test.gd      co-op test: hosts and starts a second game that joins
 tests/city_missions_test.gd  city Missions 7, 8, 10, 11, 12
 tests/rail_test.gd      rail junction map, Missions 17 to 20
+tests/mountain_test.gd  the five mountain maps (tunnels, stairs, bridge), Missions 21 to 25
 tests/city_test.gd      Mission 9 (Tower Block): the city, stairs, navigation, spawns, objectives
 ```
 
@@ -468,6 +469,33 @@ and keep farmland coordinates as fallbacks.
 | 18 Signal Box | m18_signal_cutting: 5 m railway cutting, road bridge, signal box on the lip, depot | close |
 | 19 Grain Elevator | m19_grain_elevator: farm village on a rise, elevator by the rail spur, open fields north | medium |
 | 20 Grey Zone | m20_junction_village: the village of Kettle, fields, the whole junction yard, hills north | big |
+| 21 Valley Town | m21_valley_town: market town on a valley floor, 250 m mountain walls, two observation posts on the slopes | big |
+| 22 The Mine | m22_mine: mine yard on a mountain shoulder, adit into two levels of tunnels joined by a decline | medium |
+| 23 Eagle's Nest | m23_mountain_base: walled radar base on a plateau 70 m up, watchtowers, road in four bends | big |
+| 24 Gorge Bridge | m24_gorge_bridge: 180 m road bridge 80 m over a gorge, cliff paths to a ford | big |
+| 25 High Town | m25_high_town: town on five terraces with retaining walls, stairs and a road up the flank, monastery on top | big |
+
+### Mountain maps (Act 5)
+
+The mountain specs extend `MountainSpec` (`scripts/maps/mountain_spec.gd`):
+`ground_shape()` is the bare mountain, then `pads` (level ground),
+`trails`/`add_path()` (roads and goat paths cut into the slope at their own
+grade) and `flights` (stone stairs, with their notch cut into the ground) are
+applied by `height()`. Steep ground is painted bare rock and the ground above
+`snow_line` snow (two new Terrain3D textures, made by
+`tools/make_terrain_textures.py`).
+
+Anything built from boxes (tunnels, stairs, retaining walls, the long
+bridge, watchtowers) comes from the spec's `structures()`, one
+`SpecStructure` node per part, built when the map loads. The mine's tunnels
+are a `TunnelNetwork` (`scripts/maps/tunnel_network.gd`): galleries,
+chambers and declines on a 1 m grid, rock walls only where an open cell
+meets rock, timber sets and work lamps; `is_hole()` cuts the ground open at
+the mouth. Spots inside tunnels go in `fixed_markers` (their own height).
+
+`godot --headless --path . -s tools/map_preview.gd -- <id> out.png` draws a
+quick top-down picture of a spec (height shading, rock, snow, structures,
+spots) without rendering, for checking a layout.
 
 `MapBuilder.rails()` lays track (rails plus a sleeper MultiMesh) and
 `wagon()` puts a solid goods wagon on it.
@@ -566,6 +594,7 @@ godot --headless --path . -s tests/missions_test.gd    # campaign list and Missi
 godot --headless --path . -s tests/river_test.gd       # forest and river map, Missions 13 to 16
 godot --headless --path . -s tests/city_missions_test.gd  # city Missions 7, 8, 10, 11 and 12
 godot --headless --path . -s tests/rail_test.gd       # rail junction map, Missions 17 to 20
+godot --headless --path . -s tests/mountain_test.gd   # mountain maps, Missions 21 to 25
 godot --headless --path . -s tests/city_test.gd       # 32 city, stairs, navigation and Tower Block checks
 godot --headless --path . -s tests/flow_test.gd       # 27 Next mission, demo, loading screen, credits, mixer and subtitle checks
 godot --headless --path . -s tests/perf_test.gd       # 8 draw distance and no-stall checks on the city map
@@ -617,7 +646,7 @@ Built in this order, one pull request per batch:
 - [x] **Key rebinding:** Settings > Controls, keyboard/mouse and controller, saved between runs
 - [x] **City map:** Mission 9 "Tower Block", house-to-house through a big city with enterable multi-storey buildings
 - [ ] Later: more maps, real voice acting, Steam page
-- [x] **Campaign:** 20 missions in four acts on four maps (see docs/campaign.md)
+- [x] **Campaign:** 25 missions in five acts (see docs/campaign.md); Act 5 is five mountain maps
 
 ## Review, 14 Dec (evening): what's still missing
 

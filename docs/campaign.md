@@ -1,4 +1,4 @@
-# Grey Zone campaign: 20 missions
+# Grey Zone campaign: 25 missions
 
 The campaign follows one platoon callsign, **Wolf Two**, through a single
 offensive on a fictional eastern front: holding a farmland line, pushing into a
@@ -59,9 +59,19 @@ directions, so the same ground feels different from mission to mission.
 | 19 | Grain Elevator | day | Clear and climb the grain elevator, mark three targets for the artillery, hold the roof | **Artillery call-in** on targets you mark |
 | 20 | Grey Zone | dusk to night | Take the junction and hold it against everything they have left | Finale: all of the above at once |
 
+## Act 5: The Greyspine (mountains)
+
+| # | Name | Time | Objective | New mechanic |
+| --- | --- | --- | --- | --- |
+| 21 | Valley Town | day | Knock out two observation posts on the slopes, clear the town hall and hotel, hold the square | **Spotters**: while a post is manned, their mortars follow you |
+| 22 | The Mine | dusk | Take the mine yard, clear two levels of tunnels, set charges in the magazine, get out | **Underground**: tunnels, no drones, a fuse to beat |
+| 23 | Eagle's Nest | dawn | Fight up the mountain road, destroy the radar mast, clear the HQ, hold the base | **Uphill assault** under watchtowers |
+| 24 | Gorge Bridge | day, overcast | Cut three demolition charges on the bridge before time runs out, take the far rim, hold it | **Against the clock**, out in the open 80 m up |
+| 25 | High Town | dusk | Fight up a town on five terraces and climb the bell tower | **Vertical town**: every level looks down on the next |
+
 ## How missions are built
 
-- `scripts/campaign.gd` (`Campaign.MISSIONS`) lists all 20 in order with their
+- `scripts/campaign.gd` (`Campaign.MISSIONS`) lists all 25 in order with their
   id, name, act, map, briefing, time of day, par time, expected enemy count and
   whether they suit co-op. The lobby, unlocks and scoring read this list.
 - Missions 1 and 2 keep their original code in `main.gd`. Missions 3 and later
@@ -74,3 +84,4 @@ directions, so the same ground feels different from mission to mission.
 2. Forest and river map, then Act 3 missions 13 to 16.
 3. Act 2 missions 7 to 12 on the city map.
 4. Rail junction map, then Act 4 missions 17 to 20. (All four steps done, 14 Dec.)
+5. Five mountain maps, then Act 5 missions 21 to 25. (Done 15 Dec.)

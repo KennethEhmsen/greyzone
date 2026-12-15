@@ -51,6 +51,13 @@ func place(parent: Node, prop: Node3D, at: Vector3, yaw := 0.0, lift := 0.0) -> 
 	return add(parent, prop) as Node3D
 
 
+## Puts `prop` at `at` exactly (inside a tunnel, on a ledge), turned `yaw`.
+func place_at(parent: Node, prop: Node3D, at: Vector3, yaw := 0.0) -> Node3D:
+	prop.position = at
+	prop.rotation.y = yaw
+	return add(parent, prop) as Node3D
+
+
 func house(parent: Node, at: Vector3, yaw: float, w := 8.0, d := 6.0, damaged := false, walls := 0) -> Node3D:
 	var h: Node3D = HOUSE.instantiate()
 	h.set("width", w)
@@ -130,6 +137,15 @@ func marker(spot_name: String, at: Vector3, lift := 0.1) -> Marker3D:
 	var m := Marker3D.new()
 	m.name = spot_name
 	place(group_markers(), m, at, 0.0, lift)
+	return m
+
+
+## A named spot at its own height (inside a tunnel, on a ledge).
+func marker_at(spot_name: String, at: Vector3) -> Marker3D:
+	var m := Marker3D.new()
+	m.name = spot_name
+	m.position = at
+	add(group_markers(), m)
 	return m
 
 

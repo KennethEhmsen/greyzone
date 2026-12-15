@@ -4,9 +4,9 @@ extends RefCounted
 ##
 ## Each entry has:
 ##   id        stable string, the key for scores, unlocks and saves
-##   number    1..20, as shown to the player
+##   number    1..25, as shown to the player
 ##   name      title shown in menus and on the results screen
-##   act       1..4
+##   act       1..5
 ##   map       res:// path of the map scene
 ##   briefing  one or two sentences for the lobby and the start of the mission
 ##   time      "day", "dusk", "night" or "dawn"
@@ -26,7 +26,7 @@ const JUNCTION := "res://scenes/maps/rail_junction.tscn"
 const SCRIPTS := "res://scripts/missions/"
 const MAPS := "res://scenes/maps/"
 
-const ACTS: Array[String] = ["", "The Line", "Ironbridge", "The River", "The Junction"]
+const ACTS: Array[String] = ["", "The Line", "Ironbridge", "The River", "The Junction", "The Greyspine"]
 
 const MISSIONS: Array[Dictionary] = [
 	# Act 1: The Line (farmland village)
@@ -93,6 +93,22 @@ const MISSIONS: Array[Dictionary] = [
 	{"id": "m20_grey_zone", "number": 20, "name": "Grey Zone", "act": 4, "map": MAPS + "m20_junction_village.tscn", "time": "dusk", "weather": "",
 		"briefing": "Take the junction and hold it against everything they have left.",
 		"par_time": 900, "enemies": 30, "coop": true, "script": SCRIPTS + "m20_grey_zone.gd"},
+	# Act 5: The Greyspine (mountains)
+	{"id": "m21_valley_town", "number": 21, "name": "Valley Town", "act": 5, "map": MAPS + "m21_valley_town.tscn", "time": "day", "weather": "",
+		"briefing": "A market town on the floor of a mountain valley. Two observation posts on the slopes call their mortars down on it: knock them out, clear the town hall and the hotel, then hold the square.",
+		"par_time": 780, "enemies": 30, "coop": true, "script": SCRIPTS + "m21_valley_town.gd"},
+	{"id": "m22_the_mine", "number": 22, "name": "The Mine", "act": 5, "map": MAPS + "m22_mine.tscn", "time": "dusk", "weather": "",
+		"briefing": "Their ammunition is stored in an old mine. Take the yard, clear both levels of tunnels, set charges in the magazine and get out before they blow.",
+		"par_time": 720, "enemies": 33, "coop": true, "script": SCRIPTS + "m22_the_mine.gd"},
+	{"id": "m23_eagles_nest", "number": 23, "name": "Eagle's Nest", "act": 5, "map": MAPS + "m23_mountain_base.tscn", "time": "dawn", "weather": "",
+		"briefing": "Their radar base sits on a plateau 70 m up the mountain. Fight up the road, destroy the radar mast, clear the headquarters and hold the base.",
+		"par_time": 840, "enemies": 38, "coop": true, "script": SCRIPTS + "m23_eagles_nest.gd"},
+	{"id": "m24_gorge_bridge", "number": 24, "name": "Gorge Bridge", "act": 5, "map": MAPS + "m24_gorge_bridge.tscn", "time": "day", "weather": "overcast",
+		"briefing": "The bridge over the gorge is wired to blow. Cut the three charges before time runs out, take the checkpoint on the far rim and hold it against their tank.",
+		"par_time": 600, "enemies": 22, "coop": true, "script": SCRIPTS + "m24_gorge_bridge.gd"},
+	{"id": "m25_high_town", "number": 25, "name": "High Town", "act": 5, "map": MAPS + "m25_high_town.tscn", "time": "dusk", "weather": "",
+		"briefing": "A town built up the mountainside in five terraces. Fight up it wall by wall, storm the monastery at the top and climb the bell tower.",
+		"par_time": 900, "enemies": 45, "coop": true, "script": SCRIPTS + "m25_high_town.gd"},
 ]
 
 

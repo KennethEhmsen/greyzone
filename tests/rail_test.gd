@@ -53,7 +53,7 @@ func _run() -> void:
 	GameSettings.weather = Weather.Kind.CLEAR
 	for n in range(17, 21):
 		_check(Campaign.available(n - 1), "Mission %d is playable" % n)
-	_check(range(Campaign.count()).all(func(i: int) -> bool: return Campaign.available(i)), "all 20 missions are playable")
+	_check(range(Campaign.count()).all(func(i: int) -> bool: return Campaign.available(i)), "all %d missions are playable" % Campaign.count())
 
 	# --- The map ---
 	var t0 := Time.get_ticks_msec()
