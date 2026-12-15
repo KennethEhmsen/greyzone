@@ -146,7 +146,9 @@ func _ready() -> void:
 	# that isn't built yet falls back to Mission 1.
 	var mission_id := maxi(0, Campaign.builtin(clampi(Mission.selected, 0, Campaign.count() - 1))) if director == null else -1
 	var map_path: String = Mission.MAPS[mission_id] if mission_id < Mission.MAPS.size() else Mission.MAPS[0]
-	if director or Mission.selected in range(Campaign.count()):
+	if Mission.training and coop == null:
+		map_path = Campaign.TRAINING["map"]
+	elif director or Mission.selected in range(Campaign.count()):
 		var campaign_map: String = Campaign.MISSIONS[clampi(Mission.selected, 0, Campaign.count() - 1)]["map"]
 		if ResourceLoader.exists(campaign_map):
 			map_path = campaign_map
@@ -178,7 +180,7 @@ func _ready() -> void:
 	player.died.connect(_on_player_died)
 	player.damaged.connect(_on_player_damaged)
 
-	if squad_enabled and coop == null:   # in co-op your squad is the other players
+	if squad_enabled and coop == null and not training():   # in co-op your squad is the other players
 		for m: Array in SQUAD.slice(0, clampi(squad_size, 0, SQUAD.size())):
 			var f: Friendly = FriendlyScene.instantiate()
 			f.callsign = m[0]
@@ -265,12 +267,15 @@ func _ready() -> void:
 
 	score = Score.new()
 	score.difficulty = GameSettings.difficulty
-	score.par_time = float(MissionCatalog.mission(catalog_index)["par_time"])
+	score.par_time = float(_info()["par_time"])
 	score_hud = ScoreHud.new()
 	add_child(score_hud)
 	score.changed.connect(score_hud.show_score)
 
 	mission = Mission.new(mission_id) if director == null else Mission.new()
+	mission.is_training = training()
+	if mission.is_training:
+		mission.id = -1   # scripted, whatever campaign slot is selected
 	if director:
 		mission.set_objectives(director.objectives)
 	add_child(mission)
@@ -372,6 +377,7 @@ func restart() -> void:
 
 func quit_to_menu() -> void:
 	get_tree().paused = false
+	Mission.training = false
 	if Coop.active:
 		get_tree().change_scene_to_file(CoopLobby.SCENE)
 		return
@@ -498,14 +504,25 @@ func spawn_enemy_drone(at: Variant = null) -> EnemyDrone:
 ## hand-coded missions (and for ones not built yet).
 func _load_director(index: int) -> MissionScript:
 	index = clampi(index, 0, Campaign.count() - 1)
-	if Campaign.builtin(index) >= 0 or not Campaign.available(index):
+	var script_path: String = Campaign.TRAINING["script"] if training() else Campaign.MISSIONS[index].get("script", "")
+	if not training() and (Campaign.builtin(index) >= 0 or not Campaign.available(index)):
 		return null
-	var d: MissionScript = load(Campaign.MISSIONS[index]["script"]).new()
+	var d: MissionScript = load(script_path).new()
 	d.name = "MissionScript"
 	d.main = self
 	add_child(d)
 	d.setup(self)
 	return d
+
+
+## Whether this game is basic training (Campaign.TRAINING), not the campaign.
+func training() -> bool:
+	return Mission.training and coop == null
+
+
+## This game's campaign entry (or the training's).
+func _info() -> Dictionary:
+	return Campaign.TRAINING if training() else MissionCatalog.mission(catalog_index)
 
 
 func _on_drone_ended(reason: String) -> void:
@@ -964,8 +981,12 @@ func _end_round(title: String) -> void:
 		coop.end_round(title)
 	hud.set_objective(mission.current_text())
 	finish_score()
-	new_best = ScoreBoard.record(MissionCatalog.id_of(catalog_index), score)
-	board_place = ScoreBoard.last_place
+	if training():
+		if mission.done:
+			Story.mark_seen(Mission.TRAINING_KEY)
+	else:
+		new_best = ScoreBoard.record(MissionCatalog.id_of(catalog_index), score)
+		board_place = ScoreBoard.last_place
 	refresh_end_screen()
 	if coop:
 		coop.share_score(score)
@@ -982,13 +1003,15 @@ func refresh_end_screen() -> void:
 	var text := stats_text() + "\n\n" + score.summary_text(new_best)
 	if board_place >= 0:
 		text += "\nScoreboard: #%d of %d runs on this mission" % [board_place + 1, ScoreBoard.top_runs(MissionCatalog.id_of(catalog_index)).size()]
-	var debrief := Story.debrief(MissionCatalog.id_of(catalog_index)) if mission.done else ""
+	var debrief := Story.debrief(MissionCatalog.id_of(catalog_index)) if mission.done and not training() else ""
 	if debrief != "":
 		text = "\"%s\"\n\n%s" % [debrief, text]
 	if coop and coop.team_text() != "":
 		text += "\n\n" + coop.team_text()
 	var next := next_mission_index()
 	var next_text := Campaign.title(next) if next >= 0 else ""
+	if training():
+		text = stats_text() if not mission.done else "Training complete. You're ready for the line."
 	if ending_next():
 		next_text = "Epilogue"
 	hud.show_end_screen(_end_title, text, continues_left if can_continue else 0, next_text)
@@ -1000,6 +1023,8 @@ func refresh_end_screen() -> void:
 func next_mission_index() -> int:
 	if not mission.done or coop != null:
 		return -1
+	if training():
+		return 0   # after training: Mission 1
 	var next := catalog_index + 1
 	if next >= Campaign.count() or not Campaign.available(next) or not ScoreBoard.is_unlocked(next):
 		return -1
@@ -1010,7 +1035,7 @@ func next_mission_index() -> int:
 ## your kit before you deploy.
 ## After winning the last campaign mission (not in co-op), "Next" plays the ending.
 func ending_next() -> bool:
-	return mission.done and coop == null and catalog_index >= 0 and Story.is_final(catalog_index)
+	return mission.done and coop == null and catalog_index >= 0 and not training() and Story.is_final(catalog_index)
 
 
 func next_mission() -> void:
@@ -1022,6 +1047,7 @@ func next_mission() -> void:
 	if next < 0:
 		return
 	get_tree().paused = false
+	Mission.training = false
 	Lobby.preselect = next
 	get_tree().change_scene_to_file(Lobby.SCENE)
 
@@ -1062,7 +1088,7 @@ func finish_score() -> void:
 	score.squad_total = squad.size()
 	score.squad_alive = squad.filter(func(f: Friendly) -> bool: return is_instance_valid(f) and f.state != Friendly.State.DEAD).size()
 	score.checkpoints_used = CONTINUES - continues_left + downs
-	score.enemies_total = maxi(enemies_total, int(MissionCatalog.mission(catalog_index)["enemies"]))
+	score.enemies_total = maxi(enemies_total, int(_info()["enemies"]))
 	score.armour_total = ARMOUR_SPAWNS.size() if mission.id == 0 else 1
 	score.objectives_total = mission.order().size()
 

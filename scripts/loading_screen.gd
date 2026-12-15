@@ -38,8 +38,21 @@ var _done := false
 ## Opens the loading screen for campaign mission `index`, which then starts it.
 static func go(tree: SceneTree, index: int) -> void:
 	Mission.selected = index
+	Mission.training = false
 	tree.paused = false
 	tree.change_scene_to_file(SCENE)
+
+
+## Opens the loading screen for basic training (Campaign.TRAINING).
+static func go_training(tree: SceneTree) -> void:
+	Mission.training = true
+	tree.paused = false
+	tree.change_scene_to_file(SCENE)
+
+
+## The campaign entry (or the training's) the screen shows.
+func entry() -> Dictionary:
+	return Campaign.TRAINING if Mission.training else Campaign.MISSIONS[mission_index]
 
 
 ## A random tip with the player's own key names filled in.
@@ -55,8 +68,8 @@ static func tip(i := -1) -> String:
 ## The files mission `index` needs: game scene, map, and its script if any.
 static func paths_for(index: int) -> Array[String]:
 	var out: Array[String] = [GAME_SCENE]
-	if index >= 0 and index < Campaign.count():
-		var m: Dictionary = Campaign.MISSIONS[index]
+	if Mission.training or (index >= 0 and index < Campaign.count()):
+		var m: Dictionary = Campaign.TRAINING if Mission.training else Campaign.MISSIONS[index]
 		if ResourceLoader.exists(m.get("map", "")):
 			out.append(m["map"])
 		if m.has("script") and ResourceLoader.exists(m["script"]):
@@ -89,14 +102,14 @@ func _build() -> void:
 	column.add_theme_constant_override("separation", 16)
 	center.add_child(column)
 
-	var m: Dictionary = Campaign.MISSIONS[mission_index]
+	var m := entry()
 	var act := Label.new()
-	act.text = "ACT %d  %s" % [m["act"], Campaign.ACTS[m["act"]].to_upper()]
+	act.text = "BEFORE THE FRONT" if Mission.training else "ACT %d  %s" % [m["act"], Campaign.ACTS[m["act"]].to_upper()]
 	act.add_theme_color_override("font_color", Color(0.65, 0.68, 0.6))
 	column.add_child(act)
 	var title := Label.new()
 	title.name = "Title"
-	title.text = Campaign.title(mission_index)
+	title.text = m["name"] if Mission.training else Campaign.title(mission_index)
 	title.add_theme_font_size_override("font_size", 46)
 	column.add_child(title)
 	var info := Label.new()

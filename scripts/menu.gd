@@ -18,6 +18,9 @@ var _scoreboard_button: Button
 var _header: Array[Control] = []   # logo, version and gap: hidden behind Settings and Credits
 
 
+const TRAINING_OFFERED := "training_offered"
+
+
 func _ready() -> void:
 	GameSettings.ensure_loaded()
 	Music.play(get_tree(), Music.THEME)
@@ -59,9 +62,11 @@ func _ready() -> void:
 	if resume >= 0:
 		first = _button("Continue: %s" % Campaign.title(resume), continue_campaign)
 		first.name = "Continue"
-	var play := _button("Campaign" if resume >= 0 else "Play", open_lobby)
+	var play := _button("Campaign" if resume >= 0 else "Play", play_pressed)
+	play.name = "Play"
 	if first == null:
 		first = play
+	_button("Basic training", start_training).name = "Training"
 	_button("Co-op", func() -> void: get_tree().change_scene_to_file(CoopLobby.SCENE))
 	_scoreboard_button = _button("Scoreboard", open_scoreboard)
 	_scoreboard_button.name = "ScoreboardButton"
@@ -208,6 +213,24 @@ func _open_credits() -> void:
 func _on_settings_closed() -> void:
 	_show_page(false)
 	_settings_button.grab_focus()
+
+
+## The first Play on a fresh profile offers basic training once.
+func play_pressed() -> void:
+	if continue_index() < 0 and not Story.seen(Mission.TRAINING_KEY) and not Story.seen(TRAINING_OFFERED):
+		Story.mark_seen(TRAINING_OFFERED)
+		var box := ConfirmBox.ask(self, "New to Grey Zone?\nBasic training teaches the controls in about ten minutes, with nobody shooting back.",
+				"Basic training", start_training, "Skip to the campaign")
+		box.name = "TrainingOffer"
+		box.answered.connect(func(yes: bool) -> void:
+			if not yes:
+				open_lobby())
+		return
+	open_lobby()
+
+
+func start_training() -> void:
+	LoadingScreen.go_training(get_tree())
 
 
 func open_lobby() -> void:

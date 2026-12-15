@@ -52,6 +52,10 @@ const ORDER: Array = [Goal.REACH_TREE_LINE, Goal.DESTROY_TRUCK, Goal.CLEAR_VILLA
 ## Which mission the next game runs (set by the main menu): an index into
 ## Campaign.MISSIONS. Missions 1 and 2 are indices 0 and 1.
 static var selected := 0
+## The next game is basic training (Campaign.TRAINING), not a campaign mission.
+static var training := false
+## Story.seen(TRAINING_KEY) once basic training has been finished.
+const TRAINING_KEY := "training_done"
 
 ## The hand-coded mission this is (0, 1, 2), or -1 for a scripted mission
 ## (scripts/missions/), whose MissionScript sets its objectives.
@@ -60,6 +64,8 @@ var id := 0
 var campaign_index := 0
 var index := 0
 var done := false
+## This one is basic training.
+var is_training := false
 ## Scripted missions: the objective texts, in order.
 var texts: Array[String] = []
 
@@ -88,12 +94,12 @@ func is_scripted() -> bool:
 
 ## The campaign entry (id, name, map, briefing...).
 func info() -> Dictionary:
-	return Campaign.MISSIONS[campaign_index]
+	return Campaign.TRAINING if is_training else Campaign.MISSIONS[campaign_index]
 
 
 ## "Mission 9: Tower Block": numbered by its place in the campaign.
 func title() -> String:
-	return Campaign.title(campaign_index)
+	return Campaign.TRAINING["name"] if is_training else Campaign.title(campaign_index)
 
 
 func briefing() -> String:
