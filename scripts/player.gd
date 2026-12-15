@@ -117,6 +117,11 @@ var launcher: Launcher
 var slot := Slot.RIFLE
 var _throw_cooldown := 0.0
 var _throw_anim := 0.0   ## seconds the throwing arm is up (guns lowered)
+## Toggle aim / toggle sprint (Settings > Accessibility): on until pressed again.
+var aim_latched := false
+var sprint_latched := false
+var crouch_latched := false
+var _crouch_frame := -1
 
 
 
@@ -243,7 +248,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	var active := controls_enabled and not is_dead
 	var binoculars := active and Input.is_action_pressed("binoculars")
-	var aiming := active and not binoculars and Input.is_action_pressed("aim")
+	var aiming := active and not binoculars and aim_held()
 	if active and InputMap.has_action("third_person") and Input.is_action_just_pressed("third_person"):
 		set_third_person(not third_person)
 	_update_body(delta, aiming or binoculars)
@@ -279,9 +284,13 @@ func _process(delta: float) -> void:
 	weapon.get_node("Model").rotation.x = 0.5 * jab
 	if active:
 		var look := GameSettings.stick_look(delta) * look_scale()
+		if look != Vector2.ZERO and GameSettings.aim_assist and aim_assist_target() != null:
+			look *= GameSettings.AIM_ASSIST_SLOW   # controller aim assist: slow down over a target
 		if look != Vector2.ZERO:
 			rotate_y(-look.x)
 			head.rotation.x = clampf(head.rotation.x - look.y, deg_to_rad(-85.0), deg_to_rad(85.0))
+			if aiming and GameSettings.aim_assist:
+				_assist_pull(delta)
 		if Input.is_action_just_pressed("switch_weapon"):
 			next_weapon()
 		if orders_open:
@@ -337,8 +346,10 @@ func _physics_process(delta: float) -> void:
 		elif prone and (Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("crouch")):
 			set_prone(false)   # get up: jump stands, crouch rises to a crouch
 		if not prone:
-			_set_crouch(Input.is_action_pressed("crouch"))
-		wants_sprint = Input.is_action_pressed("sprint") and input_dir.y < 0.0 and not prone and not exhausted
+			_set_crouch(crouch_held())
+		wants_sprint = sprint_held() and input_dir.y < 0.0 and not prone and not exhausted
+		if sprint_latched and (input_dir.y >= 0.0 or prone or exhausted):
+			sprint_latched = false   # toggle sprint stops when you stop running forward
 		if Input.is_action_just_pressed("jump") and is_on_floor() and not crouching and not prone:
 			if not try_vault():
 				velocity.y = jump_velocity
@@ -373,6 +384,81 @@ func _physics_process(delta: float) -> void:
 	var eye := PRONE_EYE if prone else (CROUCH_EYE if crouching else STAND_EYE)
 	head.position.y = lerpf(head.position.y, eye, clampf(10.0 * delta, 0.0, 1.0))
 	_update_lean(delta, controls_enabled and not is_dead and not prone and not wants_sprint)
+
+
+## Aim: held, or (toggle aim) on from one press to the next.
+func aim_held() -> bool:
+	if not GameSettings.toggle_aim:
+		aim_latched = false
+		return Input.is_action_pressed("aim")
+	if is_dead or not controls_enabled:
+		aim_latched = false
+	elif Input.is_action_just_pressed("aim"):
+		aim_latched = not aim_latched
+	return aim_latched
+
+
+## Crouch: held, or (toggle crouch) on from one press to the next. Jumping
+## or going prone clears it.
+func crouch_held() -> bool:
+	if not GameSettings.toggle_crouch:
+		crouch_latched = false
+		return Input.is_action_pressed("crouch")
+	if is_dead or not controls_enabled or prone or Input.is_action_just_pressed("jump"):
+		crouch_latched = false
+	elif Input.is_action_just_pressed("crouch") and _crouch_frame != Engine.get_physics_frames():
+		_crouch_frame = Engine.get_physics_frames()
+		crouch_latched = not crouch_latched
+	return crouch_latched
+
+
+## Controller aim assist while aiming: ease the view a little towards the
+## enemy under the sights (never all the way: you still have to aim).
+func _assist_pull(delta: float) -> void:
+	var e := aim_assist_target()
+	if e == null:
+		return
+	var target := e.global_position + Vector3.UP * (0.7 if e.get("crouching") == true else 1.2)
+	var to := (target - camera.global_position).normalized()
+	var want_yaw := atan2(-to.x, -to.z)
+	var want_pitch := asin(clampf(to.y, -1.0, 1.0))
+	var k := clampf(2.5 * delta, 0.0, 1.0)
+	rotation.y += wrapf(want_yaw - rotation.y, -PI, PI) * k
+	head.rotation.x += (want_pitch - head.rotation.x) * k
+
+
+## Sprint: held, or (toggle sprint) on from a press until you stop running.
+func sprint_held() -> bool:
+	if not GameSettings.toggle_sprint:
+		sprint_latched = false
+		return Input.is_action_pressed("sprint")
+	if Input.is_action_just_pressed("sprint"):
+		sprint_latched = not sprint_latched
+	return sprint_latched
+
+
+## The live enemy under your sights for controller aim assist: the one
+## nearest the aim line, within AIM_ASSIST_ANGLE and in range; or null.
+func aim_assist_target() -> Node3D:
+	if camera == null:
+		return null
+	var from := camera.global_position
+	var dir := aim_direction()
+	var best_dot := cos(deg_to_rad(GameSettings.AIM_ASSIST_ANGLE))
+	var best: Node3D = null
+	for n in get_tree().get_nodes_in_group("enemy"):
+		var e := n as Enemy
+		if e == null or e.state == Enemy.State.DEAD:
+			continue
+		var to := e.global_position + Vector3.UP * (0.7 if e.crouching else 1.2) - from
+		var d := to.length()
+		if d < 1.0 or d > GameSettings.AIM_ASSIST_RANGE:
+			continue
+		var dot := dir.dot(to / d)
+		if dot >= best_dot:
+			best_dot = dot
+			best = e
+	return best
 
 
 func _use_stamina(amount: float) -> void:
@@ -526,7 +612,7 @@ func set_prone(value: bool) -> void:
 		crouching = true
 		_set_height(PRONE_HEIGHT)
 	else:
-		crouching = Input.is_action_pressed("crouch")
+		crouching = crouch_held()
 		_set_height(CROUCH_HEIGHT if crouching else STAND_HEIGHT)
 
 
@@ -758,4 +844,5 @@ func respawn(at: Transform3D, kit: Dictionary) -> void:
 func look_scale() -> float:
 	if optic != Optic.NONE:
 		return 1.0 / zoom_level()
-	return 0.5 if Input.is_action_pressed("aim") else 1.0
+	var aim := aim_latched if GameSettings.toggle_aim else Input.is_action_pressed("aim")
+	return 0.5 if aim else 1.0

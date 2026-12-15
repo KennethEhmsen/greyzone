@@ -23,6 +23,12 @@ const SQUAD := [
 const SQUAD_MIN := 2
 const SQUAD_MAX := 8
 static var squad_enabled := true   ## tests that need a quiet field turn the squad off
+## Training (main menu > Training): the training ground with
+## scripts/missions/m00_training.gd (Campaign.TRAINING), solo, nothing scored
+## or saved. Everything that starts a campaign or co-op mission sets this
+## back to false.
+static var training := false
+const TRAINING_SCRIPT := "res://scripts/missions/m00_training.gd"
 static var squad_size := 3          ## how many squad mates come along (0 = solo, else 2 to 8; picked in the lobby)
 const EnemyDroneScene := preload("res://scenes/enemy_drone.tscn")
 const FpvDroneScene := preload("res://scenes/fpv_drone.tscn")
@@ -146,7 +152,9 @@ func _ready() -> void:
 	# that isn't built yet falls back to Mission 1.
 	var mission_id := maxi(0, Campaign.builtin(clampi(Mission.selected, 0, Campaign.count() - 1))) if director == null else -1
 	var map_path: String = Mission.MAPS[mission_id] if mission_id < Mission.MAPS.size() else Mission.MAPS[0]
-	if director or Mission.selected in range(Campaign.count()):
+	if training:
+		map_path = Campaign.TRAINING["map"]
+	elif director or Mission.selected in range(Campaign.count()):
 		var campaign_map: String = Campaign.MISSIONS[clampi(Mission.selected, 0, Campaign.count() - 1)]["map"]
 		if ResourceLoader.exists(campaign_map):
 			map_path = campaign_map
@@ -178,7 +186,7 @@ func _ready() -> void:
 	player.died.connect(_on_player_died)
 	player.damaged.connect(_on_player_damaged)
 
-	if squad_enabled and coop == null:   # in co-op your squad is the other players
+	if squad_enabled and coop == null and not training:   # in co-op your squad is the other players; training is solo
 		for m: Array in SQUAD.slice(0, clampi(squad_size, 0, SQUAD.size())):
 			var f: Friendly = FriendlyScene.instantiate()
 			f.callsign = m[0]
@@ -271,6 +279,8 @@ func _ready() -> void:
 	score.changed.connect(score_hud.show_score)
 
 	mission = Mission.new(mission_id) if director == null else Mission.new()
+	if training:
+		mission.id = -1   # scripted: the training script's steps
 	if director:
 		mission.set_objectives(director.objectives)
 	add_child(mission)
@@ -333,6 +343,8 @@ func _ready() -> void:
 	if director:
 		director.start()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if training:
+		return   # the training steps give their own hints
 	var k := KeyBindings.hint
 	hud.show_message("%s scope   %s binoculars   %s prone   %s bandage   %s map   %s reload   %s/%s/%s rifle/launcher/sniper   %s grenade   %s FPV drone   Esc pause" % [
 			k.call("aim"), k.call("binoculars"), k.call("prone"), k.call("bandage"), k.call("map"), k.call("reload"),
@@ -498,9 +510,12 @@ func spawn_enemy_drone(at: Variant = null) -> EnemyDrone:
 ## hand-coded missions (and for ones not built yet).
 func _load_director(index: int) -> MissionScript:
 	index = clampi(index, 0, Campaign.count() - 1)
-	if Campaign.builtin(index) >= 0 or not Campaign.available(index):
-		return null
-	var d: MissionScript = load(Campaign.MISSIONS[index]["script"]).new()
+	var path: String = TRAINING_SCRIPT if training else ""
+	if path == "":
+		if Campaign.builtin(index) >= 0 or not Campaign.available(index):
+			return null
+		path = Campaign.MISSIONS[index]["script"]
+	var d: MissionScript = load(path).new()
 	d.name = "MissionScript"
 	d.main = self
 	add_child(d)
@@ -907,7 +922,7 @@ func _on_mission_completed() -> void:
 	if coop:
 		coop.objective_reached(mission.order().size())
 	radio.say(director.outro_line if director else "home")
-	_end_round("MISSION COMPLETE")
+	_end_round("TRAINING COMPLETE" if training else "MISSION COMPLETE")
 
 
 func _on_enemy_killed(enemy: Enemy = null) -> void:
@@ -964,8 +979,12 @@ func _end_round(title: String) -> void:
 		coop.end_round(title)
 	hud.set_objective(mission.current_text())
 	finish_score()
-	new_best = ScoreBoard.record(MissionCatalog.id_of(catalog_index), score)
-	board_place = ScoreBoard.last_place
+	if training:
+		new_best = false   # training isn't scored on the board
+		board_place = -1
+	else:
+		new_best = ScoreBoard.record(MissionCatalog.id_of(catalog_index), score)
+		board_place = ScoreBoard.last_place
 	refresh_end_screen()
 	if coop:
 		coop.share_score(score)
@@ -982,7 +1001,9 @@ func refresh_end_screen() -> void:
 	var text := stats_text() + "\n\n" + score.summary_text(new_best)
 	if board_place >= 0:
 		text += "\nScoreboard: #%d of %d runs on this mission" % [board_place + 1, ScoreBoard.top_runs(MissionCatalog.id_of(catalog_index)).size()]
-	var debrief := Story.debrief(MissionCatalog.id_of(catalog_index)) if mission.done else ""
+	if training:
+		text = stats_text()
+	var debrief := Story.debrief(MissionCatalog.id_of(catalog_index)) if mission.done and not training else ""
 	if debrief != "":
 		text = "\"%s\"\n\n%s" % [debrief, text]
 	if coop and coop.team_text() != "":
@@ -998,7 +1019,7 @@ func refresh_end_screen() -> void:
 ## the next is built and now open; otherwise -1. Not in co-op: the host
 ## picks the next mission in the co-op lobby.
 func next_mission_index() -> int:
-	if not mission.done or coop != null:
+	if not mission.done or coop != null or training:
 		return -1
 	var next := catalog_index + 1
 	if next >= Campaign.count() or not Campaign.available(next) or not ScoreBoard.is_unlocked(next):
@@ -1010,7 +1031,7 @@ func next_mission_index() -> int:
 ## your kit before you deploy.
 ## After winning the last campaign mission (not in co-op), "Next" plays the ending.
 func ending_next() -> bool:
-	return mission.done and coop == null and catalog_index >= 0 and Story.is_final(catalog_index)
+	return mission.done and coop == null and not training and catalog_index >= 0 and Story.is_final(catalog_index)
 
 
 func next_mission() -> void:
@@ -1074,6 +1095,9 @@ func stats_text() -> String:
 		shots += w.shots_fired
 		hits += w.hits
 	var accuracy := 0.0 if shots == 0 else 100.0 * hits / shots
+	if training:
+		var steps := mission.index if not mission.done else mission.order().size()
+		return "Training\nTime %d:%02d    Steps %d/%d    Shots fired %d" % [int(elapsed) / 60, int(elapsed) % 60, steps, mission.order().size(), shots]
 	var armour := director.armour_total if director else armour_total
 	return "%s\nTime %d:%02d    Kills %d/%d    Armour %d/%d    Accuracy %d%%    Drones used %d\nObjectives %d/%d    Checkpoints used %d" % [
 		mission.title(), int(elapsed) / 60, int(elapsed) % 60, kills, enemies_total, armour_destroyed, armour, roundi(accuracy),

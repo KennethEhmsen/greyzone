@@ -3,3 +3,4 @@ export/
 rust/target/
 assets/cole/source/
 __MACOSX/
+test-logs/
