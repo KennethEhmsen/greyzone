@@ -13,6 +13,8 @@ extends Node3D
 const CHUNK := 10.0
 const MUD_TEXTURE := 1   # see tools/build_terrain.gd
 const DRY_TEXTURE := 2
+const ROCK_TEXTURE := 3   # mountain maps: bare rock and snow grow nothing
+const SNOW_TEXTURE := 4
 const BLADES := 10
 const SHADER := preload("res://assets/shaders/grass.gdshader")
 
@@ -194,7 +196,10 @@ func _build(key: Vector2i) -> void:
 
 
 func _is_mud(tex: Vector3) -> bool:
-	return (tex.y == MUD_TEXTURE and tex.z >= 0.3) or (tex.x == MUD_TEXTURE and tex.z < 0.7)
+	for bare: int in [MUD_TEXTURE, ROCK_TEXTURE, SNOW_TEXTURE]:
+		if (tex.y == bare and tex.z >= 0.3) or (tex.x == bare and tex.z < 0.7):
+			return true
+	return false
 
 
 func _in_crater(pos: Vector3) -> bool:

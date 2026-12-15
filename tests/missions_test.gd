@@ -48,7 +48,7 @@ func _run() -> void:
 	GameSettings.weather = Weather.Kind.CLEAR
 
 	# The campaign list.
-	_check(Campaign.count() == 20, "the campaign has 20 missions")
+	_check(Campaign.count() == 25, "the campaign has 25 missions")
 	var ids := {}
 	var numbered := true
 	for i in Campaign.count():
@@ -60,7 +60,7 @@ func _run() -> void:
 				_check(false, "%s has %s" % [m.get("id", i), key])
 		if not (m.has("builtin") or m.has("script")):
 			_check(false, "%s says what runs it" % m["id"])
-	_check(ids.size() == 20 and numbered, "ids are unique and missions are numbered 1 to 20 in order")
+	_check(ids.size() == 25 and numbered, "ids are unique and missions are numbered 1 to 25 in order")
 	_check(Campaign.index_of("m01_tree_line") == 0 and Campaign.index_of("m02_hold_the_line") == 1, "missions 1 and 2 keep their ids")
 	_check(Campaign.builtin(0) == 0 and Campaign.builtin(1) == 1 and Campaign.builtin(2) == -1, "missions 1 and 2 are hand-coded, 3 is scripted")
 	var playable := range(Campaign.count()).filter(func(i: int) -> bool: return Campaign.available(i))

@@ -13,7 +13,7 @@ extends SceneTree
 const TERRAIN_DIR := "res://terrain/maps/"
 const SCENE_DIR := "res://scenes/maps/"
 
-enum Tex { GRASS, MUD, EARTH }
+enum Tex { GRASS, MUD, EARTH, ROCK, SNOW }
 
 
 func _initialize() -> void:
@@ -78,9 +78,30 @@ func _images(spec: MapSpec) -> Array:
 			if mud < 0.05:
 				overlay = Tex.EARTH
 				blend = smoothstep(-0.1, 0.5, patches.get_noise_2d(x, z)) * 0.8
-			var steep := absf(spec.height(x + 1.0, z) - h) + absf(spec.height(x, z + 1.0) - h) > 0.9
-			var bits: int = Terrain3DUtil.enc_base(Tex.GRASS) | Terrain3DUtil.enc_overlay(overlay) \
-					| Terrain3DUtil.enc_blend(int(blend * 255.0)) | Terrain3DUtil.enc_auto(steep)
+			var slope := absf(spec.height(x + 1.0, z) - h) + absf(spec.height(x, z + 1.0) - h)
+			var steep := slope > 0.9
+			var base := Tex.GRASS
+			if slope > spec.rock_slope:
+				# Cliffs and scree: bare rock, a little dry grass in the cracks.
+				base = Tex.ROCK
+				overlay = Tex.EARTH
+				blend = smoothstep(0.2, 0.6, patches.get_noise_2d(x, z)) * 0.35 * (1.0 - smoothstep(spec.rock_slope, spec.rock_slope * 1.6, slope))
+				steep = false
+			elif slope > spec.rock_slope * 0.6 and mud < 0.05:
+				overlay = Tex.ROCK   # scree on the steeper grass
+				blend = smoothstep(spec.rock_slope * 0.6, spec.rock_slope, slope)
+				steep = false
+			if h > spec.snow_line + patches.get_noise_2d(x * 0.3, z * 0.3) * 25.0 and mud < 0.3:
+				# Snow lies on the flatter ground; the steepest rock stays bare.
+				var lying := 1.0 - smoothstep(spec.rock_slope * 0.9, spec.rock_slope * 1.5, slope)
+				if lying > 0.4:
+					base = Tex.SNOW
+					overlay = Tex.ROCK
+					blend = 1.0 - lying
+					steep = false
+			var bits: int = Terrain3DUtil.enc_base(base) | Terrain3DUtil.enc_overlay(overlay) \
+					| Terrain3DUtil.enc_blend(int(clampf(blend, 0.0, 1.0) * 255.0)) | Terrain3DUtil.enc_auto(steep) \
+					| Terrain3DUtil.enc_hole(spec.is_hole(x, z))
 			control.set_pixel(px, py, Color(Terrain3DUtil.as_float(bits), 0, 0))
 			var t := tint.get_noise_2d(x, z) * 0.5 + 0.5
 			color.set_pixel(px, py, Color(0.78, 0.84, 0.7).lerp(Color(1.0, 0.98, 0.86), t))
@@ -138,6 +159,32 @@ func _scene(spec: MapSpec) -> void:
 	spec.build(b)
 	for spot_name: String in spec.markers:
 		b.marker(spot_name, spec.markers[spot_name])
+	for spot_name: String in spec.fixed_markers:
+		b.marker_at(spot_name, spec.fixed_markers[spot_name])
+	# Box structures (tunnels, stairs, walls, long bridges) straight under the
+	# root, so every navigation rebake sees all of them.
+	for part: String in spec.structures():
+		var st := SpecStructure.new()
+		st.name = part
+		st.spec_id = spec.id
+		st.part = part
+		b.add(scene_root, st)
+	if not spec.lamps.is_empty():
+		var lamps := Node3D.new()
+		lamps.name = "Lamps"
+		b.add(scene_root, lamps)
+		for p: Vector3 in spec.lamps:
+			var lamp := OmniLight3D.new()
+			lamp.position = p
+			lamp.light_color = Color(1.0, 0.78, 0.5)
+			lamp.light_energy = 1.6
+			lamp.omni_range = 11.0
+			lamp.omni_attenuation = 1.4
+			lamp.shadow_enabled = false
+			lamp.distance_fade_enabled = true
+			lamp.distance_fade_begin = 60.0
+			lamp.distance_fade_length = 15.0
+			b.add(lamps, lamp)
 
 	if spec.has_river():
 		var water := RiverWater.new()

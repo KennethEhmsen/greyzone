@@ -1,11 +1,11 @@
 class_name Story
 ## The story frame (docs/story.md): the prologue before Mission 1, an intro
 ## card when each act starts, a debrief after every mission and the ending
-## after Mission 20. Also remembers which of them you have already seen
+## after the last mission. Also remembers which of them you have already seen
 ## (user://story.cfg) so each plays once; Extras in the menu replays them.
 ##
 ## Voice lines, when recorded, go in res://assets/audio/story/<key>.wav
-## (prologue_1..5, act_1..4, debrief_m01_tree_line.., ending_1..4).
+## (prologue_1..5, act_1..5, debrief_m01_tree_line.., ending_1..4).
 
 const DEFAULT_PATH := "user://story.cfg"
 const VOICE_DIR := "res://assets/audio/story/"
@@ -26,6 +26,7 @@ const ACTS := {
 	2: {"title": "Act 2: Ironbridge", "text": "The road from the farmland ends in Ironbridge. The enemy has turned its apartment blocks into fortresses, and there are still people living in the cellars."},
 	3: {"title": "Act 3: The River", "text": "Ironbridge is ours. To go further we have to cross the Vell, where the woods on the far bank hide their drone teams and their supply road."},
 	4: {"title": "Act 4: The Junction", "text": "Every train that feeds their front passes through Kettle Junction. Take it, and the whole front in the Lowmarch shifts."},
+	5: {"title": "Act 5: The Greyspine", "text": "Without the railway they fell back into the Greyspine mountains: one road, a few passes, and every height in their hands. To end it, we have to go up after them."},
 }
 
 const DEBRIEFS := {
@@ -49,11 +50,16 @@ const DEBRIEFS := {
 	"m18_signal_box": "The jammer is scrap and the depot is burning. Our drones are flying again.",
 	"m19_grain_elevator": "The artillery did the rest. From the elevator roof you can see the whole junction, and it is nearly empty.",
 	"m20_grey_zone": "Kettle Junction is ours. The railway is cut.",
+	"m21_valley_town": "Their mortars are blind and the valley town is ours. The road climbs from here.",
+	"m22_the_mine": "The mine is a hole in a mountain full of rubble. Their guns in the valley are rationing shells.",
+	"m23_eagles_nest": "The radar on Eagle's Nest is scrap. For the first time, our drones own the mountain sky.",
+	"m24_gorge_bridge": "The bridge still stands, and our tanks are crossing it.",
+	"m25_high_town": "Wolf Two stands on the bell tower of High Town. Below it, the last valley before the border is quiet.",
 }
 
 const ENDING: Array[String] = [
-	"The trains stopped. Within a week, the whole enemy front in the Lowmarch had pulled back forty kilometres.",
-	"Hollow Farm, Ironbridge and the river are behind our line now. People are coming back to the cellars, and then to the houses.",
+	"The trains stopped and the mountain passes fell. Within a month, the whole enemy front had pulled back to the border.",
+	"Hollow Farm, Ironbridge, the river and the Greyspine are behind our line now. People are coming back to the cellars, and then to the houses.",
 	"Out east, past the junction, there is a new strip of shelled ground that nobody holds. The grey zone didn't end. It moved.",
 	"Wolf Two, this is Anvil. You're relieved. Come home. Anvil out.",
 ]
@@ -83,13 +89,13 @@ static func act_card(act: int) -> Dictionary:
 	return _card("act_%d" % act, ACTS[act]["text"], ACTS[act]["title"], act)
 
 
-## The ending: four cards, the front map with the line moved east (act 5).
+## The ending: four cards, the front map with the line moved east (act 6).
 static func ending_cards() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for i in ENDING.size():
 		var c := _card("ending_%d" % (i + 1), ENDING[i], "Epilogue" if i == 0 else "")
 		out.append(c)
-	out.insert(3, _card("ending_map", "", "The new front", 5))
+	out.insert(3, _card("ending_map", "", "The new front", 6))
 	return out
 
 

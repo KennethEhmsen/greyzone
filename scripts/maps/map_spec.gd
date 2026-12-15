@@ -51,6 +51,16 @@ var bridge_x := NAN            ## a RiverBridge carries the road over here
 var bridge_deck := 0.9
 ## The main road, as x/z points from its far (enemy) end to its home end.
 var road: Array[Vector2] = []
+## Mountain maps: ground steeper than this (|dh/dx| + |dh/dz| per metre) is
+## bare rock, and above `snow_line` (metres) the flatter ground is snow.
+## INF (the default) keeps the plain grass, mud and dry grass.
+var rock_slope := INF
+var snow_line := INF
+## Spots at their own height instead of on the ground (tunnels, ledges):
+## name -> Vector3.
+var fixed_markers := {}
+## Lamps (OmniLight3D) at these points: tunnels, a base at night.
+var lamps: Array = []
 
 
 static func load_spec(spec_id: String) -> MapSpec:
@@ -98,6 +108,21 @@ func cut_river(h: float, x: float, z: float) -> float:
 	var t := smoothstep(river_half_width - 2.0, river_half_width + river_bank, off)
 	var bank_top := minf(h, water_level + 1.6)
 	return lerpf(bed, lerpf(bank_top, h, smoothstep(river_half_width + 2.0, river_half_width + river_bank, off)), t)
+
+
+## Whether the ground has a hole at x/z (a tunnel mouth): no ground drawn
+## and nothing to stand on there.
+func is_hole(_x: float, _z: float) -> bool:
+	return false
+
+
+## Solid structures built from boxes (tunnels, stairs, retaining walls, a
+## long bridge): part name -> Array of [centre Vector3, size Vector3,
+## material name (assets/materials), Basis]. Each part becomes a
+## SpecStructure node that builds itself from this when the map loads, so
+## the boxes aren't stored in the scene.
+func structures() -> Dictionary:
+	return {}
 
 
 ## Puts the houses, trenches, wrecks and so on into the map.
