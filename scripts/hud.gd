@@ -201,6 +201,13 @@ func show_message(text: String, seconds := 3.0) -> void:
 ## Radio subtitle; an empty string hides it.
 func show_radio(text: String) -> void:
 	_radio.text = ("RADIO  " + text) if text != "" else ""
+	# Subtitle size from Settings > Accessibility; an outline keeps it readable on snow and sky.
+	var size := GameSettings.SUBTITLE_SIZES[GameSettings.subtitle_size]
+	_radio.add_theme_font_size_override("font_size", size)
+	_radio.add_theme_constant_override("outline_size", maxi(4, size / 4))
+	_radio.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
+	_radio.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_radio.offset_top = -170 - size * 3
 
 
 func radio_text() -> String:

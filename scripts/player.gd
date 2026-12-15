@@ -61,6 +61,8 @@ var suppression := 0.0
 const LEAN_OFFSET := 0.4
 const LEAN_ROLL := 0.2
 var lean := 0.0
+var _toggled := {}       ## toggle aim/crouch/sprint: what's on
+var _toggle_frame := {}  ## the frame each was last flipped (just_pressed lasts a frame)
 ## Rifle scope (aim with a gun: 4x rifle, 8x sniper) and binoculars (hold B / D-pad up).
 enum Optic { NONE, SCOPE, BINOCULARS }
 const SCOPE_ZOOM := 4.0
@@ -243,7 +245,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	var active := controls_enabled and not is_dead
 	var binoculars := active and Input.is_action_pressed("binoculars")
-	var aiming := active and not binoculars and Input.is_action_pressed("aim")
+	var aiming := active and not binoculars and held("aim")
 	if active and InputMap.has_action("third_person") and Input.is_action_just_pressed("third_person"):
 		set_third_person(not third_person)
 	_update_body(delta, aiming or binoculars)
@@ -282,6 +284,8 @@ func _process(delta: float) -> void:
 		if look != Vector2.ZERO:
 			rotate_y(-look.x)
 			head.rotation.x = clampf(head.rotation.x - look.y, deg_to_rad(-85.0), deg_to_rad(85.0))
+			if aiming and GameSettings.aim_assist:
+				_assist_pull(delta)
 		if Input.is_action_just_pressed("switch_weapon"):
 			next_weapon()
 		if orders_open:
@@ -337,8 +341,10 @@ func _physics_process(delta: float) -> void:
 		elif prone and (Input.is_action_just_pressed("jump") or Input.is_action_just_pressed("crouch")):
 			set_prone(false)   # get up: jump stands, crouch rises to a crouch
 		if not prone:
-			_set_crouch(Input.is_action_pressed("crouch"))
-		wants_sprint = Input.is_action_pressed("sprint") and input_dir.y < 0.0 and not prone and not exhausted
+			_set_crouch(held("crouch"))
+		if input_dir.y >= 0.0 or exhausted:
+			_toggled["sprint"] = false   # a toggled sprint ends when you stop running forward
+		wants_sprint = held("sprint") and input_dir.y < 0.0 and not prone and not exhausted
 		if Input.is_action_just_pressed("jump") and is_on_floor() and not crouching and not prone:
 			if not try_vault():
 				velocity.y = jump_velocity
@@ -526,7 +532,7 @@ func set_prone(value: bool) -> void:
 		crouching = true
 		_set_height(PRONE_HEIGHT)
 	else:
-		crouching = Input.is_action_pressed("crouch")
+		crouching = held("crouch")
 		_set_height(CROUCH_HEIGHT if crouching else STAND_HEIGHT)
 
 
@@ -755,7 +761,89 @@ func respawn(at: Transform3D, kit: Dictionary) -> void:
 
 
 ## Slower turning while zoomed, so the view moves the same on screen.
+## Aim, crouch and sprint: held, or (Settings > Accessibility) toggled by a
+## press. Safe to ask more than once a frame.
+func held(action: String) -> bool:
+	var toggle := false
+	match action:
+		"aim":
+			toggle = GameSettings.toggle_aim
+		"crouch":
+			toggle = GameSettings.toggle_crouch
+		"sprint":
+			toggle = GameSettings.toggle_sprint
+	if not toggle:
+		return Input.is_action_pressed(action)
+	if Input.is_action_just_pressed(action) and _toggle_frame.get(action, -1) != Engine.get_process_frames():
+		_toggle_frame[action] = Engine.get_process_frames()
+		_toggled[action] = not _toggled.get(action, false)
+	if is_dead or not controls_enabled:
+		_toggled[action] = false
+	return _toggled.get(action, false)
+
+
+## Controller aim assist (Settings > Accessibility): the view turns slower
+## while the crosshair is over an enemy, so the stick doesn't overshoot.
+## 1.0 with the mouse, with it off, or with nobody under the crosshair.
+func aim_assist_scale() -> float:
+	if not GameSettings.aim_assist or not using_stick():
+		return 1.0
+	return 0.55 if enemy_near_crosshair() != null else 1.0
+
+
+## Controller aim assist while aiming: ease the view a little towards the
+## enemy under the crosshair (never all the way: you still have to aim).
+func _assist_pull(delta: float) -> void:
+	var e := enemy_near_crosshair()
+	if e == null:
+		return
+	var target := e.global_position + Vector3.UP * (0.5 if e.get("crouching") == true else 1.2)
+	var to := (target - camera.global_position).normalized()
+	var want_yaw := atan2(-to.x, -to.z)
+	var want_pitch := asin(clampf(to.y, -1.0, 1.0))
+	var k := clampf(2.5 * delta, 0.0, 1.0)
+	rotation.y += wrapf(want_yaw - rotation.y, -PI, PI) * k
+	head.rotation.x += (want_pitch - head.rotation.x) * k
+
+
+## Whether the right stick is turning the view right now.
+func using_stick() -> bool:
+	return Input.get_vector("look_left", "look_right", "look_up", "look_down") != Vector2.ZERO
+
+
+## The live enemy closest to the middle of the view, within a few degrees
+## (wider when not zoomed) and in sight, or null.
+func enemy_near_crosshair(max_range := 300.0) -> Node3D:
+	var cam := camera
+	if cam == null or not is_inside_tree():
+		return null
+	var eye := cam.global_position
+	var fwd := -cam.global_basis.z
+	var cone := deg_to_rad(4.0) / maxf(zoom_level(), 1.0)
+	var best: Node3D = null
+	var best_angle := cone
+	for e in get_tree().get_nodes_in_group("enemy"):
+		var n := e as Node3D
+		if n == null or float(n.get("health")) <= 0.0:
+			continue
+		var target := n.global_position + Vector3.UP * (0.5 if n.get("crouching") == true else 1.2)
+		var to := target - eye
+		var dist := to.length()
+		if dist > max_range or dist < 0.5:
+			continue
+		var angle := fwd.angle_to(to / dist)
+		if angle >= best_angle:
+			continue
+		var q := PhysicsRayQueryParameters3D.create(eye, target, 1, [get_rid()])
+		var hit := get_world_3d().direct_space_state.intersect_ray(q)
+		if not hit.is_empty() and hit["collider"] != n:
+			continue
+		best = n
+		best_angle = angle
+	return best
+
+
 func look_scale() -> float:
 	if optic != Optic.NONE:
-		return 1.0 / zoom_level()
-	return 0.5 if Input.is_action_pressed("aim") else 1.0
+		return 1.0 / zoom_level() * aim_assist_scale()
+	return (0.5 if held("aim") else 1.0) * aim_assist_scale()

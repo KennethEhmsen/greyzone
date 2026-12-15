@@ -5,6 +5,8 @@ extends RefCounted
 ## Static, so any script can read GameSettings.fov without an autoload.
 
 const PATH := "user://settings.cfg"
+## Where settings are read and saved (tests point it at their own file).
+static var path := PATH
 
 static var mouse_sensitivity := 0.0022
 static var stick_sensitivity := 160.0   ## degrees per second at full right-stick tilt
@@ -45,6 +47,17 @@ const MAX_FPS_CHOICES: Array[int] = [0, 30, 60, 120, 144]
 static var show_fps := false
 ## Weather.Kind: 0 random, 1 clear, 2 overcast, 3 rain.
 static var weather := 0
+# Accessibility (Settings > Accessibility).
+static var toggle_aim := false      ## press aim once to aim, again to stop (instead of holding)
+static var toggle_crouch := false
+static var toggle_sprint := false   ## sprint stays on until you stop moving forward
+static var subtitle_size := 1
+const SUBTITLE_SIZE_NAMES: Array[String] = ["Small", "Normal", "Large", "Very large"]
+const SUBTITLE_SIZES: Array[int] = [18, 22, 30, 38]
+static var ui_scale := 1.0          ## 0.8 to 1.5: menus and HUD
+static var colour_filter := 0
+const COLOUR_FILTER_NAMES: Array[String] = ["Off", "Protanopia (red-weak)", "Deuteranopia (green-weak)", "Tritanopia (blue-weak)"]
+static var aim_assist := true       ## controller only: the view slows over an enemy, and eases towards him while aiming
 static var _loaded := false
 
 
@@ -60,7 +73,7 @@ static func ensure_loaded() -> void:
 
 static func load_settings() -> void:
 	var cfg := ConfigFile.new()
-	if cfg.load(PATH) != OK:
+	if cfg.load(path) != OK:
 		return
 	mouse_sensitivity = cfg.get_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	stick_sensitivity = cfg.get_value("controls", "stick_sensitivity", stick_sensitivity)
@@ -77,6 +90,13 @@ static func load_settings() -> void:
 	music_volume = cfg.get_value("audio", "music_volume", music_volume)
 	radio_volume = cfg.get_value("audio", "radio_volume", radio_volume)
 	subtitles = cfg.get_value("audio", "subtitles", subtitles)
+	toggle_aim = cfg.get_value("access", "toggle_aim", toggle_aim)
+	toggle_crouch = cfg.get_value("access", "toggle_crouch", toggle_crouch)
+	toggle_sprint = cfg.get_value("access", "toggle_sprint", toggle_sprint)
+	subtitle_size = clampi(cfg.get_value("access", "subtitle_size", subtitle_size), 0, SUBTITLE_SIZES.size() - 1)
+	ui_scale = clampf(cfg.get_value("access", "ui_scale", ui_scale), 0.8, 1.5)
+	colour_filter = clampi(cfg.get_value("access", "colour_filter", colour_filter), 0, COLOUR_FILTER_NAMES.size() - 1)
+	aim_assist = cfg.get_value("access", "aim_assist", aim_assist)
 	difficulty = clampi(cfg.get_value("game", "difficulty", difficulty), 0, 2)
 	quality = clampi(cfg.get_value("video", "quality", quality), 0, 3)
 	render_scale = clampf(cfg.get_value("video", "render_scale", render_scale), 0.5, 1.0)
@@ -110,7 +130,14 @@ static func save_settings() -> void:
 	cfg.set_value("video", "max_fps", max_fps)
 	cfg.set_value("video", "show_fps", show_fps)
 	cfg.set_value("game", "weather", weather)
-	cfg.save(PATH)
+	cfg.set_value("access", "toggle_aim", toggle_aim)
+	cfg.set_value("access", "toggle_crouch", toggle_crouch)
+	cfg.set_value("access", "toggle_sprint", toggle_sprint)
+	cfg.set_value("access", "subtitle_size", subtitle_size)
+	cfg.set_value("access", "ui_scale", ui_scale)
+	cfg.set_value("access", "colour_filter", colour_filter)
+	cfg.set_value("access", "aim_assist", aim_assist)
+	cfg.save(path)
 
 
 ## Enemy bullet damage multiplier for the difficulty.
@@ -150,6 +177,13 @@ static func apply() -> void:
 	if tree:
 		AudioBuses.hook(tree)
 		apply_graphics(tree)
+		apply_access(tree)
+
+
+## UI scale and the colour-blind filter, on the whole window.
+static func apply_access(tree: SceneTree) -> void:
+	tree.root.content_scale_factor = ui_scale
+	ColourFilter.apply(tree, colour_filter)
 
 
 ## Quality and render scale for whatever level is loaded.

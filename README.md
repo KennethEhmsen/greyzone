@@ -154,6 +154,24 @@ objective counters. Objectives check every player: one of you reaching a
 place is enough, but "fall back" and "cross the river" need everybody. A Steam
 lobby (GodotSteam) can replace the IP address later.
 
+## Basic training
+
+Menu > **Basic training** (the first Play on a fresh profile offers it once) opens a training ground behind the lines
+(`scripts/maps/specs/m00_training_ground.gd`, mission `scripts/missions/m00_training.gd`). Sixteen steps, one at a time, each
+naming your own key: walk, sprint, vault the low wall, crouch, prone, three plates at 25 m, an aimed hit at 100 m, reload,
+the sniper rifle at 250 m, binoculars (find the red flag), a grenade over the sandbags, the launcher on a car hulk, a
+bandage, an FPV drone into the far car, a roofless shoot house, then the map and back to the start. Nobody shoots back,
+there's no squad and no score; the results screen then offers Mission 1. Targets are `PracticeTarget` props
+(`scripts/props/practice_target.gd`). It lives outside the campaign: `Campaign.TRAINING`, `Mission.training`.
+
+## Accessibility
+
+Settings > **Accessibility**: subtitle size (Small to Very large, with an outline), a colour-blind filter (protanopia,
+deuteranopia, tritanopia: a daltonisation pass over the whole window, `scripts/colour_filter.gd`), menu and HUD size
+(0.8 to 1.5), toggle instead of hold for aim, crouch and sprint, and controller aim assist (the stick slows over an
+enemy and eases towards him while aiming; never with the mouse). Settings > **Reset campaign progress** wipes scores,
+unlocks and seen story cards after asking.
+
 ## Mission 1: Tree Line
 
 The game opens on a main menu (Mission 1, Mission 2, Mission 3, Settings, Quit). Mission 1 has four objectives, shown top right:
@@ -367,6 +385,8 @@ tests/coop_test.gd      co-op test: hosts and starts a second game that joins
 tests/city_missions_test.gd  city Missions 7, 8, 10, 11, 12
 tests/rail_test.gd      rail junction map, Missions 17 to 20
 tests/mountain_test.gd  the five mountain maps (tunnels, stairs, bridge), Missions 21 to 25
+tests/training_test.gd  basic training: the ground, every step, the menu offer
+tests/access_test.gd    accessibility options, toggles, filter, aim assist
 tests/city_test.gd      Mission 9 (Tower Block): the city, stairs, navigation, spawns, objectives
 ```
 
@@ -572,6 +592,14 @@ Keep the GitHub repository private: the Soundza, Blake, Steelfront and PYROLUX l
 
 ## Test
 
+All of them, two at a time, with a summary (GitHub runs this on every pull request, `.github/workflows/tests.yml`):
+
+```
+tools/run_tests.sh                 # or: JOBS=3 tools/run_tests.sh, tools/run_tests.sh city_test score_test
+```
+
+One at a time:
+
 ```
 godot --headless --path . -s tests/smoke_test.gd     # 26 gameplay checks
 godot --headless --path . -s tests/mission_test.gd   # 10 menu, settings and mission checks
@@ -691,7 +719,9 @@ pull requests. Phases:
   screen after a win (S5), and after Mission 20 the ending cards, rolling credits and a "Campaign complete" screen with your totals (S6). Each plays
   once (`user://story.cfg`); Extras in the menu replays them. Card player: `scripts/story_cards.gd`, texts: `scripts/story.gd`. Still to do: the
   lobby briefing map (S4) and the voices (S7, after the text is approved)
-- [ ] Phase 4, tutorial and accessibility (T1 to T3, A1 to A6)
+- [x] Phase 4, tutorial and accessibility: Basic training (16 steps on its own training ground), Settings > Accessibility
+  (subtitle size, colour-blind filter, UI size, toggle aim/crouch/sprint, controller aim assist), Reset campaign progress,
+  and all tests on every PR (`tools/run_tests.sh`, `.github/workflows/tests.yml`)
 - [ ] Editor warnings on Kenneth's PC: the forest pack's materials ask for `res://textures/...` but the folder is `res://Textures/` (Plant JelloBush, Plant1, Bark1, Grassy Vegetation1: breaks on case-sensitive platforms), and a nested `project.godot` in `Blake- The adventurer` (Godot ignores that folder). Fix the paths and tidy the folder
 - [ ] Phase 5, Kenneth's play-test (P1 to P5), then visual pass (V) and Steam (C)
 
