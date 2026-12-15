@@ -119,8 +119,13 @@ func _run() -> void:
 	var plate: PracticeTarget = d.plates[1]
 	_stand(p, d.spot("FiringLine") + Vector3(0, 0.05, 0), plate.aim_point())
 	await _frames(3)
-	p.weapon.try_fire()
-	await _frames(30)
+	# Hip fire has some spread: a few single shots, like a player would.
+	for i in 6:
+		if plate.is_down:
+			break
+		_stand(p, d.spot("FiringLine") + Vector3(0, 0.05, 0), plate.aim_point())
+		p.weapon.try_fire()
+		await _frames(30)
 	_check(plate.is_down, "a rifle round from the firing line knocks a plate down")
 	for t: PracticeTarget in d.plates:
 		t.damage(50.0, p)
