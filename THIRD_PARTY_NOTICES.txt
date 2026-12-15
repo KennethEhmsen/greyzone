@@ -1,0 +1,119 @@
+GREY ZONE: THIRD-PARTY NOTICES
+==============================
+
+Grey Zone uses the software, art and sound listed below. Each entry gives the
+author, the licence and where it lives in the project (path). Places, units
+and people in the game are fictional.
+
+The Godot Engine's own licence and the licences of the libraries built into
+it are shown in the game under Credits > Licences.
+
+
+SOFTWARE
+--------
+
+Godot Engine
+  Juan Linietsky, Ariel Manzur and contributors. MIT licence.
+  https://godotengine.org/license
+
+godot-rust (gdext)
+  godot-rust contributors. Mozilla Public License 2.0.
+  The game's Rust library (rust/) is built with gdext. Its source code is
+  available at https://github.com/godot-rust/gdext and the licence text at
+  https://mozilla.org/MPL/2.0/
+
+Terrain3D  (addons/terrain_3d)
+MIT License
+
+Copyright (c) 2023-2026 Cory Petkovsek, Roope Palmroos, and Contributors.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+ART
+---
+
+Soldier Cole  (assets/cole)
+  Grigory Petrov, https://grigory-petrov.itch.io
+  Royalty-free for games and commercial projects. The raw model may not be
+  resold. "Soldier Cole by Grigory Petrov".
+
+Blake model and animations  (assets/Blake)
+  Manoel da Rocha de Oliveira (Manneko). Free for use in games, commercial or
+  not. The model may not be resold or redistributed on its own.
+
+Steelfront Tanks & Armour  (assets/steelfront)
+  Bluefrost Lowpoly. Steelfront Asset Licence v1.0: use in commercial games;
+  no resale or redistribution of the assets, no NFTs, no AI training.
+
+Guns and tanks  (assets/quaternius)
+  Quaternius, https://quaternius.com. CC0 1.0 (public domain).
+
+Forest vegetation  (assets/foliage)
+Copyright © 2026 Renard Noir
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Ground textures  (assets/terrain)
+  ambientCG, https://ambientcg.com (Ground037). CC0 1.0 (public domain).
+
+PSX characters  (assets/psx_characters)
+  Elbolilloduro, https://elbolilloduro.itch.io/characters-psx
+  Commercial use allowed, no attribution required; the models may not be
+  re-uploaded or redistributed as assets.
+
+PYROLUX Lite  (addons/pyrolux_fx)
+  gennai, https://gennai.itch.io. PYROLUX Lite licence: free for commercial
+  use, no credit required; no redistribution of the pack on its own.
+
+Destroy Anything  (addons/destructible_maker, when present)
+  Blythe Rutherford. Creative Commons Attribution 4.0 International
+  (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+
+Inter typeface  (assets/ui/fonts)
+  Rasmus Andersson.
+  Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+The full licence text is in assets/ui/fonts/OFL.txt and at https://openfontlicense.org
+
+Grey Zone logo  (assets/ui/logo.png, assets/ui/emblem.png, icon.png, icon.ico)
+  Kenneth. All rights reserved.
+
+
+SOUND AND MUSIC
+---------------
+
+Soundza Game Sound Pack  (addons/soundza_game_sfx_starter, assets/audio)
+  Soundza, https://soundza.com. Soundza Standard License
+  (https://soundza.com/license): free for commercial use; the files may not
+  be redistributed on their own, resold or used to train AI.
+
+Music and radio voices  (assets/audio/music, assets/audio/radio)
+  Generated with Suno (https://suno.com) on a paid plan, which grants
+  commercial use of the output.
+
+Story pictures  (assets/story)
+  In-game screenshots of Grey Zone.
+
+Other sound effects  (assets/audio)
+  Made for Grey Zone (synthesised in code).

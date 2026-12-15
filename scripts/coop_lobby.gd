@@ -28,6 +28,7 @@ var _mission_indices: Array[int] = []   ## option index -> MissionCatalog index
 func _ready() -> void:
 	name = "CoopLobby"
 	GameSettings.ensure_loaded()
+	Music.play(get_tree(), Music.THEME)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	_build()
@@ -56,6 +57,8 @@ func _exit_tree() -> void:
 
 func host_game() -> Error:
 	Coop.my_name = Coop.clean_name(_name_edit.text)
+	Avatar.callsign = Coop.my_name
+	Avatar.save()
 	_save_fields()
 	var err := Coop.host(get_tree(), _port())
 	if err != OK:
@@ -69,6 +72,8 @@ func host_game() -> Error:
 
 func join_game() -> Error:
 	Coop.my_name = Coop.clean_name(_name_edit.text)
+	Avatar.callsign = Coop.my_name
+	Avatar.save()
 	_save_fields()
 	var err := Coop.join(get_tree(), _address_edit.text.strip_edges(), _port())
 	if err != OK:
@@ -106,7 +111,7 @@ func back_to_menu() -> void:
 # --- network ------------------------------------------------------------------
 
 func _on_connected() -> void:
-	_register.rpc_id(1, Coop.my_name)
+	_register.rpc_id(1, Coop.my_name, Avatar.to_dict())
 
 
 func _on_connection_failed() -> void:
@@ -132,11 +137,11 @@ func _on_peer_disconnected(id: int) -> void:
 
 ## Client -> host: here's my name.
 @rpc("any_peer", "call_remote", "reliable")
-func _register(player_name: String) -> void:
+func _register(player_name: String, look: Dictionary = {}) -> void:
 	if not Coop.hosting:
 		return
 	var id := multiplayer.get_remote_sender_id()
-	Coop.players[id] = {"name": Coop.clean_name(player_name), "ready": false, "slot": Coop.free_slot()}
+	Coop.players[id] = {"name": Coop.clean_name(player_name), "ready": false, "slot": Coop.free_slot(), "look": Coop.clean_look(look)}
 	_sync_players.rpc(Coop.players)
 	_refresh()
 
@@ -224,7 +229,8 @@ func _build() -> void:
 	_connect_box = VBoxContainer.new()
 	_connect_box.add_theme_constant_override("separation", 10)
 	col.add_child(_connect_box)
-	_name_edit = _field(_connect_box, "Your name", cfg.get_value("coop", "name", Coop.my_name))
+	Avatar.ensure_loaded()
+	_name_edit = _field(_connect_box, "Your name", Avatar.callsign if Avatar.callsign != "Soldier" else cfg.get_value("coop", "name", Coop.my_name))
 	_address_edit = _field(_connect_box, "Host address", cfg.get_value("coop", "address", "127.0.0.1"))
 	_port_edit = _field(_connect_box, "Port", str(cfg.get_value("coop", "port", Coop.DEFAULT_PORT)))
 	var row := HBoxContainer.new()

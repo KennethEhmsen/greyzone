@@ -15,6 +15,7 @@ const HITS_TO_KILL := 3
 const STAY_WITH := 45.0
 
 var ifv: ArmouredVehicle
+var route: Array[Vector3] = []
 var leg := 0
 var hits := 0
 var _at_timers := {}   ## Enemy -> seconds to its next rocket
@@ -37,31 +38,35 @@ func setup(_m: Main) -> void:
 
 
 func start() -> void:
+	route.clear()
+	for i in ROUTE.size():
+		route.append(spot("Route%d" % (i + 1), ROUTE[i]))
 	ifv = ArmouredVehicle.new()
 	ifv.kind = ArmouredVehicle.Kind.IFV
 	ifv.friendly = true
 	ifv.health = 10000.0   # rockets are counted as hits instead
 	ifv.engage_range = 90.0
 	ifv.advance_speed = 3.0
-	ifv.position = Vector3(4, 0, 10)
+	ifv.position = spot("IFVStart", Vector3(4, 0.1, 10)) - Vector3(0, 0.1, 0)
 	ifv.rotation.y = 0.0   # facing north
 	main.add_child(ifv)
 	main._register(ifv)
-	ifv.advance_to = ROUTE[0]
+	ifv.advance_to = route[0]
 	# Riflemen in the fields and along the tree line.
-	for p: Vector3 in [Vector3(-20, 0.1, -50), Vector3(24, 0.1, -55), Vector3(-6, 0.1, -60)]:
+	for p in numbered("Field", [Vector3(-20, 0.1, -50), Vector3(24, 0.1, -55), Vector3(-6, 0.1, -60)]):
 		enemy(p, Enemy.Role.RIFLEMAN, "field", PI)
 	# The village: three anti-tank teams with riflemen and an MG.
-	for p: Vector3 in [Vector3(-10, 0.1, -84), Vector3(18, 0.1, -96), Vector3(-22, 0.1, -104)]:
+	for p in numbered("AT", [Vector3(-10, 0.1, -84), Vector3(18, 0.1, -96), Vector3(-22, 0.1, -104)]):
 		enemy(p, Enemy.Role.RIFLEMAN, "at_team", PI)
-	for p: Vector3 in [Vector3(-14, 0.1, -76), Vector3(8, 0.1, -80), Vector3(28, 0.1, -88), Vector3(0, 0.1, -98)]:
+	for p in numbered("Village", [Vector3(-14, 0.1, -76), Vector3(8, 0.1, -80), Vector3(28, 0.1, -88), Vector3(0, 0.1, -98)]):
 		enemy(p, Enemy.Role.RIFLEMAN, "village", PI + randf_range(-0.5, 0.5))
-	enemy(Vector3(-4, 0.1, -70), Enemy.Role.MACHINE_GUNNER, "village", PI)
+	enemy(spot("VillageMG", Vector3(-4, 0.1, -70)), Enemy.Role.MACHINE_GUNNER, "village", PI)
 	# The rise: dug in, with one more anti-tank team and a sniper.
-	for p: Vector3 in [Vector3(-12, 0.1, -140), Vector3(18, 0.1, -144), Vector3(30, 0.1, -136)]:
+	for p in numbered("Rise", [Vector3(-12, 0.1, -140), Vector3(18, 0.1, -144), Vector3(30, 0.1, -136)]):
 		enemy(p, Enemy.Role.RIFLEMAN, "rise", PI)
-	enemy(Vector3(-2, 0.1, -146), Enemy.Role.RIFLEMAN, "at_team_rise", PI).add_to_group("rise")
-	enemy(Vector3(30, 0.1, -150), Enemy.Role.SNIPER, "rise", PI)
+	enemy(spot("RiseAT", Vector3(-2, 0.1, -146)), Enemy.Role.RIFLEMAN, "at_team_rise", PI).add_to_group("rise")
+	enemy(spot("RiseSniper", Vector3(30, 0.1, -150)), Enemy.Role.SNIPER, "rise", PI)
+
 
 
 func at_teams() -> Array[Enemy]:
@@ -80,18 +85,18 @@ func tick(delta: float) -> void:
 		message("Iron Six is waiting for you. Stay with the IFV.", 3.0)
 	_waiting_shown = ifv.hold
 	# Next leg once this one is done and the objective allows it.
-	if leg < ROUTE.size() and _arrived():
+	if leg < route.size() and _arrived():
 		var last_leg_now: int = LEG_FOR_STEP[mini(step(), LEG_FOR_STEP.size() - 1)]
 		if leg < last_leg_now:
 			leg += 1
-			ifv.advance_to = ROUTE[leg]
+			ifv.advance_to = route[leg]
 	_update_at_teams(delta)
 	if step() == 1:
 		update_objective("Push through the village: kill the anti-tank teams (%d/3 left)" % alive("at_team").size())
 
 
 func _arrived() -> bool:
-	var to: Vector3 = ROUTE[leg] - ifv.global_position
+	var to: Vector3 = route[leg] - ifv.global_position
 	return Vector2(to.x, to.z).length() < 1.0
 
 

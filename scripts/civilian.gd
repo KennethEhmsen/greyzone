@@ -28,6 +28,10 @@ var state := State.CALM
 ## Escort duty (medics on a casualty run): walks after this node and keeps
 ## going under fire instead of hiding. Clear it to let them be.
 var follow: Node3D = null
+## Co-op, on a joined player: the host moves this civilian; here it only
+## follows the host's position updates and animates.
+var puppet := false
+var _last_pos := Vector3.ZERO
 var follow_distance := 3.5
 ## Kneeling and working (treating a casualty); stays put.
 var working := false
@@ -77,6 +81,7 @@ func _ready() -> void:
 	_agent = NavigationAgent3D.new()
 	_agent.path_desired_distance = 0.6
 	_agent.target_desired_distance = 0.8
+	_agent.path_search_max_polygons = 32768   # the big forest maps have ~100k
 	add_child(_agent)
 	_model = CivilianModel.new()
 	_model.character = character if character != "" else _pick_character()
@@ -94,6 +99,9 @@ func _pick_character() -> String:
 
 
 func _physics_process(delta: float) -> void:
+	if puppet:
+		_puppet_animate(delta)
+		return
 	CraterGround.fit(self)
 	if state == State.DEAD:
 		return
@@ -183,23 +191,30 @@ func alarm(from: Vector3) -> void:
 
 ## Nearest reachable spot within HIDE_SEARCH that the threat can't see,
 ## preferring spots further from it. Otherwise just away from it.
+##
+## The spots are scored first and only the best few are snapped onto the
+## navigation mesh: on the big city mesh each snap is slow, and doing all 48
+## for every civilian in earshot of a shot stalled the game for a quarter
+## of a second.
 func _hiding_place(threat: Vector3) -> Vector3:
 	var nav_map := get_world_3d().navigation_map
-	var best := Vector3.ZERO
-	var best_score := INF
+	var spots: Array = []   # [score, point]
 	for ring: float in [4.0, 8.0, 14.0, HIDE_SEARCH]:
 		for i in 12:
 			var angle := TAU * i / 12.0
 			var p := global_position + Vector3(cos(angle), 0.0, sin(angle)) * ring
-			p = NavigationServer3D.map_get_closest_point(nav_map, p)
-			if _visible_from(p, threat):
-				continue
-			var score := p.distance_to(global_position) - p.distance_to(threat) * 0.5
-			if score < best_score:
-				best_score = score
-				best = p
-	if best_score < INF:
-		return best
+			spots.append([p.distance_to(global_position) - p.distance_to(threat) * 0.5, p])
+	spots.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var snaps := 0
+	for s: Array in spots:
+		if _visible_from(s[1], threat):
+			continue
+		var p := NavigationServer3D.map_get_closest_point(nav_map, s[1])
+		snaps += 1
+		if p.distance_to(s[1]) < 1.5 and not _visible_from(p, threat):
+			return p
+		if snaps >= 4:
+			break
 	var away := Vector3(global_position.x - threat.x, 0.0, global_position.z - threat.z).normalized()
 	return NavigationServer3D.map_get_closest_point(nav_map, global_position + away * 15.0)
 
@@ -228,6 +243,19 @@ func damage(amount: float, source: Node = null) -> void:
 	_model.play_death()
 	Sounds.play_3d(get_parent() as Node3D, Sounds.BODY_FALL, global_position, 0.0, 0.1, 60.0)
 	harmed.emit(player_did)
+
+
+func _puppet_animate(delta: float) -> void:
+	if state == State.DEAD:
+		return
+	var speed := Vector2(global_position.x - _last_pos.x, global_position.z - _last_pos.z).length() / maxf(delta, 0.001)
+	_last_pos = global_position
+	if working:
+		_model.play_cower()
+	elif speed > 0.3:
+		_model.play_move(speed)
+	else:
+		_model.play_idle()
 
 
 ## Where an enemy or bullet would aim: the chest.

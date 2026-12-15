@@ -9,6 +9,8 @@ const ARMBAND := Color(0.2, 0.85, 0.3)
 
 var peer_id := 0
 var callsign := ""
+## Their avatar (Avatar.to_dict() as they sent it); empty: the default soldier.
+var look := {}
 var is_dead := false
 var crouching := false
 var _target_pos := Vector3.ZERO
@@ -30,8 +32,7 @@ func _ready() -> void:
 	_collider.shape = capsule
 	_collider.position.y = 0.9
 	add_child(_collider)
-	_model = SoldierModel.new()
-	_model.armband = ARMBAND
+	_model = _new_model()
 	add_child(_model)
 	_tag = Label3D.new()
 	_tag.text = callsign
@@ -64,9 +65,16 @@ func apply_state(pos: Vector3, yaw: float, crouched: bool, dead: bool) -> void:
 		else:
 			# Back from a checkpoint: a fresh body (the death pose doesn't undo).
 			_model.queue_free()
-			_model = SoldierModel.new()
-			_model.armband = ARMBAND
+			_model = _new_model()
 			add_child(_model)
+
+
+func _new_model() -> SoldierModel:
+	if look.is_empty():
+		var m := SoldierModel.new()
+		m.armband = ARMBAND
+		return m
+	return Avatar.make_model(look)
 
 
 func aim_point() -> Vector3:

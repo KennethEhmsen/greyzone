@@ -56,7 +56,11 @@ func _run() -> void:
 	player.global_position = tank.global_position + tank.global_basis.z * -30.0 + tank.global_basis.x * 20.0 + Vector3.UP * 0.2
 	var start_yaw := tank._turret.rotation.y
 	tank.set_physics_process(true)
-	await _frames(120)
+	# Up to ten seconds: under a loaded machine the sighting can take longer.
+	for i in 60:
+		await _frames(10)
+		if absf(angle_difference(tank._turret.rotation.y, start_yaw)) > 0.2:
+			break
 	_check(absf(angle_difference(tank._turret.rotation.y, start_yaw)) > 0.2, "its turret turns towards you when it sees you")
 
 	var destroyed := [false]

@@ -17,10 +17,13 @@ static var use_pyrolux := true
 ## which is what makes trenches and walls worth hiding behind.
 ## `destruction` is the damage dealt to breakable scenery at the centre of the
 ## blast (see Destruction); 0 leaves walls and fences alone.
-static func explode(world: Node3D, pos: Vector3, radius: float, damage: float, source: Node = null, destruction := 0.0) -> void:
+## `harm` false: the look, sound, crater and wall damage only, nobody hurt.
+## Co-op team mates see the host's blasts that way (the host deals the damage).
+static func explode(world: Node3D, pos: Vector3, radius: float, damage: float, source: Node = null, destruction := 0.0, harm := true) -> void:
 	var space := world.get_world_3d().direct_space_state
-	Civilian.alarm_near(world.get_tree(), pos, 90.0)
-	for node in world.get_tree().get_nodes_in_group("damageable"):
+	if harm:
+		Civilian.alarm_near(world.get_tree(), pos, 90.0)
+	for node in (world.get_tree().get_nodes_in_group("damageable") if harm else []):
 		if node == source or not (node is Node3D):
 			continue
 		var target := node as Node3D

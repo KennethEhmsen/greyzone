@@ -132,7 +132,7 @@ func _run() -> void:
 	_check(main.ifv != null and not main.ifv.dead, "an IFV stands on the square")
 	_check(get_nodes_in_group("civilian").size() >= 8 or main.find_children("*", "Civilian", true, false).size() >= 8, "civilians in the yards and at the aid post")
 	_check(main.find_children("*", "AmmoCrate", true, false).size() >= 4, "ammo crates along the way")
-	_check(main.squad.size() == 2, "your squad comes with you")
+	_check(main.squad.size() == 3, "your squad comes with you")
 
 	# An enemy runs up the stairs.
 	var climber := main.spawn_enemy(b14.entrance_points()[0], Enemy.Role.RIFLEMAN)

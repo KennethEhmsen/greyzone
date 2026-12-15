@@ -11,7 +11,14 @@ var _invert: CheckButton
 var _fov: HSlider
 var _difficulty: OptionButton
 var _volume: HSlider
-var _fullscreen: CheckButton
+var _effects: HSlider
+var _music: HSlider
+var _radio: HSlider
+var _subtitles: CheckButton
+var _display_mode: OptionButton
+var _resolution: OptionButton
+var _brightness: HSlider
+var _res_list: Array[Vector2i] = []
 var _quality: OptionButton
 var _weather: OptionButton
 var _scale: HSlider
@@ -21,11 +28,15 @@ var _show_fps: CheckButton
 var _columns: HBoxContainer
 var _controls: ControlsPanel
 var _controls_button: Button
+var _about: AboutPanel
+var _avatar: AvatarPanel
+var _avatar_button: Button
+var _about_button: Button
 var _title: Label
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(900, 0)
+	custom_minimum_size = Vector2(1180, 0)
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 14)
 	add_child(outer)
@@ -47,6 +58,10 @@ func _ready() -> void:
 	video.add_theme_constant_override("separation", 10)
 	video.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	columns.add_child(video)
+	var sound := VBoxContainer.new()
+	sound.add_theme_constant_override("separation", 10)
+	sound.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	columns.add_child(sound)
 
 	# Left: game, controls, sound.
 	_difficulty = _options(box, "Difficulty", GameSettings.DIFFICULTY_NAMES, GameSettings.difficulty)
@@ -54,13 +69,26 @@ func _ready() -> void:
 	_sens = _slider(box, "Mouse sensitivity", 0.0005, 0.006, 0.0001, GameSettings.mouse_sensitivity)
 	_stick = _slider(box, "Controller look speed", 60.0, 360.0, 5.0, GameSettings.stick_sensitivity)
 	_invert = _check(box, "Invert look (up/down)", GameSettings.invert_y)
-	_volume = _slider(box, "Volume", 0.0, 1.0, 0.01, GameSettings.master_volume)
 	_controls_button = Button.new()
 	_controls_button.text = "Controls (rebind keys and buttons)..."
 	_controls_button.custom_minimum_size = Vector2(0, 40)
 	_controls_button.pressed.connect(show_controls)
 	box.add_child(_controls_button)
 	Sounds.hook_button(_controls_button)
+	_avatar_button = Button.new()
+	_avatar_button.name = "SoldierButton"
+	_avatar_button.text = "Your soldier (look and call sign)..."
+	_avatar_button.custom_minimum_size = Vector2(0, 40)
+	_avatar_button.pressed.connect(show_avatar)
+	box.add_child(_avatar_button)
+	Sounds.hook_button(_avatar_button)
+	_about_button = Button.new()
+	_about_button.name = "AboutButton"
+	_about_button.text = "About, terms and privacy..."
+	_about_button.custom_minimum_size = Vector2(0, 40)
+	_about_button.pressed.connect(show_about)
+	box.add_child(_about_button)
+	Sounds.hook_button(_about_button)
 
 	# Right: video.
 	_quality = _options(video, "Graphics quality (grass, shadows, ambient occlusion)", GameSettings.QUALITY_NAMES, GameSettings.quality)
@@ -70,13 +98,33 @@ func _ready() -> void:
 	for f in GameSettings.MAX_FPS_CHOICES:
 		fps_names.append("No limit" if f == 0 else "%d" % f)
 	_max_fps = _options(video, "Frame rate limit", fps_names, maxi(GameSettings.MAX_FPS_CHOICES.find(GameSettings.max_fps), 0))
-	_fullscreen = _check(video, "Fullscreen", GameSettings.fullscreen)
+	_display_mode = _options(video, "Display mode", GameSettings.DISPLAY_MODE_NAMES, GameSettings.display_mode)
+	_res_list = GameSettings.resolutions_for_screen()
+	var res_names: Array[String] = []
+	for r in _res_list:
+		res_names.append("%d x %d" % [r.x, r.y])
+	_resolution = _options(video, "Window size (windowed mode)", res_names, maxi(_res_list.find(GameSettings.resolution), 0))
+	_brightness = _slider(video, "Brightness", GameSettings.BRIGHTNESS_MIN, GameSettings.BRIGHTNESS_MAX, 0.05, GameSettings.brightness)
 	_vsync = _check(video, "V-sync", GameSettings.vsync)
 	_show_fps = _check(video, "Show FPS", GameSettings.show_fps)
+
+	# Third column: sound.
+	_volume = _slider(sound, "Master volume", 0.0, 1.0, 0.01, GameSettings.master_volume)
+	_effects = _slider(sound, "Effects (guns, explosions, ambience)", 0.0, 1.0, 0.01, GameSettings.effects_volume)
+	_music = _slider(sound, "Music", 0.0, 1.0, 0.01, GameSettings.music_volume)
+	_radio = _slider(sound, "Radio voices", 0.0, 1.0, 0.01, GameSettings.radio_volume)
+	_subtitles = _check(sound, "Radio subtitles", GameSettings.subtitles)
 
 	_controls = ControlsPanel.new()
 	_controls.visible = false
 	outer.add_child(_controls)
+	_about = AboutPanel.new()
+	_about.visible = false
+	outer.add_child(_about)
+	_avatar = AvatarPanel.new()
+	_avatar.name = "SoldierPage"
+	_avatar.visible = false
+	outer.add_child(_avatar)
 
 	var back := Button.new()
 	back.text = "Back"
@@ -132,7 +180,14 @@ func _apply() -> void:
 	GameSettings.invert_y = _invert.button_pressed
 	GameSettings.fov = _fov.value
 	GameSettings.master_volume = _volume.value
-	GameSettings.fullscreen = _fullscreen.button_pressed
+	GameSettings.effects_volume = _effects.value
+	GameSettings.music_volume = _music.value
+	GameSettings.radio_volume = _radio.value
+	GameSettings.subtitles = _subtitles.button_pressed
+	GameSettings.display_mode = _display_mode.selected
+	GameSettings.resolution = _res_list[clampi(_resolution.selected, 0, _res_list.size() - 1)]
+	_resolution.disabled = GameSettings.display_mode != 0
+	GameSettings.brightness = _brightness.value
 	GameSettings.difficulty = _difficulty.selected
 	GameSettings.quality = _quality.selected
 	GameSettings.weather = _weather.selected
@@ -158,6 +213,30 @@ func show_controls() -> void:
 	_controls.focus_first()
 
 
+## Swaps the settings columns for the About page (terms and privacy).
+func show_about() -> void:
+	_columns.visible = false
+	_about.visible = true
+	_title.text = "SETTINGS  >  ABOUT"
+	_about.focus_first()
+
+
+## Swaps the settings columns for the Soldier page (your avatar).
+func show_avatar() -> void:
+	_columns.visible = false
+	_avatar.visible = true
+	_title.text = "SETTINGS  >  YOUR SOLDIER"
+	_avatar.focus_first()
+
+
+func is_avatar_open() -> bool:
+	return _avatar.visible
+
+
+func is_about_open() -> bool:
+	return _about.visible
+
+
 func is_controls_open() -> bool:
 	return _controls.visible
 
@@ -166,6 +245,8 @@ func _show_main_page() -> void:
 	if _controls.is_listening():
 		_controls.cancel_listening()
 	_controls.visible = false
+	_about.visible = false
+	_avatar.visible = false
 	_columns.visible = true
 	_title.text = "SETTINGS"
 
@@ -174,6 +255,12 @@ func _on_back() -> void:
 	if _controls.visible:
 		_show_main_page()
 		_controls_button.grab_focus()
+	elif _about.visible:
+		_show_main_page()
+		_about_button.grab_focus()
+	elif _avatar.visible:
+		_show_main_page()
+		_avatar_button.grab_focus()
 	else:
 		close()
 

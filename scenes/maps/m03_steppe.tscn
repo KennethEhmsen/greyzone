@@ -1,0 +1,420 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/gen_level.gd" id="1_tlv3a"]
+[ext_resource type="Shader" path="res://assets/shaders/sky.gdshader" id="2_5qrrk"]
+[ext_resource type="Terrain3DMaterial" path="res://terrain/terrain_material.tres" id="3_gjqpm"]
+[ext_resource type="Terrain3DAssets" path="res://terrain/terrain_assets.tres" id="4_lulq3"]
+[ext_resource type="PackedScene" path="res://scenes/props/trench_segment.tscn" id="5_mmhf3"]
+[ext_resource type="Script" path="res://scripts/props/trench_segment.gd" id="6_tybdr"]
+[ext_resource type="PackedScene" path="res://scenes/props/ammo_crate.tscn" id="7_xf34t"]
+[ext_resource type="Script" path="res://scripts/props/ammo_crate.gd" id="8_c3l52"]
+[ext_resource type="PackedScene" path="res://scenes/props/sandbag_wall.tscn" id="9_6kje6"]
+[ext_resource type="PackedScene" path="res://scenes/props/house.tscn" id="10_8mtfl"]
+[ext_resource type="Script" path="res://scripts/props/house.gd" id="11_vbcas"]
+[ext_resource type="PackedScene" path="res://scenes/props/hay_bale.tscn" id="12_fugdw"]
+[ext_resource type="PackedScene" path="res://scenes/props/fence.tscn" id="13_dvoxf"]
+[ext_resource type="PackedScene" path="res://scenes/props/wreck.tscn" id="14_ieuut"]
+[ext_resource type="Script" path="res://scripts/props/signal_mast.gd" id="15_ross1"]
+[ext_resource type="PackedScene" path="res://scenes/props/tank_wreck.tscn" id="16_5f8e4"]
+[ext_resource type="Script" path="res://scripts/props/tank_wreck.gd" id="17_vtqkn"]
+[ext_resource type="Script" path="res://scripts/maps/gen_woods.gd" id="18_fnx0r"]
+[ext_resource type="Script" path="res://scripts/props/grass_field.gd" id="19_gd3x8"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_40rha"]
+shader = ExtResource("2_5qrrk")
+shader_parameter/zenith_color = null
+shader_parameter/horizon_color = null
+shader_parameter/ground_color = null
+shader_parameter/sun_size = null
+shader_parameter/sun_glow = null
+shader_parameter/cloud_coverage = null
+shader_parameter/cloud_softness = null
+shader_parameter/cloud_lit = null
+shader_parameter/cloud_shade = null
+shader_parameter/cloud_scale = null
+shader_parameter/wind = null
+
+[sub_resource type="Sky" id="Sky_qd8sc"]
+sky_material = SubResource("ShaderMaterial_40rha")
+process_mode = 2
+radiance_size = 2
+
+[sub_resource type="Environment" id="Environment_n7rkn"]
+background_mode = 2
+sky = SubResource("Sky_qd8sc")
+ambient_light_source = 3
+ambient_light_energy = 0.8
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.4
+glow_bloom = 0.04
+glow_hdr_threshold = 1.2
+fog_enabled = true
+fog_light_color = Color(0.68, 0.74, 0.8, 1)
+fog_sun_scatter = 0.25
+fog_density = 0.0016
+fog_aerial_perspective = 0.55
+fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.08
+
+[node name="M03Steppe" type="Node3D" unique_id=422373229]
+script = ExtResource("1_tlv3a")
+spec_id = "m03_steppe"
+player_start = Vector3(0, 0.6, 1)
+map_area = Rect2(-480, -880, 960, 960)
+aid_post = Vector3(0, -0.10763085, 24)
+home_rect = Rect2(-40, -3, 80, 7)
+nav_cell = 0.5
+nav_dir = "res://terrain/maps/m03_steppe"
+nav_bounds = AABB(-420, -30, -800, 840, 90, 880)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=757536789]
+environment = SubResource("Environment_n7rkn")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1301392474]
+transform = Transform3D(0.76604444, 0.3213938, -0.55667037, 0, 0.8660254, 0.5, 0.6427876, -0.38302222, 0.66341394, 0, 0, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.25
+light_angular_distance = 0.5
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 200.0
+
+[node name="Ground" type="Node3D" parent="." unique_id=2144922090]
+
+[node name="Terrain3D" type="Terrain3D" parent="Ground" unique_id=938461009]
+data_directory = "res://terrain/maps/m03_steppe"
+material = ExtResource("3_gjqpm")
+assets = ExtResource("4_lulq3")
+collision_mode = 3
+displacement_sharpness = 0.5
+
+[node name="StartLine" type="Node3D" parent="." unique_id=1871382490]
+metadata/container = true
+
+[node name="TrenchSegment" type="Node3D" parent="StartLine" unique_id=196040033 instance=ExtResource("5_mmhf3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -27, 0, 0)
+script = ExtResource("6_tybdr")
+
+[node name="TrenchSegment2" type="Node3D" parent="StartLine" unique_id=1161393336 instance=ExtResource("5_mmhf3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 0)
+script = ExtResource("6_tybdr")
+
+[node name="TrenchSegment3" type="Node3D" parent="StartLine" unique_id=582500048 instance=ExtResource("5_mmhf3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, 0)
+script = ExtResource("6_tybdr")
+
+[node name="TrenchSegment4" type="Node3D" parent="StartLine" unique_id=1841141489 instance=ExtResource("5_mmhf3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 27, 0, 0)
+script = ExtResource("6_tybdr")
+
+[node name="AmmoCrate" type="Node3D" parent="StartLine" unique_id=146054823 instance=ExtResource("7_xf34t")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 2.5)
+script = ExtResource("8_c3l52")
+
+[node name="SandbagWall" type="Node3D" parent="StartLine" unique_id=7366499 instance=ExtResource("9_6kje6")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.026038414, 22)
+
+[node name="Farm" type="Node3D" parent="." unique_id=1662455091]
+metadata/container = true
+
+[node name="House" type="Node3D" parent="Farm" unique_id=662855707 instance=ExtResource("10_8mtfl")]
+transform = Transform3D(0.99875027, 0, 0.04997917, 0, 1, 0, -0.04997917, 0, 0.99875027, 160, 1.1805546, -530)
+script = ExtResource("11_vbcas")
+width = 14.0
+depth = 9.0
+walls = 1
+
+[node name="House2" type="Node3D" parent="Farm" unique_id=1545787272 instance=ExtResource("10_8mtfl")]
+transform = Transform3D(0.9950042, 0, -0.09983342, 0, 1, 0, 0.09983342, 0, 0.9950042, 192, 1.788233, -538)
+script = ExtResource("11_vbcas")
+width = 14.0
+depth = 9.0
+damaged = true
+walls = 1
+
+[node name="House3" type="Node3D" parent="Farm" unique_id=3106048 instance=ExtResource("10_8mtfl")]
+transform = Transform3D(-0.029199546, 0, 0.9995736, 0, 1, 0, -0.9995736, 0, -0.029199546, 202, 1.2396438, -506)
+script = ExtResource("11_vbcas")
+width = 9.0
+depth = 7.0
+
+[node name="House4" type="Node3D" parent="Farm" unique_id=1131803036 instance=ExtResource("10_8mtfl")]
+transform = Transform3D(0.9800666, 0, 0.19866933, 0, 1, 0, -0.19866933, 0, 0.9800666, 162, 0.24350871, -502)
+script = ExtResource("11_vbcas")
+width = 7.0
+damaged = true
+
+[node name="HayBale" type="Node3D" parent="Farm" unique_id=459311749 instance=ExtResource("12_fugdw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 176, 0.98439044, -516)
+
+[node name="HayBale2" type="Node3D" parent="Farm" unique_id=348732687 instance=ExtResource("12_fugdw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 177.7, 1.0236665, -516)
+
+[node name="HayBale3" type="Node3D" parent="Farm" unique_id=103537041 instance=ExtResource("12_fugdw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 179.4, 1.061783, -516)
+
+[node name="HayBale4" type="Node3D" parent="Farm" unique_id=893199461 instance=ExtResource("12_fugdw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 181.1, 1.0947906, -516)
+
+[node name="HayBale5" type="Node3D" parent="Farm" unique_id=773581191 instance=ExtResource("12_fugdw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 182.8, 1.1177356, -516)
+
+[node name="HayBale6" type="Node3D" parent="Farm" unique_id=759169203 instance=ExtResource("12_fugdw")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 184.5, 1.1257057, -516)
+
+[node name="Fence" type="Node3D" parent="Farm" unique_id=11138540 instance=ExtResource("13_dvoxf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140, -0.032143217, -486)
+
+[node name="Fence2" type="Node3D" parent="Farm" unique_id=2129733387 instance=ExtResource("13_dvoxf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 147.27272, -0.05539054, -486)
+
+[node name="Fence3" type="Node3D" parent="Farm" unique_id=28669803 instance=ExtResource("13_dvoxf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 154.54546, -0.18294652, -486)
+
+[node name="Fence4" type="Node3D" parent="Farm" unique_id=436466400 instance=ExtResource("13_dvoxf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.81818, -0.0007638298, -486)
+
+[node name="Fence5" type="Node3D" parent="Farm" unique_id=1273778532 instance=ExtResource("13_dvoxf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 169.09091, 0.69204706, -486)
+
+[node name="Fence6" type="Node3D" parent="Farm" unique_id=17169696 instance=ExtResource("13_dvoxf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 176.36363, 1.3165245, -486)
+
+[node name="Fence7" type="Node3D" parent="Farm" unique_id=453342545 instance=ExtResource("13_dvoxf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 183.63637, 1.6965514, -486)
+
+[node name="Fence8" type="Node3D" parent="Farm" unique_id=1623686908 instance=ExtResource("13_dvoxf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190.90909, 2.0415761, -486)
+
+[node name="Fence9" type="Node3D" parent="Farm" unique_id=1401732914 instance=ExtResource("13_dvoxf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 198.18182, 2.5598545, -486)
+
+[node name="Fence10" type="Node3D" parent="Farm" unique_id=604982405 instance=ExtResource("13_dvoxf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 205.45454, 2.9671302, -486)
+
+[node name="Fence11" type="Node3D" parent="Farm" unique_id=2014462396 instance=ExtResource("13_dvoxf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 212.72726, 3.0270517, -486)
+
+[node name="Fence12" type="Node3D" parent="Farm" unique_id=2021374493 instance=ExtResource("13_dvoxf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 220, 3.10712, -486)
+
+[node name="Wreck" type="Node3D" parent="Farm" unique_id=1028613370 instance=ExtResource("14_ieuut")]
+transform = Transform3D(0.3623577, 0, 0.9320391, 0, 1, 0, -0.9320391, 0, 0.3623577, 210, 1.5170757, -522)
+
+[node name="EnemyPositions" type="Node3D" parent="." unique_id=899052890]
+metadata/container = true
+
+[node name="SandbagWall" type="Node3D" parent="EnemyPositions" unique_id=1496508818 instance=ExtResource("9_6kje6")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -60, -1.1198208, -228)
+
+[node name="SandbagWall2" type="Node3D" parent="EnemyPositions" unique_id=1672082330 instance=ExtResource("9_6kje6")]
+transform = Transform3D(-0.7648422, 0, 0.64421767, 0, 1, 0, -0.64421767, 0, -0.7648422, -55, -1.3452338, -231)
+
+[node name="SandbagWall3" type="Node3D" parent="EnemyPositions" unique_id=673887113 instance=ExtResource("9_6kje6")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -205, -6.0349865, -555)
+
+[node name="SandbagWall4" type="Node3D" parent="EnemyPositions" unique_id=1907416121 instance=ExtResource("9_6kje6")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 40, 4.9482617, -696)
+
+[node name="SandbagWall5" type="Node3D" parent="EnemyPositions" unique_id=1220143455 instance=ExtResource("9_6kje6")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 45, 5.0336323, -700)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="EnemyPositions" unique_id=696754180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46, 4.9967866, -706)
+script = ExtResource("15_ross1")
+
+[node name="Fields" type="Node3D" parent="." unique_id=1723596947]
+metadata/container = true
+
+[node name="HayBale" type="Node3D" parent="Fields" unique_id=877998955 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9916733, 0, 0.1287792, 0, 1, 0, -0.1287792, 0, 0.9916733, -64.87454, 1.4945362, -83.59652)
+
+[node name="HayBale2" type="Node3D" parent="Fields" unique_id=1678043536 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.96287316, 0, 0.26995426, 0, 1, 0, -0.26995426, 0, 0.96287316, -63.17454, 1.4281282, -83.89963)
+
+[node name="HayBale3" type="Node3D" parent="Fields" unique_id=289167392 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9560694, 0, 0.29314035, 0, 1, 0, -0.29314035, 0, 0.9560694, -61.47454, 1.3662846, -83.60185)
+
+[node name="HayBale4" type="Node3D" parent="Fields" unique_id=196704449 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9999867, 0, 0.005151855, 0, 1, 0, -0.005151855, 0, 0.9999867, 231.9859, -1.5502872, -89.3802)
+
+[node name="HayBale5" type="Node3D" parent="Fields" unique_id=1669642690 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.98418975, 0, 0.17711738, 0, 1, 0, -0.17711738, 0, 0.98418975, 233.6859, -1.5510161, -89.69496)
+
+[node name="HayBale6" type="Node3D" parent="Fields" unique_id=1806597720 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9596924, 0, 0.28105238, 0, 1, 0, -0.28105238, 0, 0.9596924, 235.3859, -1.5324874, -89.26325)
+
+[node name="HayBale7" type="Node3D" parent="Fields" unique_id=1563474212 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.99793977, 0, 0.064157486, 0, 1, 0, -0.064157486, 0, 0.99793977, 230.12268, 0.3997385, -406.9666)
+
+[node name="HayBale8" type="Node3D" parent="Fields" unique_id=1632707281 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.93539643, 0, 0.3536008, 0, 1, 0, -0.3536008, 0, 0.93539643, 231.82268, 0.29300624, -407.05222)
+
+[node name="HayBale9" type="Node3D" parent="Fields" unique_id=980434242 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9780501, 0, 0.20836975, 0, 1, 0, -0.20836975, 0, 0.9780501, 233.52267, 0.20347369, -407.45874)
+
+[node name="HayBale10" type="Node3D" parent="Fields" unique_id=427232731 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.973275, 0, 0.22964266, 0, 1, 0, -0.22964266, 0, 0.973275, 181.47287, 1.5791311, -487.02676)
+
+[node name="HayBale11" type="Node3D" parent="Fields" unique_id=507050147 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9844308, 0, 0.17577262, 0, 1, 0, -0.17577262, 0, 0.9844308, 183.17287, 1.6593155, -487.16653)
+
+[node name="HayBale12" type="Node3D" parent="Fields" unique_id=95280637 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9324011, 0, 0.36142516, 0, 1, 0, -0.36142516, 0, 0.9324011, 184.87286, 1.7489156, -486.28833)
+
+[node name="HayBale13" type="Node3D" parent="Fields" unique_id=1133944154 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9405067, 0, 0.33977512, 0, 1, 0, -0.33977512, 0, 0.9405067, -123.75217, 1.5181311, -530.6017)
+
+[node name="HayBale14" type="Node3D" parent="Fields" unique_id=261640113 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9752429, 0, 0.22113623, 0, 1, 0, -0.22113623, 0, 0.9752429, -122.05217, 1.4450256, -530.5853)
+
+[node name="HayBale15" type="Node3D" parent="Fields" unique_id=1934535695 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.94947326, 0, 0.31384793, 0, 1, 0, -0.31384793, 0, 0.94947326, -120.352165, 1.3349276, -530.9775)
+
+[node name="HayBale16" type="Node3D" parent="Fields" unique_id=1615966826 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.95833194, 0, 0.2856569, 0, 1, 0, -0.2856569, 0, 0.95833194, -242.436, -2.6909256, -589.1471)
+
+[node name="HayBale17" type="Node3D" parent="Fields" unique_id=1313316592 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9953245, 0, 0.09658777, 0, 1, 0, -0.09658777, 0, 0.9953245, -240.73601, -2.6617503, -588.5721)
+
+[node name="HayBale18" type="Node3D" parent="Fields" unique_id=1805677197 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.927632, 0, 0.37349555, 0, 1, 0, -0.37349555, 0, 0.927632, -239.03601, -2.6305015, -588.5457)
+
+[node name="HayBale19" type="Node3D" parent="Fields" unique_id=275498266 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9557407, 0, 0.2942104, 0, 1, 0, -0.2942104, 0, 0.9557407, 164.46603, 2.9269197, -354.89172)
+
+[node name="HayBale20" type="Node3D" parent="Fields" unique_id=971263946 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.994884, 0, 0.101023875, 0, 1, 0, -0.101023875, 0, 0.994884, 166.16603, 3.0720704, -355.69388)
+
+[node name="HayBale21" type="Node3D" parent="Fields" unique_id=10225629 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9714689, 0, 0.23716679, 0, 1, 0, -0.23716679, 0, 0.9714689, 167.86603, 3.2721179, -355.14084)
+
+[node name="HayBale22" type="Node3D" parent="Fields" unique_id=2143861720 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.95841116, 0, 0.28539097, 0, 1, 0, -0.28539097, 0, 0.95841116, -283.99792, -1.7373327, -557.9252)
+
+[node name="HayBale23" type="Node3D" parent="Fields" unique_id=1662213674 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9703822, 0, 0.24157476, 0, 1, 0, -0.24157476, 0, 0.9703822, -282.2979, -1.6764051, -557.4962)
+
+[node name="HayBale24" type="Node3D" parent="Fields" unique_id=1609900017 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.92605346, 0, 0.3773923, 0, 1, 0, -0.3773923, 0, 0.92605346, -280.59793, -1.6417224, -557.5061)
+
+[node name="HayBale25" type="Node3D" parent="Fields" unique_id=327623784 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9718397, 0, 0.23564285, 0, 1, 0, -0.23564285, 0, 0.9718397, 180.27728, -1.6192554, -94.01441)
+
+[node name="HayBale26" type="Node3D" parent="Fields" unique_id=373112428 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9769616, 0, 0.21341518, 0, 1, 0, -0.21341518, 0, 0.9769616, 181.97728, -1.7309358, -93.81839)
+
+[node name="HayBale27" type="Node3D" parent="Fields" unique_id=2089317765 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9975981, 0, 0.06926804, 0, 1, 0, -0.06926804, 0, 0.9975981, 183.67728, -1.8473883, -93.55985)
+
+[node name="HayBale28" type="Node3D" parent="Fields" unique_id=2121899310 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.99335456, 0, 0.11509445, 0, 1, 0, -0.11509445, 0, 0.99335456, -93.73987, -4.3851695, -599.7245)
+
+[node name="HayBale29" type="Node3D" parent="Fields" unique_id=158702820 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9990103, 0, 0.044479012, 0, 1, 0, -0.044479012, 0, 0.9990103, -92.03987, -4.3980956, -600.2286)
+
+[node name="HayBale30" type="Node3D" parent="Fields" unique_id=1515402955 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9519684, 0, 0.30619642, 0, 1, 0, -0.30619642, 0, 0.9519684, -90.33987, -4.31928, -599.6326)
+
+[node name="HayBale31" type="Node3D" parent="Fields" unique_id=1215908376 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.92206055, 0, 0.38704562, 0, 1, 0, -0.38704562, 0, 0.92206055, -4.471588, -0.13359664, -437.55087)
+
+[node name="HayBale32" type="Node3D" parent="Fields" unique_id=716260187 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.99966276, 0, 0.025969312, 0, 1, 0, -0.025969312, 0, 0.99966276, -2.771588, -0.13508049, -437.47433)
+
+[node name="HayBale33" type="Node3D" parent="Fields" unique_id=963963090 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9999776, 0, 0.006691426, 0, 1, 0, -0.006691426, 0, 0.9999776, -1.071588, -0.18885796, -437.1275)
+
+[node name="HayBale34" type="Node3D" parent="Fields" unique_id=247284947 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9840476, 0, 0.17790528, 0, 1, 0, -0.17790528, 0, 0.9840476, -268.2805, -0.96765083, -267.48782)
+
+[node name="HayBale35" type="Node3D" parent="Fields" unique_id=480589024 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9869424, 0, 0.16107337, 0, 1, 0, -0.16107337, 0, 0.9869424, -266.58047, -0.9209109, -267.42142)
+
+[node name="HayBale36" type="Node3D" parent="Fields" unique_id=1541087730 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.99998534, 0, 0.005416669, 0, 1, 0, -0.005416669, 0, 0.99998534, -264.8805, -0.88006634, -267.602)
+
+[node name="HayBale37" type="Node3D" parent="Fields" unique_id=1615617140 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.97638845, 0, 0.21602222, 0, 1, 0, -0.21602222, 0, 0.97638845, 272.95563, -2.768433, -183.73099)
+
+[node name="HayBale38" type="Node3D" parent="Fields" unique_id=1553343637 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9995373, 0, 0.030418007, 0, 1, 0, -0.030418007, 0, 0.9995373, 274.65564, -2.7769718, -184.63074)
+
+[node name="HayBale39" type="Node3D" parent="Fields" unique_id=363479993 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.9971918, 0, 0.07489042, 0, 1, 0, -0.07489042, 0, 0.9971918, 276.35562, -2.8158998, -184.33516)
+
+[node name="HayBale40" type="Node3D" parent="Fields" unique_id=77251784 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.97590375, 0, 0.2182015, 0, 1, 0, -0.2182015, 0, 0.97590375, 150.17688, 0.85398227, -116.58534)
+
+[node name="HayBale41" type="Node3D" parent="Fields" unique_id=43231052 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.92535686, 0, 0.3790971, 0, 1, 0, -0.3790971, 0, 0.92535686, 151.87688, 0.7544202, -116.05685)
+
+[node name="HayBale42" type="Node3D" parent="Fields" unique_id=1960167769 instance=ExtResource("12_fugdw")]
+transform = Transform3D(0.96722907, 0, 0.2539054, 0, 1, 0, -0.2539054, 0, 0.96722907, 153.57687, 0.6722529, -116.77429)
+
+[node name="TankWreck" type="Node3D" parent="Fields" unique_id=923132446 instance=ExtResource("16_5f8e4")]
+transform = Transform3D(-0.7373938, 0, 0.67546314, 0, 1, 0, -0.67546314, 0, -0.7373938, -120, 3.6208627, -140)
+script = ExtResource("17_vtqkn")
+
+[node name="Wreck" type="Node3D" parent="Fields" unique_id=710059331 instance=ExtResource("14_ieuut")]
+transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, 70, 0.14039631, -260)
+
+[node name="Markers" type="Node3D" parent="." unique_id=1194884257]
+
+[node name="Nest" type="Marker3D" parent="Markers" unique_id=771490996]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, -1.3290135, -232)
+
+[node name="Tank" type="Marker3D" parent="Markers" unique_id=211620563]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, -0.16718505, -478)
+
+[node name="Mortar" type="Marker3D" parent="Markers" unique_id=1289709789]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -205, -5.8099966, -560)
+
+[node name="OP" type="Marker3D" parent="Markers" unique_id=13100490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 5.146474, -700)
+
+[node name="PatrolW1" type="Marker3D" parent="Markers" unique_id=1444787100]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -150, -1.2307442, -260)
+
+[node name="PatrolW2" type="Marker3D" parent="Markers" unique_id=1772253338]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -90, -4.788313, -320)
+
+[node name="PatrolW3" type="Marker3D" parent="Markers" unique_id=660966632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -170, -1.3944098, -350)
+
+[node name="PatrolE1" type="Marker3D" parent="Markers" unique_id=2133414062]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110, 2.3577223, -280)
+
+[node name="PatrolE2" type="Marker3D" parent="Markers" unique_id=549404670]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 200, 3.296241, -360)
+
+[node name="PatrolE3" type="Marker3D" parent="Markers" unique_id=1161802896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, -2.980263, -370)
+
+[node name="Sentry1" type="Marker3D" parent="Markers" unique_id=1678017193]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 160, 1.816445, -545)
+
+[node name="Sentry2" type="Marker3D" parent="Markers" unique_id=764111889]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 210, 1.9605485, -500)
+
+[node name="HunterFrom" type="Marker3D" parent="Markers" unique_id=1306487862]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.39515397, -420)
+
+[node name="Woods" type="Node3D" parent="." unique_id=609471613]
+script = ExtResource("18_fnx0r")
+spec_id = "m03_steppe"
+copse_trees = 0
+forest_trees = 0
+
+[node name="Grass" type="Node3D" parent="." unique_id=381269713]
+script = ExtResource("19_gd3x8")
+area = Rect2(-500, -900, 1000, 980)

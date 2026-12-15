@@ -11,6 +11,9 @@ const FROM_X := -420.0
 const TO_X := 420.0
 const STEP := 3.0
 
+## A generated map's spec to follow instead of RiverLayout ("" = the river map).
+@export var spec_id := ""
+
 var _mesh: MeshInstance3D
 
 
@@ -21,15 +24,17 @@ func _ready() -> void:
 func _build() -> void:
 	if _mesh:
 		_mesh.queue_free()
-	var half := RiverLayout.RIVER_HALF_WIDTH + RiverLayout.BANK * 0.6
+	var spec := MapSpec.load_spec(spec_id) if spec_id != "" else null
+	var half := (spec.river_half_width + spec.river_bank * 0.6) if spec else RiverLayout.RIVER_HALF_WIDTH + RiverLayout.BANK * 0.6
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var x := FROM_X
-	while x < TO_X:
+	var x := float(spec.origin.x) if spec else FROM_X
+	var to_x := float(spec.origin.x + spec.size) if spec else TO_X
+	while x < to_x:
 		var x2 := x + STEP
-		var z1 := RiverLayout.river_z(x)
-		var z2 := RiverLayout.river_z(x2)
-		var y := RiverLayout.WATER_LEVEL
+		var z1 := spec.river_z(x) if spec else RiverLayout.river_z(x)
+		var z2 := spec.river_z(x2) if spec else RiverLayout.river_z(x2)
+		var y := spec.water_level if spec else RiverLayout.WATER_LEVEL
 		var quad := [Vector3(x, y, z1 - half), Vector3(x2, y, z2 - half), Vector3(x2, y, z2 + half), Vector3(x, y, z1 + half)]
 		for i: int in [0, 1, 2, 0, 2, 3]:
 			var v: Vector3 = quad[i]

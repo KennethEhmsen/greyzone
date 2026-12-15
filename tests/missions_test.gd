@@ -77,7 +77,7 @@ func _run() -> void:
 	_check(main.hud._objective.text.contains("0/4"), "objective: mark four positions")
 	# Look at the nest through binoculars.
 	var player := main.player
-	player.global_position = Vector3(-4, 0.1, -58)
+	player.global_position = d.ground(d.TARGETS[0][1] + Vector3(0, 0, 12)) + Vector3.UP * 0.1
 	player.rotation = Vector3.ZERO
 	player.camera.rotation = Vector3.ZERO
 	player.camera.look_at(d.TARGETS[0][1])
@@ -95,7 +95,7 @@ func _run() -> void:
 	d.tick(31.0)
 	await _frames(5)
 	_check(get_nodes_in_group("mortar_barrage").size() > 0 or d._strike_timer <= 0.0, "the fire mission lands on the marked positions")
-	player.global_position = Vector3(0, 0.1, 0.5)
+	player.global_position = d.ground(Vector3(0, 0, 0.5)) + Vector3.UP * 0.1
 	await _frames(5)
 	_check(main.mission.done and main.hud.is_end_screen_open(), "back in the trench: mission complete")
 	await _done(main)
@@ -103,6 +103,8 @@ func _run() -> void:
 	# --- Mission 4: Casevac ---
 	main = await _new_main(3)
 	d = main.director
+	main.player.max_health = 1e6  # the garrison is close on the street map
+	main.player.health = 1e6
 	_check(main.weather.kind == Weather.Kind.OVERCAST, "Mission 4 is overcast")
 	_check(d.medics.size() == 2 and d.medics.all(func(m: Civilian) -> bool: return m.follow == main.player), "the two aid-post medics follow you")
 	_check(d.wounded.size() == 2 and d.wounded.all(func(f: Friendly) -> bool: return f.is_down() and f.needs_medic), "two wounded wait for a medic")
@@ -113,8 +115,8 @@ func _run() -> void:
 	await _frames(400)
 	_check(d.wounded.all(func(f: Friendly) -> bool: return f.state == Friendly.State.DOWN), "they don't bleed out while waiting")
 	for m in d.medics:
-		m.global_position = d.CASUALTY + Vector3(1, 0.1, 0)
-	main.player.global_position = d.CASUALTY + Vector3(0, 0.1, 3)
+		m.global_position = d.casualty + Vector3(1, 0.1, 0)
+	main.player.global_position = d.casualty + Vector3(0, 0.1, 3)
 	await _frames(5)
 	_check(main.mission.index == 1 and d.medics.all(func(m: Civilian) -> bool: return m.working), "at the casualties the medics get to work")
 	var before: float = d.treat_left
@@ -185,10 +187,10 @@ func _run() -> void:
 	ifv.damage(400.0, main.player)
 	_check(not ifv.dead and ifv.health == 10000.0, "your rockets don't hurt it")
 	var z0 := ifv.global_position.z
-	main.player.global_position = Vector3(4, 0.1, 0)
+	main.player.global_position = d.ground(Vector3(4, 0, 0)) + Vector3(0, 0.3, 0)
 	await _frames(120)
 	_check(ifv.global_position.z < z0 - 2.0, "it drives north")
-	main.player.global_position = Vector3(4, 0.1, 60)
+	main.player.global_position = d.ground(Vector3(4, 0, 60)) + Vector3(0, 0.3, 0)
 	await _frames(3)
 	var z1 := ifv.global_position.z
 	await _frames(60)
@@ -201,8 +203,8 @@ func _run() -> void:
 		if e.health < hp:
 			break
 	_check(e.health < hp or e.state == Enemy.State.DEAD, "its machine gun shoots enemies it can see")
-	ifv.global_position = d.ROUTE[0]
-	main.player.global_position = d.ROUTE[0] + Vector3(0, 0.1, 4)
+	ifv.global_position = d.route[0] - Vector3(0, 0.1, 0)
+	main.player.global_position = d.route[0] + Vector3(0, 0.5, 4)
 	await _frames(5)
 	_check(main.mission.index == 1 and d.leg >= 1, "at the tree line: push into the village")
 	d.hits = 0  # ignore a real RPG that may already have landed

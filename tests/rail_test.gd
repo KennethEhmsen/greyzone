@@ -103,6 +103,7 @@ func _run() -> void:
 	# --- Mission 18: Signal Box ---
 	main = await _new_main("m18_signal_box")
 	d = main.director
+	_check(d.level() is GenLevel and (d.level() as Node).scene_file_path.ends_with("m18_signal_cutting.tscn"), "Mission 18 runs on its own map, the signal box cutting")
 	_check(d.jammer != null and d.jammer.jammer and main.drones_jammed, "Mission 18: a jammer on the signal box grounds our drones")
 	_check(d.jammer.global_position.y > 8.0, "the jammer is on the roof (%.1f m)" % d.jammer.global_position.y)
 	var drones := main.drones_left
@@ -130,6 +131,7 @@ func _run() -> void:
 	# --- Mission 19: Grain Elevator ---
 	main = await _new_main("m19_grain_elevator")
 	d = main.director
+	_check(d.level() is GenLevel and (d.level() as Node).scene_file_path.ends_with("m19_grain_elevator.tscn"), "Mission 19 runs on its own map, the elevator village")
 	_check(d.alive("elevator").size() >= 12, "Mission 19: the elevator is held (%d)" % d.alive("elevator").size())
 	_kill(d.alive("elevator"))
 	await _frames(3)
@@ -142,7 +144,7 @@ func _run() -> void:
 	# Binoculars on the tank platoon.
 	var cam := main.get_viewport().get_camera_3d()
 	main.player.optic = Player.Optic.BINOCULARS
-	var aim: Vector3 = d.TARGETS[0][1] + Vector3.UP * 1.5
+	var aim: Vector3 = d.targets[0][1] + Vector3.UP * 1.5
 	cam.look_at(aim)
 	var seen: bool = d.looking_at(aim, 320.0)
 	print("      binoculars on the tanks from the roof: %s" % seen)
@@ -166,6 +168,7 @@ func _run() -> void:
 	# --- Mission 20: Grey Zone ---
 	main = await _new_main("m20_grey_zone")
 	d = main.director
+	_check(d.level() is GenLevel and (d.level() as Node).scene_file_path.ends_with("m20_junction_village.tscn"), "Mission 20 runs on its own map, Kettle and the junction")
 	_check(d.alive("station").size() >= 8 and d._yard_armour.size() == 2, "Mission 20: station, yard armour and depot held")
 	_kill(d.alive("station"))
 	await _frames(3)
@@ -186,7 +189,7 @@ func _run() -> void:
 	await _frames(3)
 	_check(d.wave == 2 and d._wave_armour.size() == 3, "wave 2: more, with a tank")
 	for i in 5:
-		var w := main.spawn_enemy(d.DEPOT + Vector3(-4 + i * 2, 0.1, 6))
+		var w := main.spawn_enemy(d.depot + Vector3(-4 + i * 2, 0.1, 6))
 		w.add_to_group("wave_2")
 	d.overrun = d.OVERRUN_TIME - 0.05
 	await _frames(10)

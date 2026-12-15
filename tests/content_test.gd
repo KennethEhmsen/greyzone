@@ -83,10 +83,15 @@ func _run() -> void:
 	_check(running and model.current() == "walk", "soldier runs and walks to match speed")
 	model.play_shot()
 	await _frames(2)
-	var shooting := model.current() == "gun_shot"
+	_check(model.is_armed(), "a shot brings the rifle up into his hands")
+	model.combat_ready = true
 	model.play_idle()
 	await _frames(1)
-	_check(shooting and model.current() == "gun_shot", "a shot plays through before the soldier goes back to idle")
+	var ready := model.is_armed()
+	model.combat_ready = false
+	model.play_idle()
+	await _frames(1)
+	_check(ready and not model.is_armed(), "he keeps it up while in combat and slings it on patrol")
 	await create_timer(0.6).timeout
 	model.play_idle()
 	await _frames(2)

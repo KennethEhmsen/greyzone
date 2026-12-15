@@ -33,18 +33,19 @@ func setup(_m: Main) -> void:
 
 func start() -> void:
 	for i in TEAMS.size():
-		var at: Vector3 = TEAMS[i]
+		var at: Vector3 = spot("Team%d" % (i + 1), TEAMS[i])
 		var pit := place(MortarPit.new(), ground(at)) as MortarPit
 		pit.destroyed.connect(_on_team_hit)
 		pits.append(pit)
 		enemy(at + Vector3(-1.6, 0.1, 1.4), Enemy.Role.RIFLEMAN, "crew_%d" % i, 0.0)
 		enemy(at + Vector3(1.6, 0.1, 1.2), Enemy.Role.RIFLEMAN, "crew_%d" % i, 0.0)
 	# Covering them: the village garrison, an MG, a sniper and a dug-in IFV.
-	for p: Vector3 in [Vector3(-12, 0.1, -78), Vector3(14, 0.1, -82), Vector3(-26, 0.1, -96), Vector3(4, 0.1, -100)]:
+	for p in numbered("Garrison", [Vector3(-12, 0.1, -78), Vector3(14, 0.1, -82), Vector3(-26, 0.1, -96), Vector3(4, 0.1, -100)]):
 		enemy(p, Enemy.Role.RIFLEMAN, "garrison", PI + randf_range(-0.5, 0.5))
-	enemy(Vector3(-4, 0.1, -70), Enemy.Role.MACHINE_GUNNER, "garrison", PI)
-	enemy(Vector3(30, 0.1, -150), Enemy.Role.SNIPER, "garrison", PI)
-	armour(ArmouredVehicle.Kind.IFV, Vector3(24, 0, -114), PI - 0.2)
+	enemy(spot("MGPost", Vector3(-4, 0.1, -70)), Enemy.Role.MACHINE_GUNNER, "garrison", PI)
+	enemy(spot("Sniper", Vector3(30, 0.1, -150)), Enemy.Role.SNIPER, "garrison", PI)
+	var ifv_at := spot("IFV", Vector3(24, 0, -114))
+	armour(ArmouredVehicle.Kind.IFV, ifv_at - Vector3(0, 0.1, 0), PI - 0.2)
 
 
 ## A team is out when its pit is wrecked or its crew is dead.
@@ -88,7 +89,7 @@ func tick(delta: float) -> void:
 func fire_barrage() -> void:
 	var left := teams_left()
 	barrages_fired += 1
-	var p := player().global_position
+	var p := main.random_player().global_position
 	var at := Vector3(p.x, 0.0, 0.0) if p.z > -25.0 else Vector3(randf_range(-40.0, 40.0), 0.0, randf_range(-2.0, 2.0))
 	MortarBarrage.fire_on(main, at, 2 + left * 2, 14.0)
 	line = maxf(0.0, line - WEAR_PER_TEAM * left * (1.0 + barrages_fired * 0.1))
@@ -104,7 +105,7 @@ func fire_barrage() -> void:
 func objective_met(s: int) -> bool:
 	if s == 0:
 		return teams_left() == 0
-	return in_trench(player().global_position)
+	return every_player(in_trench)
 
 
 func on_objective(s: int) -> void:
@@ -114,7 +115,7 @@ func on_objective(s: int) -> void:
 
 func objective_position(s: int) -> Variant:
 	if s == 1:
-		return Vector3(clampf(player().global_position.x, -40.0, 40.0), 0.0, 0.0)
+		return home_point()
 	var best: Variant = null
 	var best_d := INF
 	for i in pits.size():

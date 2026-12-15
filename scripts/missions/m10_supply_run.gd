@@ -60,7 +60,7 @@ func start() -> void:
 func tick(delta: float) -> void:
 	if truck == null or not is_instance_valid(truck):
 		return
-	var p := player().global_position
+	var p := nearest_player(truck.global_position)
 	var gap := Vector2(p.x - truck.global_position.x, p.z - truck.global_position.z).length()
 	var blocked := false
 	for e in alive():

@@ -105,6 +105,33 @@ func _run() -> void:
 	_check(main.score.kills == 1, "the host's own kill scores for the host")
 	await _frames(30)
 
+	# Everyone is in the fight, not just the host.
+	_check(main.players().size() == 2 and mate in main.players(), "the host's game counts both soldiers")
+	var away := (mate.global_position - main.player.global_position)
+	away.y = 0.0
+	away = away.normalized() if away.length() > 0.1 else Vector3.RIGHT
+	var drone := main.spawn_enemy_drone(mate.global_position + away * 25.0 + Vector3.UP * 15.0)
+	drone.detect_range = 200.0
+	_check(drone._find_target() == mate, "an enemy drone goes for the nearest soldier, the team mate")
+	drone.detect_range = 0.0   # let it hover while Rook checks it's there
+	_check(drone.has_meta("net_id"), "the drone is shared with the team mate")
+	var vehicle := ArmouredVehicle.new()
+	vehicle.position = mate.global_position + away * 30.0
+	main.add_child(vehicle)
+	await _frames(2)
+	_check(vehicle._pick_target(vehicle.global_position + Vector3.UP * 2.2) == mate, "enemy armour picks the nearest soldier too")
+	vehicle.queue_free()
+	var saved := mate.global_position
+	mate.global_position = Vector3(saved.x, saved.y, -40.0)
+	_check(main._objective_met(Mission.Goal.REACH_TREE_LINE), "a team mate reaching the tree line meets the objective")
+	_check(not main._objective_met(Mission.Goal.RETURN_TO_TRENCH), "falling back needs everyone back in the trench")
+	mate.global_position = saved
+	var civs := get_nodes_in_group("civilian")
+	_check(not civs.is_empty() and civs.all(func(c: Node) -> bool: return c.has_meta("net_id")), "the villagers are shared too (%d)" % civs.size())
+	await create_timer(3.0).timeout
+	drone.damage(10.0, main.player)
+	await _frames(30)
+
 	# Finish the mission.
 	while not main.mission.done:
 		main.mission.advance()

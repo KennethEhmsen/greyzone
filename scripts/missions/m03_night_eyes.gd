@@ -1,5 +1,5 @@
 extends MissionScript
-## Mission 3, "Night Eyes": night recon on the farmland map. Mark four enemy
+## Mission 3, "Night Eyes": night recon across the steppe (m03_steppe). Mark four enemy
 ## positions by holding binoculars, a scope or a drone camera on each for a
 ## couple of seconds, then get back to the trench. Artillery lands on what
 ## you marked. Being seen isn't a failure, but it brings a hunting party.
@@ -8,13 +8,16 @@ extends MissionScript
 const MARK_TIME := 2.0
 ## How far away you can make one out at night.
 const MARK_RANGE := 230.0
-## [name, where to look]
-const TARGETS := [
-	["machine-gun nest", Vector3(-4, 1.0, -70)],
-	["dug-in tank", Vector3(-22, 1.8, -116)],
-	["mortar team", Vector3(12, 0.8, -132)],
-	["observation post", Vector3(30, 1.2, -148)],
+## [name, map spot, fallback (the farmland), how high to look]
+const TARGET_SPOTS := [
+	["machine-gun nest", "Nest", Vector3(-4, 0, -70), 1.0],
+	["dug-in tank", "Tank", Vector3(-22, 0, -116), 1.8],
+	["mortar team", "Mortar", Vector3(12, 0, -132), 0.8],
+	["observation post", "OP", Vector3(30, 0, -148), 1.2],
 ]
+
+## [name, where to look], filled in from the map in start().
+var TARGETS: Array = []
 
 var marked: Array[bool] = [false, false, false, false]
 var _progress: Array[float] = [0.0, 0.0, 0.0, 0.0]
@@ -37,24 +40,33 @@ func setup(_m: Main) -> void:
 
 
 func start() -> void:
+	for t: Array in TARGET_SPOTS:
+		TARGETS.append([t[0], spot(t[1], t[2]) + Vector3.UP * float(t[3])])
+	var nest := spot("Nest", Vector3(-4, 0, -70))
+	var tank_at := spot("Tank", Vector3(-22, 0, -116))
+	var mortar := spot("Mortar", Vector3(12, 0, -132))
+	var op := spot("OP", Vector3(30, 0, -148))
 	# The positions to find.
-	enemy(Vector3(-4, 0.1, -70), Enemy.Role.MACHINE_GUNNER, "nest", PI)
-	var tank := armour(ArmouredVehicle.Kind.TANK_HEAVY, Vector3(-22, 0, -116), PI + 0.15)
+	enemy(nest, Enemy.Role.MACHINE_GUNNER, "nest", PI)
+	var tank := armour(ArmouredVehicle.Kind.TANK_HEAVY, tank_at, PI + 0.15)
 	tank.engage_range = 45.0   # buttoned up and half asleep
-	place(MortarPit.new(), ground(Vector3(12, 0, -132)))
-	enemy(Vector3(10, 0.1, -130), Enemy.Role.RIFLEMAN, "crew", PI)
-	enemy(Vector3(14, 0.1, -134), Enemy.Role.RIFLEMAN, "crew", PI)
-	enemy(Vector3(30, 0.1, -150), Enemy.Role.SNIPER, "op", 0.0)
-	enemy(Vector3(26, 0.1, -147), Enemy.Role.RIFLEMAN, "op", 0.0)
-	# Patrols walking the fields between the tree lines, and village sentries.
-	var west: Array[Vector3] = [Vector3(-40, 0, -45), Vector3(-10, 0, -55), Vector3(-30, 0, -62)]
-	var east: Array[Vector3] = [Vector3(35, 0, -48), Vector3(8, 0, -58), Vector3(28, 0, -66)]
+	place(MortarPit.new(), ground(mortar))
+	enemy(mortar + Vector3(-2, 0, 2), Enemy.Role.RIFLEMAN, "crew", PI)
+	enemy(mortar + Vector3(2, 0, -2), Enemy.Role.RIFLEMAN, "crew", PI)
+	enemy(op, Enemy.Role.SNIPER, "op", 0.0)
+	enemy(op + Vector3(-4, 0, 3), Enemy.Role.RIFLEMAN, "op", 0.0)
+	# Patrols walking the fields, and sentries.
+	var west := spots("PatrolW")
+	var east := spots("PatrolE")
+	if west.is_empty():
+		west = [Vector3(-40, 0, -45), Vector3(-10, 0, -55), Vector3(-30, 0, -62)]
+		east = [Vector3(35, 0, -48), Vector3(8, 0, -58), Vector3(28, 0, -66)]
 	enemy(west[0], Enemy.Role.RIFLEMAN, "patrol", 0.0, west)
 	enemy(west[0] + Vector3(2, 0, 1), Enemy.Role.RIFLEMAN, "patrol", 0.0, west)
 	enemy(east[0], Enemy.Role.RIFLEMAN, "patrol", 0.0, east)
 	enemy(east[0] + Vector3(-2, 0, 1), Enemy.Role.RIFLEMAN, "patrol", 0.0, east)
-	enemy(Vector3(8, 0.1, -95), Enemy.Role.RIFLEMAN, "sentry", 0.0)
-	enemy(Vector3(-16, 0.1, -104), Enemy.Role.RIFLEMAN, "sentry", 0.3)
+	enemy(spot("Sentry1", Vector3(8, 0, -95)), Enemy.Role.RIFLEMAN, "sentry", 0.0)
+	enemy(spot("Sentry2", Vector3(-16, 0, -104)), Enemy.Role.RIFLEMAN, "sentry", 0.3)
 	armour_total = 0
 
 
@@ -64,7 +76,7 @@ func tick(delta: float) -> void:
 		say("m03_seen")
 		message("You've been seen! A patrol is coming for you.", 3.5)
 		for i in 3:
-			var e := enemy(Vector3(randf_range(-20, 20), 0.1, -100), Enemy.Role.RIFLEMAN, "hunters")
+			var e := enemy(spot("HunterFrom", Vector3(0, 0, -100)) + Vector3(randf_range(-20, 20), 0.1, 0), Enemy.Role.RIFLEMAN, "hunters")
 			e.assault_point = player().global_position
 	if step() == 0:
 		_update_marking(delta)
@@ -127,7 +139,7 @@ func mark(i: int) -> void:
 func objective_met(s: int) -> bool:
 	if s == 0:
 		return marked.count(true) == TARGETS.size()
-	return in_trench(player().global_position)
+	return every_player(in_trench)
 
 
 func on_objective(s: int) -> void:
@@ -139,7 +151,7 @@ func on_objective(s: int) -> void:
 
 func objective_position(s: int) -> Variant:
 	if s == 1:
-		return Vector3(clampf(player().global_position.x, -40.0, 40.0), 0.0, 0.0)
+		return home_point()
 	# The nearest position not marked yet.
 	var best: Variant = null
 	var best_d := INF

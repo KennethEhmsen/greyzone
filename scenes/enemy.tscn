@@ -41,6 +41,7 @@ light_energy = 0.0
 omni_range = 4.0
 
 [node name="NavAgent" type="NavigationAgent3D" parent="."]
+path_search_max_polygons = 32768
 path_desired_distance = 0.6
 target_desired_distance = 0.8
 height = 1.8

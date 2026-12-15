@@ -46,10 +46,11 @@ func _run() -> void:
 
 	# The squad.
 	var squad: Array = main.squad
-	_check(squad.size() == 2 and get_nodes_in_group("friendly").size() == 2, "two squad mates go in with you")
-	var a: Friendly = squad[0]
-	var b: Friendly = squad[1]
-	_check(a.callsign != b.callsign and main.hud.combat.friendlies.size() == 2, "each tagged with a call sign over his head")
+	_check(squad.size() == 3 and get_nodes_in_group("friendly").size() == 3 and squad.filter(func(f: Friendly) -> bool: return f.is_medic()).size() == 1, "two squad mates and a medic go in with you")
+	var riflemen := squad.filter(func(f: Friendly) -> bool: return not f.is_medic())
+	var a: Friendly = riflemen[0]
+	var b: Friendly = riflemen[1]
+	_check(a.callsign != b.callsign and main.hud.combat.friendlies.size() == 3, "each tagged with a call sign over his head")
 	player.global_position = Vector3(25, 0.5, -15)
 	await _frames(60 * 9)
 	var gap_a := Vector2(a.global_position.x - a.slot_position().x, a.global_position.z - a.slot_position().z).length()

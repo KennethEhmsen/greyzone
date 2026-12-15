@@ -55,14 +55,34 @@ func register(node: Node) -> int:
 	net_nodes.append(node)
 	var id := net_nodes.size() - 1
 	node.set_meta("net_id", id)
-	if Coop.is_client():
-		if node is Enemy:
-			(node as Enemy).puppet = true
-		elif node is ArmouredVehicle:
-			node.set_physics_process(false)
-	elif node is Enemy:
+	_make_puppet(node)
+	if not Coop.is_client() and node is Enemy:
 		(node as Enemy).shot.connect(_on_enemy_shot.bind(id))
 	return id
+
+
+## Client: numbers something the host announced with its own number (enemy
+## drones are launched at random times, so they can't be counted in order).
+func register_at(node: Node, id: int) -> void:
+	while net_nodes.size() <= id:
+		net_nodes.append(null)
+	net_nodes[id] = node
+	node.set_meta("net_id", id)
+	_make_puppet(node)
+
+
+## On a joined player the host runs everything it owns: here it only follows.
+func _make_puppet(node: Node) -> void:
+	if not Coop.is_client():
+		return
+	if node is Enemy:
+		(node as Enemy).puppet = true
+	elif node is ArmouredVehicle:
+		node.set_physics_process(false)
+	elif node is Civilian:
+		(node as Civilian).puppet = true
+	elif node is EnemyDrone:
+		(node as EnemyDrone).puppet = true
 
 
 func _node(id: int) -> Node:
@@ -95,7 +115,8 @@ func _send_states() -> void:
 		var n := _node(i)
 		if not (n is Node3D):
 			continue
-		if (n is Enemy and (n as Enemy).state == Enemy.State.DEAD) or (n is ArmouredVehicle and (n as ArmouredVehicle).dead):
+		if (n is Enemy and (n as Enemy).state == Enemy.State.DEAD) or (n is ArmouredVehicle and (n as ArmouredVehicle).dead) \
+				or (n is Civilian and (n as Civilian).state == Civilian.State.DEAD):
 			continue
 		var n3 := n as Node3D
 		var crouch := 1.0 if (n is Enemy and (n as Enemy).crouching) else 0.0
@@ -142,8 +163,119 @@ func _destroyed(id: int) -> void:
 	if n == null:
 		return
 	applying = true
-	n.call("damage", 1.0e9, _proxy)
+	# A civilian killed on the host died in the crossfire, not by your hand.
+	n.call("damage", 1.0e9, null if n is Civilian else _proxy)
 	applying = false
+
+
+# --- host -> clients: drones, blasts, sounds, radio ---------------------------
+
+## Host: an enemy drone is up. Every team mate gets a copy that follows it.
+func spawn_drone(d: EnemyDrone) -> void:
+	var id := register(d)
+	d.tree_exiting.connect(_drone_gone.bind(id))
+	for peer: int in _ready_peers:
+		_spawn_drone.rpc_id(peer, id, d.global_position)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _spawn_drone(id: int, pos: Vector3) -> void:
+	var d: EnemyDrone = Main.EnemyDroneScene.instantiate()
+	d.position = pos
+	d.puppet = true
+	main.add_child(d)
+	register_at(d, id)
+
+
+func _drone_gone(id: int) -> void:
+	if not is_inside_tree():
+		return
+	for peer: int in _ready_peers:
+		_gone.rpc_id(peer, id)
+
+
+## Something the host removed (a drone that went off): the blast itself
+## comes separately with send_blast.
+@rpc("authority", "call_remote", "reliable")
+func _gone(id: int) -> void:
+	var n := _node(id)
+	if n:
+		n.queue_free()
+
+
+func send_blast(pos: Vector3, radius: float, damage: float, destruction: float) -> void:
+	for peer: int in _ready_peers:
+		_blast.rpc_id(peer, pos, radius, damage, destruction)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _blast(pos: Vector3, radius: float, damage: float, destruction: float) -> void:
+	Effects.explode(main, pos, radius, damage, null, destruction, false)
+
+
+const SFX := {
+	"mortar_whistle": [4.0, 250.0],
+	"mg": [2.0, 400.0],
+	"main_gun": [6.0, 900.0],
+}
+
+
+func send_sfx(kind: String, pos: Vector3) -> void:
+	for peer: int in _ready_peers:
+		_sfx.rpc_id(peer, kind, pos)
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _sfx(kind: String, pos: Vector3) -> void:
+	var stream: AudioStream
+	match kind:
+		"mortar_whistle":
+			stream = Sounds.MORTAR_WHISTLE
+		"mg":
+			stream = Sounds.ENEMY_SHOTS.pick_random()
+		"main_gun":
+			stream = Sounds.EXPLOSIONS_BIG.pick_random()
+		_:
+			return
+	Sounds.play_3d(main, stream, pos, SFX[kind][0], 0.06, SFX[kind][1])
+
+
+## Host: a radio line started; team mates hear it too.
+func radio_line(id: String) -> void:
+	if multiplayer.is_server():
+		for peer: int in _ready_peers:
+			_radio.rpc_id(peer, id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _radio(id: String) -> void:
+	if main.radio:
+		main.radio.say(id)
+
+
+## Host: the current objective's text changed (a counter like "2/3").
+func objective_text(text: String) -> void:
+	if multiplayer.is_server():
+		for peer: int in _ready_peers:
+			_objective_text.rpc_id(peer, text)
+
+
+@rpc("authority", "call_remote", "reliable")
+func _objective_text(text: String) -> void:
+	main.mission.set_current_text(text)
+	main.hud.set_objective(main.mission.current_text())
+
+
+## Host: an on-screen message from the mission ("Planting charge 50%").
+func mission_message(text: String, seconds: float) -> void:
+	if multiplayer.is_server():
+		for peer: int in _ready_peers:
+			_message.rpc_id(peer, text, seconds)
+
+
+@rpc("authority", "call_remote", "unreliable")
+func _message(text: String, seconds: float) -> void:
+	main.hud.show_message(text, seconds)
 
 
 ## Host: start the next wave from a seed, so every machine spawns the same.
@@ -260,6 +392,7 @@ func _player_state(pos: Vector3, yaw: float, crouched: bool, dead: bool) -> void
 		r = RemoteSoldier.new()
 		r.peer_id = from
 		r.callsign = Coop.player_name(from)
+		r.look = Coop.player_look(from)
 		r.name = "Remote%d" % from
 		main.add_child(r)
 		remotes[from] = r

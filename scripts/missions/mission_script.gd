@@ -64,6 +64,23 @@ func player() -> Player:
 	return main.player
 
 
+## Co-op aware versions of player(): see Main.players().
+func players() -> Array[Node3D]:
+	return main.players()
+
+
+func nearest_player(p: Vector3) -> Vector3:
+	return main.nearest_player(p).global_position
+
+
+func any_player(test: Callable) -> bool:
+	return main.any_player(test)
+
+
+func every_player(test: Callable) -> bool:
+	return main.every_player(test)
+
+
 func step() -> int:
 	return main.mission.index
 
@@ -127,6 +144,8 @@ func place(node: Node3D, at: Vector3) -> Node3D:
 
 func message(text: String, seconds := 3.0) -> void:
 	main.hud.show_message(text, seconds)
+	if main.coop:
+		main.coop.mission_message(text, seconds)
 
 
 func say(id: String) -> void:
@@ -164,19 +183,28 @@ func looking_at(p: Vector3, max_range := 250.0, centre := 0.18) -> bool:
 	return hit.is_empty() or (hit["position"] as Vector3).distance_to(p) < 4.0
 
 
-## Whether the player is on the roof of building `b`.
+## Whether a player (anyone, in co-op) is on the roof of building `b`.
 func on_roof_of(b: CityBuilding) -> bool:
 	if b == null:
 		return false
-	var p := player().global_position
-	var local := b.to_local(p)
-	return p.y > b.global_position.y + b.roof_y() - 0.6 and absf(local.x) < b.width / 2.0 + 1.0 and absf(local.z) < b.depth / 2.0 + 1.0
+	return any_player(func(p: Vector3) -> bool:
+		var local := b.to_local(p)
+		return p.y > b.global_position.y + b.roof_y() - 0.6 and absf(local.x) < b.width / 2.0 + 1.0 and absf(local.z) < b.depth / 2.0 + 1.0)
 
 
 ## The city map's own civilians: the aid post crews and the people still in
 ## the yards (the markers Tower Block uses).
 func city_civilians() -> void:
 	if main.city == null:
+		# A generated town map: villagers at its Civ1, Civ2... spots.
+		for p in numbered("Civ", []):
+			var v := Civilian.new()
+			v.position = p
+			v.wander_radius = 4.0
+			v.rotation.y = randf() * TAU
+			main.add_child(v)
+			v.harmed.connect(main._on_civilian_harmed)
+			main._register_civilian(v)
 		return
 	for m in main.city.markers("civilian_spawn"):
 		var civ := Civilian.new()
@@ -186,6 +214,7 @@ func city_civilians() -> void:
 		civ.rotation.y = randf() * TAU
 		main.add_child(civ)
 		civ.harmed.connect(main._on_civilian_harmed)
+		main._register_civilian(civ)
 
 
 ## Fills a building: riflemen in rooms on each floor (up to `per_floor`),
@@ -215,15 +244,111 @@ func garrison(b: CityBuilding, tag: String, per_floor := 1, mg_floor := 1, floor
 func update_objective(text: String) -> void:
 	main.mission.set_current_text(text)
 	main.hud.set_objective(main.mission.current_text())
+	if main.coop:
+		main.coop.objective_text(text)
 
 
 func fail(title: String) -> void:
 	main._end_round(title)
 
 
-## Whether the player is in the home trench (the farmland map's start line).
+## Whether the player is in the home trench (the map's home line; on the
+## farmland, the start trench).
 func in_trench(p: Vector3) -> bool:
+	var gl := level()
+	if gl:
+		return gl.in_home(p)
 	return p.z > -3.0 and p.z < 4.0 and absf(p.x) < 45.0
+
+
+## The point of the home line nearest the player (for the objective marker).
+func home_point() -> Vector3:
+	var gl := level()
+	var p := player().global_position
+	if gl:
+		var r := gl.home_rect
+		return Vector3(clampf(p.x, r.position.x + 2.0, r.end.x - 2.0), p.y, clampf(p.z, r.position.y + 1.0, r.end.y - 1.0))
+	return Vector3(clampf(p.x, -40.0, 40.0), 0.0, 0.0)
+
+
+## The generated map this mission plays on (null on the farmland and city).
+func level() -> GenLevel:
+	return main.get_tree().get_first_node_in_group("level") as GenLevel if main else null
+
+
+## A named spot on the map (its "Markers"), or `fallback` if it has none.
+func spot(spot_name: String, fallback := Vector3.ZERO) -> Vector3:
+	var gl := level()
+	return gl.spot(spot_name, fallback) if gl else fallback
+
+
+## The map's spots prefix1, prefix2... in order, or `fallback` where the
+## map has none (the farmland).
+func numbered(prefix: String, fallback: Array[Vector3]) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var gl := level()
+	if gl:
+		var i := 1
+		while gl.has_spot(prefix + str(i)):
+			out.append(gl.spot(prefix + str(i)))
+			i += 1
+	return out if not out.is_empty() else fallback
+
+
+## The river on this map: its centre z at x (the river map's, unless a
+## generated map has its own).
+func river_z(x: float) -> float:
+	var sp := _river_spec()
+	return sp.river_z(x) if sp else RiverLayout.river_z(x)
+
+
+func river_half_width() -> float:
+	var sp := _river_spec()
+	return sp.river_half_width if sp else RiverLayout.RIVER_HALF_WIDTH
+
+
+## Where the road bridge crosses the river (x).
+func bridge_x() -> float:
+	var sp := _river_spec()
+	return sp.bridge_x if sp and not is_nan(sp.bridge_x) else RiverLayout.BRIDGE_X
+
+
+## The forest road, far end first (x/z).
+func road_points() -> Array[Vector2]:
+	var sp := level().get_spec() if level() else null
+	if sp and not sp.road.is_empty():
+		return sp.road
+	var out: Array[Vector2] = []
+	for i in range(RiverLayout.ROAD.size() - 1, -1, -1):
+		out.append(RiverLayout.ROAD[i])
+	return out
+
+
+func _river_spec() -> MapSpec:
+	var gl := level()
+	if gl == null:
+		return null
+	var sp := gl.get_spec()
+	return sp if sp and sp.has_river() else null
+
+
+## All spots whose names start with `prefix` ("Patrol" -> Patrol1, Patrol2...).
+func spots(prefix: String) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	var gl := level()
+	if gl == null:
+		return out
+	var holder := gl.get_node_or_null("Markers")
+	if holder == null:
+		return out
+	var names: Array[String] = []
+	for c in holder.get_children():
+		if String(c.name).begins_with(prefix):
+			names.append(String(c.name))
+	names.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)
+	for n in names:
+		out.append((holder.get_node(n) as Node3D).global_position)
+	return out
 
 
 ## The ground at `p`, for props: the Terrain3D surface where there is one,

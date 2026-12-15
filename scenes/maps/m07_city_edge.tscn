@@ -1,0 +1,3715 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/gen_level.gd" id="1_fdip7"]
+[ext_resource type="Shader" path="res://assets/shaders/sky.gdshader" id="2_cb5k2"]
+[ext_resource type="Terrain3DMaterial" path="res://terrain/terrain_material.tres" id="3_sg8kw"]
+[ext_resource type="Terrain3DAssets" path="res://terrain/terrain_assets.tres" id="4_5tea3"]
+[ext_resource type="PackedScene" path="res://scenes/props/fence.tscn" id="5_xbap3"]
+[ext_resource type="PackedScene" path="res://scenes/props/wreck.tscn" id="6_b6f6s"]
+[ext_resource type="PackedScene" path="res://scenes/props/sandbag_wall.tscn" id="7_b3ojf"]
+[ext_resource type="PackedScene" path="res://scenes/props/crater.tscn" id="8_hu386"]
+[ext_resource type="Script" path="res://scripts/city/city_building.gd" id="9_40g2g"]
+[ext_resource type="PackedScene" path="res://scenes/props/ammo_crate.tscn" id="10_blwph"]
+[ext_resource type="Script" path="res://scripts/props/ammo_crate.gd" id="11_yl3kg"]
+[ext_resource type="Script" path="res://scripts/maps/gen_woods.gd" id="12_35ofm"]
+[ext_resource type="Script" path="res://scripts/props/grass_field.gd" id="13_i32yo"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dddhw"]
+shader = ExtResource("2_cb5k2")
+shader_parameter/zenith_color = null
+shader_parameter/horizon_color = null
+shader_parameter/ground_color = null
+shader_parameter/sun_size = null
+shader_parameter/sun_glow = null
+shader_parameter/cloud_coverage = null
+shader_parameter/cloud_softness = null
+shader_parameter/cloud_lit = null
+shader_parameter/cloud_shade = null
+shader_parameter/cloud_scale = null
+shader_parameter/wind = null
+
+[sub_resource type="Sky" id="Sky_rrndl"]
+sky_material = SubResource("ShaderMaterial_dddhw")
+process_mode = 2
+radiance_size = 2
+
+[sub_resource type="Environment" id="Environment_1rg7v"]
+background_mode = 2
+sky = SubResource("Sky_rrndl")
+ambient_light_source = 3
+ambient_light_energy = 0.8
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.4
+glow_bloom = 0.04
+glow_hdr_threshold = 1.2
+fog_enabled = true
+fog_light_color = Color(0.68, 0.74, 0.8, 1)
+fog_sun_scatter = 0.25
+fog_density = 0.004
+fog_aerial_perspective = 0.55
+fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.08
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0vk0j"]
+size = Vector3(2.5, 2.2, 2.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s2rmo"]
+albedo_color = Color(0.42, 0.35, 0.26, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_y5pj8"]
+size = Vector3(2.5, 2.2, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kkklr"]
+size = Vector3(2.5, 2.2, 2.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fjso1"]
+size = Vector3(2.5, 2.2, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_eusor"]
+size = Vector3(2.5, 2.2, 2.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pnecf"]
+size = Vector3(2.5, 2.2, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jm37r"]
+size = Vector3(2.5, 2.2, 2.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lw1s8"]
+size = Vector3(2.5, 2.2, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_j6ox0"]
+size = Vector3(2.5, 2.2, 2.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fessk"]
+size = Vector3(2.5, 2.2, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5j487"]
+size = Vector3(2.5, 2.2, 2.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_yaxfg"]
+size = Vector3(2.5, 2.2, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_iy1q2"]
+size = Vector3(2.5, 2.2, 2.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mv1yh"]
+size = Vector3(2.5, 2.2, 2.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_k1kps"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_w31qt"]
+albedo_color = Color(0.55, 0.53, 0.5, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_uaa6i"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8w1gm"]
+albedo_color = Color(0.4, 0.38, 0.33, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_nxec3"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_k3qxm"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_q7qhm"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_esupi"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tlm5j"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_d0wn6"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_clii4"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xije2"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bmsnv"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wc2l4"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5npfq"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_svuts"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_y5edv"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wu85e"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_85fp2"]
+albedo_color = Color(0.3, 0.2, 0.15, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_2q030"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_51flp"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pl2s6"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qascq"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_upndo"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fdhuk"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bkecw"]
+albedo_color = Color(0.25, 0.32, 0.22, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_qdpq6"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_8d5ah"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xa1ys"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_brbta"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xl4u6"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mjpgw"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vy8gj"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kcvvq"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mkd2t"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3dntp"]
+albedo_color = Color(0.22, 0.27, 0.35, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_xcp61"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wjekb"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_nfxvp"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_p3eco"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3h3tt"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o3usa"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_uvd2w"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yt3a8"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_28yej"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o8twj"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_y242s"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gclis"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ktg11"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2t6vu"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_u0wi2"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_87a62"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5bete"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0v4v3"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_atnil"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uxdp5"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_n5n6d"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5m4ii"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_81y1e"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wvqft"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_705qm"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6toqe"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xeixo"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yjopm"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jxaul"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wwtkr"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_l51np"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1uqh3"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7at7y"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dpt48"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_we716"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jo1p5"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_78wnh"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ie8ar"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fcf33"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xahjp"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_redps"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_oqnct"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_k6qxi"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6icwb"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xwf6r"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m20hs"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mugd2"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0w3ps"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2hdp6"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_i5ain"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_flkvr"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1fb2y"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bh1qt"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mthjn"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_acppl"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2nguc"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2o1p7"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m8nob"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_icm8h"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xsbwt"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_iaisy"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_evu2k"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7puus"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5h3kb"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_j08os"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hrslf"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dl74s"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a6cgb"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4i65j"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f2fbm"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wmhcd"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_d5god"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1h5xo"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r6pin"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_etnn2"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dogpp"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g85im"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gascl"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_107gm"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sjkwa"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1cqvg"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_p8smk"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pxgpm"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rixma"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_p5tyn"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6elja"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6ccmo"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dxqgq"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bvat8"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_w6npl"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8ou2x"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_phs4v"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qai1h"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_q6v4r"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2onpm"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ykxml"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s2b2j"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xmjc6"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0h2cy"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1lioi"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v5bai"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_c8lr8"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_a7swh"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ewem1"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_yrod1"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fhi4b"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rwnal"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rou0u"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1uyvl"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_b3dgk"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_umjl0"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5mxen"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xyfk5"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_u637w"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_quaph"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ye8uy"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rvsuw"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wruyx"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jyd22"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2yv4v"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7oxq4"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lvvkq"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1m05f"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rwbi6"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xq74a"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ou1kh"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_k7d2n"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_oloep"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_soqmv"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_eqixv"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cj4vx"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1eqsb"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rhjjo"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cslqe"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_26ct8"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_e7ath"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bnyx8"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3swuq"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s8xi0"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uu4rk"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hiqii"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_q5icm"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5rtx8"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_myn7e"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qa8ab"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_b81hi"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_twjuj"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8y61y"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ypmlo"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xcma6"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tl34h"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_px5cu"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fnjm0"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hwtqd"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vvh81"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2yasx"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tc5gu"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_s3mm3"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vehgw"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ldgrj"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xaicd"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cqxds"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wopsx"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3mmb1"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tggnf"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_u7hs3"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ev6dx"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qdpke"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_frwar"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_15vel"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jmodm"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1ijy3"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6tlw7"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qoppy"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1t08i"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vmf6o"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1eaad"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_t1pwr"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vtwsf"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wane5"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ngjvj"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0otrn"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7qm2e"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ugf1e"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ff5gn"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lngqx"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cwyu4"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ttr15"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2oars"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_p6c7u"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_60cv0"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_27yl3"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4tmpu"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_k3a21"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_j6axa"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dqcml"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jqc6j"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_r8be1"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_q5q5t"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_j2tjq"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1psua"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_p4c8t"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_me4fa"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4qqul"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8aa51"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ubgoa"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_v68cj"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ch3gx"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rm51s"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_o11pq"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jrupd"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_otuv2"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mqqkv"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_uixo1"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7f5t3"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_3ivlp"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tpb4f"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_45jdj"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_n3xy3"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g50g7"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_w7sg3"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hmpdl"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pn6qg"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1q5cj"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jvpu0"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hcllb"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0ma02"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wrhm2"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tf7j8"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xvruh"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m3jlo"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_l5qi1"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ump0u"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_073xh"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_h8kb2"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mnuby"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o3514"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wbmou"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_p1by4"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_o8puu"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_t7ync"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_opgxr"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_eweml"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3x3ej"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fyb0s"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bjabr"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f7mep"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_svi6h"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qtyqu"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oqrpn"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_irc15"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_e527q"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7dsag"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_jqhfd"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g7xbf"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_855ix"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wls7e"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kpsce"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_khced"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0srx5"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_m6a3r"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_brjbr"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1f6em"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mb512"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g6v0l"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_b6dmk"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_e7bkj"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kkcsg"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1n8t0"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cjg6o"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fxd1h"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_u1lnt"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_084x3"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wd22q"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fcg3p"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wcufk"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mutag"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mi7v6"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ktvat"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1kh2u"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xymv4"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5u8p2"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g31f8"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_piyy0"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_08huu"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_86ho5"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_smnv3"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_yor3g"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1rcq8"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lhvpn"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dbmbe"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_do8sa"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dlfky"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pogsw"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_qvo22"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_k27bt"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_4oawb"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rua8m"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ju1lv"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sc287"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3hmo3"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mf4ew"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5sud8"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tj6kq"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f6t4m"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_uvto0"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gtaej"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wg0s3"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h5rhe"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3kkdb"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fbe1h"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5hdah"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kssk6"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_d0dko"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gfdqt"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tw3ss"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_eolm1"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1hfsw"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2n6qa"]
+size = Vector3(3.1, 2.4, 6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_sunpl"]
+size = Vector3(2.6, 2, 0.06)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2ex2w"]
+size = Vector3(11, 1.6, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dqgv7"]
+albedo_color = Color(0.62, 0.6, 0.56, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_4g6j3"]
+size = Vector3(11, 1.6, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ydevo"]
+size = Vector3(11, 1.6, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ijd4d"]
+size = Vector3(11, 1.6, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_tkd8f"]
+size = Vector3(11, 1.6, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ol260"]
+size = Vector3(11, 1.6, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_xxrul"]
+size = Vector3(11, 1.6, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tbixy"]
+size = Vector3(11, 1.6, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ftkfh"]
+size = Vector3(10, 1.6, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ljnul"]
+size = Vector3(10, 1.6, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dm6vp"]
+size = Vector3(10, 1.6, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_q2yxm"]
+size = Vector3(10, 1.6, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fwcoe"]
+size = Vector3(10, 1.6, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f66jj"]
+size = Vector3(10, 1.6, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_csvct"]
+size = Vector3(10, 1.6, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ktu72"]
+size = Vector3(10, 1.6, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h61jn"]
+size = Vector3(3, 2.6, 2.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_f5vt2"]
+albedo_color = Color(0.5, 0.56, 0.6, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_drlae"]
+size = Vector3(3, 2.6, 2.4)
+
+[node name="M07CityEdge" type="Node3D" unique_id=708284275]
+script = ExtResource("1_fdip7")
+spec_id = "m07_city_edge"
+player_start = Vector3(-4, 0.6, 62)
+map_area = Rect2(-150, -180, 300, 300)
+aid_post = Vector3(16, 0, 80)
+home_rect = Rect2(-60, 55, 120, 14)
+nav_dir = "res://terrain/maps/m07_city_edge"
+nav_bounds = AABB(-130, -6, -170, 260, 50, 270)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=11449727]
+environment = SubResource("Environment_1rg7v")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1405672480]
+transform = Transform3D(0.76604444, 0.3213938, -0.55667037, 0, 0.8660254, 0.5, 0.6427876, -0.38302222, 0.66341394, 0, 0, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.25
+light_angular_distance = 0.5
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 200.0
+
+[node name="Ground" type="Node3D" parent="." unique_id=812054696]
+
+[node name="Terrain3D" type="Terrain3D" parent="Ground" unique_id=1603824895]
+data_directory = "res://terrain/maps/m07_city_edge"
+material = ExtResource("3_sg8kw")
+assets = ExtResource("4_5tea3")
+collision_mode = 3
+displacement_sharpness = 0.5
+
+[node name="Allotments" type="Node3D" parent="." unique_id=366546514]
+metadata/container = true
+
+[node name="Fence" type="Node3D" parent="Allotments" unique_id=11138540 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100, 0, 48)
+
+[node name="Fence2" type="Node3D" parent="Allotments" unique_id=1204914997 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -94, 0, 48)
+
+[node name="Fence3" type="Node3D" parent="Allotments" unique_id=357356078 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -88, 0, 48)
+
+[node name="Fence4" type="Node3D" parent="Allotments" unique_id=204742762 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82, 0, 48)
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Allotments" unique_id=1666258358]
+transform = Transform3D(0.99145156, 0, 0.1304753, 0, 1, 0, -0.1304753, 0, 0.99145156, -94, 0, 56)
+
+[node name="@CollisionShape3D@3" type="CollisionShape3D" parent="Allotments/StaticBody3D" unique_id=1203083983]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_0vk0j")
+
+[node name="@MeshInstance3D@4" type="MeshInstance3D" parent="Allotments/StaticBody3D" unique_id=475930347]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+material_override = SubResource("StandardMaterial3D_s2rmo")
+mesh = SubResource("BoxMesh_y5pj8")
+
+[node name="Fence5" type="Node3D" parent="Allotments" unique_id=130415539 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -74, 0, 48)
+
+[node name="Fence6" type="Node3D" parent="Allotments" unique_id=1406995538 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -68, 0, 48)
+
+[node name="Fence7" type="Node3D" parent="Allotments" unique_id=1539721632 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 0, 48)
+
+[node name="Fence8" type="Node3D" parent="Allotments" unique_id=789015678 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56, 0, 48)
+
+[node name="StaticBody3D2" type="StaticBody3D" parent="Allotments" unique_id=896606003]
+transform = Transform3D(0.97223437, 0, 0.2340093, 0, 1, 0, -0.2340093, 0, 0.97223437, -68, 0, 56)
+
+[node name="@CollisionShape3D@5" type="CollisionShape3D" parent="Allotments/StaticBody3D2" unique_id=636671851]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_kkklr")
+
+[node name="@MeshInstance3D@6" type="MeshInstance3D" parent="Allotments/StaticBody3D2" unique_id=856824626]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+material_override = SubResource("StandardMaterial3D_s2rmo")
+mesh = SubResource("BoxMesh_fjso1")
+
+[node name="Fence9" type="Node3D" parent="Allotments" unique_id=2137846540 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48, 0, 48)
+
+[node name="Fence10" type="Node3D" parent="Allotments" unique_id=372896054 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -42, 0, 48)
+
+[node name="Fence11" type="Node3D" parent="Allotments" unique_id=1534428034 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36, 0, 48)
+
+[node name="Fence12" type="Node3D" parent="Allotments" unique_id=526262177 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -30, 0, 48)
+
+[node name="StaticBody3D3" type="StaticBody3D" parent="Allotments" unique_id=930571880]
+transform = Transform3D(0.99157083, 0, 0.12956576, 0, 1, 0, -0.12956576, 0, 0.99157083, -42, 0, 56)
+
+[node name="@CollisionShape3D@7" type="CollisionShape3D" parent="Allotments/StaticBody3D3" unique_id=1193166241]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_eusor")
+
+[node name="@MeshInstance3D@8" type="MeshInstance3D" parent="Allotments/StaticBody3D3" unique_id=208563759]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+material_override = SubResource("StandardMaterial3D_s2rmo")
+mesh = SubResource("BoxMesh_pnecf")
+
+[node name="Fence13" type="Node3D" parent="Allotments" unique_id=471636913 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 0, 48)
+
+[node name="Fence14" type="Node3D" parent="Allotments" unique_id=1462217975 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 48)
+
+[node name="Fence15" type="Node3D" parent="Allotments" unique_id=1772036978 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0, 48)
+
+[node name="Fence16" type="Node3D" parent="Allotments" unique_id=393577362 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, 48)
+
+[node name="StaticBody3D4" type="StaticBody3D" parent="Allotments" unique_id=169753627]
+transform = Transform3D(0.9787428, 0, 0.20509152, 0, 1, 0, -0.20509152, 0, 0.9787428, -16, 0, 56)
+
+[node name="@CollisionShape3D@9" type="CollisionShape3D" parent="Allotments/StaticBody3D4" unique_id=1745736853]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_jm37r")
+
+[node name="@MeshInstance3D@10" type="MeshInstance3D" parent="Allotments/StaticBody3D4" unique_id=1383799655]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+material_override = SubResource("StandardMaterial3D_s2rmo")
+mesh = SubResource("BoxMesh_lw1s8")
+
+[node name="Fence17" type="Node3D" parent="Allotments" unique_id=20560864 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0, 48)
+
+[node name="Fence18" type="Node3D" parent="Allotments" unique_id=306050244 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36, 0, 48)
+
+[node name="Fence19" type="Node3D" parent="Allotments" unique_id=1088505495 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0, 48)
+
+[node name="Fence20" type="Node3D" parent="Allotments" unique_id=917703205 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0, 48)
+
+[node name="StaticBody3D5" type="StaticBody3D" parent="Allotments" unique_id=1663487223]
+transform = Transform3D(0.9994705, 0, 0.032538455, 0, 1, 0, -0.032538455, 0, 0.9994705, 36, 0, 56)
+
+[node name="@CollisionShape3D@11" type="CollisionShape3D" parent="Allotments/StaticBody3D5" unique_id=945273219]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_j6ox0")
+
+[node name="@MeshInstance3D@12" type="MeshInstance3D" parent="Allotments/StaticBody3D5" unique_id=1068222379]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+material_override = SubResource("StandardMaterial3D_s2rmo")
+mesh = SubResource("BoxMesh_fessk")
+
+[node name="Fence21" type="Node3D" parent="Allotments" unique_id=2058850722 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, 0, 48)
+
+[node name="Fence22" type="Node3D" parent="Allotments" unique_id=1043189038 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0, 48)
+
+[node name="Fence23" type="Node3D" parent="Allotments" unique_id=1333233060 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68, 0, 48)
+
+[node name="Fence24" type="Node3D" parent="Allotments" unique_id=2001531416 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 0, 48)
+
+[node name="StaticBody3D6" type="StaticBody3D" parent="Allotments" unique_id=407553568]
+transform = Transform3D(0.9915303, 0, 0.12987576, 0, 1, 0, -0.12987576, 0, 0.9915303, 62, 0, 56)
+
+[node name="@CollisionShape3D@13" type="CollisionShape3D" parent="Allotments/StaticBody3D6" unique_id=686440035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_5j487")
+
+[node name="@MeshInstance3D@14" type="MeshInstance3D" parent="Allotments/StaticBody3D6" unique_id=1045836888]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+material_override = SubResource("StandardMaterial3D_s2rmo")
+mesh = SubResource("BoxMesh_yaxfg")
+
+[node name="Fence25" type="Node3D" parent="Allotments" unique_id=732552688 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82, 0, 48)
+
+[node name="Fence26" type="Node3D" parent="Allotments" unique_id=187059000 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88, 0, 48)
+
+[node name="Fence27" type="Node3D" parent="Allotments" unique_id=1477177954 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 94, 0, 48)
+
+[node name="Fence28" type="Node3D" parent="Allotments" unique_id=1216004726 instance=ExtResource("5_xbap3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, 48)
+
+[node name="StaticBody3D7" type="StaticBody3D" parent="Allotments" unique_id=1494733033]
+transform = Transform3D(0.9895581, 0, 0.14413461, 0, 1, 0, -0.14413461, 0, 0.9895581, 88, 0, 56)
+
+[node name="@CollisionShape3D@15" type="CollisionShape3D" parent="Allotments/StaticBody3D7" unique_id=1592292169]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("BoxShape3D_iy1q2")
+
+[node name="@MeshInstance3D@16" type="MeshInstance3D" parent="Allotments/StaticBody3D7" unique_id=1178982428]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+material_override = SubResource("StandardMaterial3D_s2rmo")
+mesh = SubResource("BoxMesh_mv1yh")
+
+[node name="Wreck" type="Node3D" parent="Allotments" unique_id=1028613370 instance=ExtResource("6_b6f6s")]
+transform = Transform3D(0.26749888, 0, 0.9635582, 0, 1, 0, -0.9635582, 0, 0.26749888, 30, 0, 64)
+
+[node name="Garages" type="Node3D" parent="." unique_id=161842528]
+metadata/container = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Garages" unique_id=1040364131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -108, 0, 20)
+
+[node name="@CollisionShape3D@17" type="CollisionShape3D" parent="Garages/StaticBody3D" unique_id=1218630988]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_k1kps")
+
+[node name="@MeshInstance3D@18" type="MeshInstance3D" parent="Garages/StaticBody3D" unique_id=615980502]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_uaa6i")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="Garages" unique_id=132669874]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -108, 2.15, 23.02)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_nxec3")
+
+[node name="StaticBody3D2" type="StaticBody3D" parent="Garages" unique_id=72860473]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104.8, 0, 20)
+
+[node name="@CollisionShape3D@19" type="CollisionShape3D" parent="Garages/StaticBody3D2" unique_id=2069629537]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_k3qxm")
+
+[node name="@MeshInstance3D@20" type="MeshInstance3D" parent="Garages/StaticBody3D2" unique_id=1506429738]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_q7qhm")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="Garages" unique_id=768356631]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104.8, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_esupi")
+
+[node name="StaticBody3D3" type="StaticBody3D" parent="Garages" unique_id=1368994940]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -101.6, 0, 20)
+
+[node name="@CollisionShape3D@21" type="CollisionShape3D" parent="Garages/StaticBody3D3" unique_id=798395675]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_tlm5j")
+
+[node name="@MeshInstance3D@22" type="MeshInstance3D" parent="Garages/StaticBody3D3" unique_id=835514577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_d0wn6")
+
+[node name="MeshInstance3D3" type="MeshInstance3D" parent="Garages" unique_id=340556720]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -101.6, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_clii4")
+
+[node name="StaticBody3D4" type="StaticBody3D" parent="Garages" unique_id=501701909]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -98.4, 0, 20)
+
+[node name="@CollisionShape3D@23" type="CollisionShape3D" parent="Garages/StaticBody3D4" unique_id=1268823853]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_xije2")
+
+[node name="@MeshInstance3D@24" type="MeshInstance3D" parent="Garages/StaticBody3D4" unique_id=264470911]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_bmsnv")
+
+[node name="StaticBody3D5" type="StaticBody3D" parent="Garages" unique_id=576082689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -95.2, 0, 20)
+
+[node name="@CollisionShape3D@25" type="CollisionShape3D" parent="Garages/StaticBody3D5" unique_id=1850373673]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_wc2l4")
+
+[node name="@MeshInstance3D@26" type="MeshInstance3D" parent="Garages/StaticBody3D5" unique_id=1685878599]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_5npfq")
+
+[node name="MeshInstance3D4" type="MeshInstance3D" parent="Garages" unique_id=756433780]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -95.2, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_svuts")
+
+[node name="StaticBody3D6" type="StaticBody3D" parent="Garages" unique_id=786981414]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -92, 0, 20)
+
+[node name="@CollisionShape3D@27" type="CollisionShape3D" parent="Garages/StaticBody3D6" unique_id=137369248]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_y5edv")
+
+[node name="@MeshInstance3D@28" type="MeshInstance3D" parent="Garages/StaticBody3D6" unique_id=1497781400]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_wu85e")
+
+[node name="MeshInstance3D5" type="MeshInstance3D" parent="Garages" unique_id=749942899]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -92, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_2q030")
+
+[node name="StaticBody3D7" type="StaticBody3D" parent="Garages" unique_id=859901516]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -88.8, 0, 20)
+
+[node name="@CollisionShape3D@29" type="CollisionShape3D" parent="Garages/StaticBody3D7" unique_id=1194084914]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_51flp")
+
+[node name="@MeshInstance3D@30" type="MeshInstance3D" parent="Garages/StaticBody3D7" unique_id=1436752668]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_pl2s6")
+
+[node name="MeshInstance3D6" type="MeshInstance3D" parent="Garages" unique_id=835539921]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -88.8, 2.15, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_qascq")
+
+[node name="StaticBody3D8" type="StaticBody3D" parent="Garages" unique_id=1086184191]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85.6, 0, 20)
+
+[node name="@CollisionShape3D@31" type="CollisionShape3D" parent="Garages/StaticBody3D8" unique_id=2030331672]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_upndo")
+
+[node name="@MeshInstance3D@32" type="MeshInstance3D" parent="Garages/StaticBody3D8" unique_id=1963979234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_fdhuk")
+
+[node name="MeshInstance3D7" type="MeshInstance3D" parent="Garages" unique_id=1149754538]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -85.6, 2.15, 23.02)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_qdpq6")
+
+[node name="StaticBody3D9" type="StaticBody3D" parent="Garages" unique_id=211406298]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -82.4, 0, 20)
+
+[node name="@CollisionShape3D@33" type="CollisionShape3D" parent="Garages/StaticBody3D9" unique_id=1853235533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_8d5ah")
+
+[node name="@MeshInstance3D@34" type="MeshInstance3D" parent="Garages/StaticBody3D9" unique_id=2124221231]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_xa1ys")
+
+[node name="MeshInstance3D8" type="MeshInstance3D" parent="Garages" unique_id=1212898729]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -82.4, 2.15, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_brbta")
+
+[node name="StaticBody3D10" type="StaticBody3D" parent="Garages" unique_id=1669285847]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.2, 0, 20)
+
+[node name="@CollisionShape3D@35" type="CollisionShape3D" parent="Garages/StaticBody3D10" unique_id=2146814278]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_xl4u6")
+
+[node name="@MeshInstance3D@36" type="MeshInstance3D" parent="Garages/StaticBody3D10" unique_id=836371802]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_mjpgw")
+
+[node name="MeshInstance3D9" type="MeshInstance3D" parent="Garages" unique_id=57140379]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -79.2, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_vy8gj")
+
+[node name="StaticBody3D11" type="StaticBody3D" parent="Garages" unique_id=413380483]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 0, 20)
+
+[node name="@CollisionShape3D@37" type="CollisionShape3D" parent="Garages/StaticBody3D11" unique_id=1487463644]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_kcvvq")
+
+[node name="@MeshInstance3D@38" type="MeshInstance3D" parent="Garages/StaticBody3D11" unique_id=1534180925]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_mkd2t")
+
+[node name="MeshInstance3D10" type="MeshInstance3D" parent="Garages" unique_id=2098645608]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_xcp61")
+
+[node name="StaticBody3D12" type="StaticBody3D" parent="Garages" unique_id=1517396658]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72.8, 0, 20)
+
+[node name="@CollisionShape3D@39" type="CollisionShape3D" parent="Garages/StaticBody3D12" unique_id=1546209935]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_wjekb")
+
+[node name="@MeshInstance3D@40" type="MeshInstance3D" parent="Garages/StaticBody3D12" unique_id=2091059059]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_nfxvp")
+
+[node name="MeshInstance3D11" type="MeshInstance3D" parent="Garages" unique_id=278133516]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -72.8, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_p3eco")
+
+[node name="StaticBody3D13" type="StaticBody3D" parent="Garages" unique_id=101318618]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.6, 0, 20)
+
+[node name="@CollisionShape3D@41" type="CollisionShape3D" parent="Garages/StaticBody3D13" unique_id=1418021527]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_3h3tt")
+
+[node name="@MeshInstance3D@42" type="MeshInstance3D" parent="Garages/StaticBody3D13" unique_id=615241819]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_o3usa")
+
+[node name="MeshInstance3D12" type="MeshInstance3D" parent="Garages" unique_id=199104377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -69.6, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_uvd2w")
+
+[node name="StaticBody3D14" type="StaticBody3D" parent="Garages" unique_id=1787892388]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66.4, 0, 20)
+
+[node name="@CollisionShape3D@43" type="CollisionShape3D" parent="Garages/StaticBody3D14" unique_id=863737395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_yt3a8")
+
+[node name="@MeshInstance3D@44" type="MeshInstance3D" parent="Garages/StaticBody3D14" unique_id=287200590]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_28yej")
+
+[node name="MeshInstance3D13" type="MeshInstance3D" parent="Garages" unique_id=1376427858]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -66.4, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_o8twj")
+
+[node name="StaticBody3D15" type="StaticBody3D" parent="Garages" unique_id=1502208396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -63.2, 0, 20)
+
+[node name="@CollisionShape3D@45" type="CollisionShape3D" parent="Garages/StaticBody3D15" unique_id=534326681]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_y242s")
+
+[node name="@MeshInstance3D@46" type="MeshInstance3D" parent="Garages/StaticBody3D15" unique_id=297899696]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_gclis")
+
+[node name="MeshInstance3D14" type="MeshInstance3D" parent="Garages" unique_id=1144384930]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -63.2, 2.15, 23.02)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_ktg11")
+
+[node name="StaticBody3D16" type="StaticBody3D" parent="Garages" unique_id=724713689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, 20)
+
+[node name="@CollisionShape3D@47" type="CollisionShape3D" parent="Garages/StaticBody3D16" unique_id=321788960]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_2t6vu")
+
+[node name="@MeshInstance3D@48" type="MeshInstance3D" parent="Garages/StaticBody3D16" unique_id=1129179840]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_u0wi2")
+
+[node name="MeshInstance3D15" type="MeshInstance3D" parent="Garages" unique_id=113496985]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -60, 2.15, 23.02)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_87a62")
+
+[node name="StaticBody3D17" type="StaticBody3D" parent="Garages" unique_id=1082513745]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56.8, 0, 20)
+
+[node name="@CollisionShape3D@49" type="CollisionShape3D" parent="Garages/StaticBody3D17" unique_id=291274984]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_5bete")
+
+[node name="@MeshInstance3D@50" type="MeshInstance3D" parent="Garages/StaticBody3D17" unique_id=1487679595]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_0v4v3")
+
+[node name="MeshInstance3D16" type="MeshInstance3D" parent="Garages" unique_id=279080029]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56.8, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_atnil")
+
+[node name="StaticBody3D18" type="StaticBody3D" parent="Garages" unique_id=755061418]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.6, 0, 20)
+
+[node name="@CollisionShape3D@51" type="CollisionShape3D" parent="Garages/StaticBody3D18" unique_id=734875110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_uxdp5")
+
+[node name="@MeshInstance3D@52" type="MeshInstance3D" parent="Garages/StaticBody3D18" unique_id=186939079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_n5n6d")
+
+[node name="MeshInstance3D17" type="MeshInstance3D" parent="Garages" unique_id=188047842]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -53.6, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_5m4ii")
+
+[node name="StaticBody3D19" type="StaticBody3D" parent="Garages" unique_id=1255083124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -50.4, 0, 20)
+
+[node name="@CollisionShape3D@53" type="CollisionShape3D" parent="Garages/StaticBody3D19" unique_id=620972398]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_81y1e")
+
+[node name="@MeshInstance3D@54" type="MeshInstance3D" parent="Garages/StaticBody3D19" unique_id=1701155907]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_wvqft")
+
+[node name="MeshInstance3D18" type="MeshInstance3D" parent="Garages" unique_id=1538692232]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -50.4, 2.15, 23.02)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_705qm")
+
+[node name="StaticBody3D20" type="StaticBody3D" parent="Garages" unique_id=374465560]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -47.2, 0, 20)
+
+[node name="@CollisionShape3D@55" type="CollisionShape3D" parent="Garages/StaticBody3D20" unique_id=1163918498]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_6toqe")
+
+[node name="@MeshInstance3D@56" type="MeshInstance3D" parent="Garages/StaticBody3D20" unique_id=123254541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_xeixo")
+
+[node name="StaticBody3D21" type="StaticBody3D" parent="Garages" unique_id=1980821515]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 0, 20)
+
+[node name="@CollisionShape3D@57" type="CollisionShape3D" parent="Garages/StaticBody3D21" unique_id=1843926890]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_yjopm")
+
+[node name="@MeshInstance3D@58" type="MeshInstance3D" parent="Garages/StaticBody3D21" unique_id=1859658173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_jxaul")
+
+[node name="MeshInstance3D19" type="MeshInstance3D" parent="Garages" unique_id=908646125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -44, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_wwtkr")
+
+[node name="StaticBody3D22" type="StaticBody3D" parent="Garages" unique_id=1449719750]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.800003, 0, 20)
+
+[node name="@CollisionShape3D@59" type="CollisionShape3D" parent="Garages/StaticBody3D22" unique_id=1196619755]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_l51np")
+
+[node name="@MeshInstance3D@60" type="MeshInstance3D" parent="Garages/StaticBody3D22" unique_id=1746285332]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_1uqh3")
+
+[node name="MeshInstance3D20" type="MeshInstance3D" parent="Garages" unique_id=1051482574]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -40.800003, 2.15, 23.02)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_7at7y")
+
+[node name="StaticBody3D23" type="StaticBody3D" parent="Garages" unique_id=1744915562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -37.6, 0, 20)
+
+[node name="@CollisionShape3D@61" type="CollisionShape3D" parent="Garages/StaticBody3D23" unique_id=315369602]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_dpt48")
+
+[node name="@MeshInstance3D@62" type="MeshInstance3D" parent="Garages/StaticBody3D23" unique_id=766572946]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_we716")
+
+[node name="StaticBody3D24" type="StaticBody3D" parent="Garages" unique_id=1383269479]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.4, 0, 20)
+
+[node name="@CollisionShape3D@63" type="CollisionShape3D" parent="Garages/StaticBody3D24" unique_id=1026423515]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_jo1p5")
+
+[node name="@MeshInstance3D@64" type="MeshInstance3D" parent="Garages/StaticBody3D24" unique_id=51007557]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_78wnh")
+
+[node name="MeshInstance3D21" type="MeshInstance3D" parent="Garages" unique_id=1371744878]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -34.4, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_ie8ar")
+
+[node name="StaticBody3D25" type="StaticBody3D" parent="Garages" unique_id=1451171292]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.199997, 0, 20)
+
+[node name="@CollisionShape3D@65" type="CollisionShape3D" parent="Garages/StaticBody3D25" unique_id=1409915761]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_fcf33")
+
+[node name="@MeshInstance3D@66" type="MeshInstance3D" parent="Garages/StaticBody3D25" unique_id=1541027517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_xahjp")
+
+[node name="MeshInstance3D22" type="MeshInstance3D" parent="Garages" unique_id=216424154]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, -31.199997, 2.15, 23.02)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_redps")
+
+[node name="StaticBody3D26" type="StaticBody3D" parent="Garages" unique_id=1012360649]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 0, 20)
+
+[node name="@CollisionShape3D@67" type="CollisionShape3D" parent="Garages/StaticBody3D26" unique_id=989259466]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_oqnct")
+
+[node name="@MeshInstance3D@68" type="MeshInstance3D" parent="Garages/StaticBody3D26" unique_id=1468161410]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_k6qxi")
+
+[node name="MeshInstance3D23" type="MeshInstance3D" parent="Garages" unique_id=67485628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_6icwb")
+
+[node name="StaticBody3D27" type="StaticBody3D" parent="Garages" unique_id=436364610]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.800003, 0, 20)
+
+[node name="@CollisionShape3D@69" type="CollisionShape3D" parent="Garages/StaticBody3D27" unique_id=1848414008]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_xwf6r")
+
+[node name="@MeshInstance3D@70" type="MeshInstance3D" parent="Garages/StaticBody3D27" unique_id=1738627988]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_m20hs")
+
+[node name="MeshInstance3D24" type="MeshInstance3D" parent="Garages" unique_id=1861168314]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.800003, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_mugd2")
+
+[node name="StaticBody3D28" type="StaticBody3D" parent="Garages" unique_id=1804652116]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.599998, 0, 20)
+
+[node name="@CollisionShape3D@71" type="CollisionShape3D" parent="Garages/StaticBody3D28" unique_id=1448025972]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_0w3ps")
+
+[node name="@MeshInstance3D@72" type="MeshInstance3D" parent="Garages/StaticBody3D28" unique_id=1493064255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_2hdp6")
+
+[node name="MeshInstance3D25" type="MeshInstance3D" parent="Garages" unique_id=614243330]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.599998, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_i5ain")
+
+[node name="StaticBody3D29" type="StaticBody3D" parent="Garages" unique_id=1039851343]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.400002, 0, 20)
+
+[node name="@CollisionShape3D@73" type="CollisionShape3D" parent="Garages/StaticBody3D29" unique_id=300017349]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_flkvr")
+
+[node name="@MeshInstance3D@74" type="MeshInstance3D" parent="Garages/StaticBody3D29" unique_id=1979987129]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_1fb2y")
+
+[node name="MeshInstance3D26" type="MeshInstance3D" parent="Garages" unique_id=708144530]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.400002, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_bh1qt")
+
+[node name="StaticBody3D30" type="StaticBody3D" parent="Garages" unique_id=1425382054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.199997, 0, 20)
+
+[node name="@CollisionShape3D@75" type="CollisionShape3D" parent="Garages/StaticBody3D30" unique_id=144583556]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_mthjn")
+
+[node name="@MeshInstance3D@76" type="MeshInstance3D" parent="Garages/StaticBody3D30" unique_id=1733236178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_acppl")
+
+[node name="StaticBody3D31" type="StaticBody3D" parent="Garages" unique_id=334132568]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 20)
+
+[node name="@CollisionShape3D@77" type="CollisionShape3D" parent="Garages/StaticBody3D31" unique_id=1004915223]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_2nguc")
+
+[node name="@MeshInstance3D@78" type="MeshInstance3D" parent="Garages/StaticBody3D31" unique_id=434778379]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_2o1p7")
+
+[node name="MeshInstance3D27" type="MeshInstance3D" parent="Garages" unique_id=1529116944]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 10, 2.15, 23.02)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_m8nob")
+
+[node name="StaticBody3D32" type="StaticBody3D" parent="Garages" unique_id=1079693299]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 0, 20)
+
+[node name="@CollisionShape3D@79" type="CollisionShape3D" parent="Garages/StaticBody3D32" unique_id=2117709330]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_icm8h")
+
+[node name="@MeshInstance3D@80" type="MeshInstance3D" parent="Garages/StaticBody3D32" unique_id=2096634165]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_xsbwt")
+
+[node name="MeshInstance3D28" type="MeshInstance3D" parent="Garages" unique_id=472633032]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.2, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_iaisy")
+
+[node name="StaticBody3D33" type="StaticBody3D" parent="Garages" unique_id=1017518048]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.4, 0, 20)
+
+[node name="@CollisionShape3D@81" type="CollisionShape3D" parent="Garages/StaticBody3D33" unique_id=444877967]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_evu2k")
+
+[node name="@MeshInstance3D@82" type="MeshInstance3D" parent="Garages/StaticBody3D33" unique_id=1995820245]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_7puus")
+
+[node name="MeshInstance3D29" type="MeshInstance3D" parent="Garages" unique_id=657216908]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 16.4, 2.15, 23.02)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_5h3kb")
+
+[node name="StaticBody3D34" type="StaticBody3D" parent="Garages" unique_id=875985219]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.6, 0, 20)
+
+[node name="@CollisionShape3D@83" type="CollisionShape3D" parent="Garages/StaticBody3D34" unique_id=1836148512]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_j08os")
+
+[node name="@MeshInstance3D@84" type="MeshInstance3D" parent="Garages/StaticBody3D34" unique_id=1761530730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_hrslf")
+
+[node name="MeshInstance3D30" type="MeshInstance3D" parent="Garages" unique_id=1635716551]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.6, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_dl74s")
+
+[node name="StaticBody3D35" type="StaticBody3D" parent="Garages" unique_id=1200767752]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.8, 0, 20)
+
+[node name="@CollisionShape3D@85" type="CollisionShape3D" parent="Garages/StaticBody3D35" unique_id=1099902916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_a6cgb")
+
+[node name="@MeshInstance3D@86" type="MeshInstance3D" parent="Garages/StaticBody3D35" unique_id=2128357415]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_4i65j")
+
+[node name="MeshInstance3D31" type="MeshInstance3D" parent="Garages" unique_id=712717702]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 22.8, 2.15, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_f2fbm")
+
+[node name="StaticBody3D36" type="StaticBody3D" parent="Garages" unique_id=1681912852]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 0, 20)
+
+[node name="@CollisionShape3D@87" type="CollisionShape3D" parent="Garages/StaticBody3D36" unique_id=2117395949]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_wmhcd")
+
+[node name="@MeshInstance3D@88" type="MeshInstance3D" parent="Garages/StaticBody3D36" unique_id=875323562]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_d5god")
+
+[node name="MeshInstance3D32" type="MeshInstance3D" parent="Garages" unique_id=2005426563]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_1h5xo")
+
+[node name="StaticBody3D37" type="StaticBody3D" parent="Garages" unique_id=1104124355]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.2, 0, 20)
+
+[node name="@CollisionShape3D@89" type="CollisionShape3D" parent="Garages/StaticBody3D37" unique_id=516677715]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_r6pin")
+
+[node name="@MeshInstance3D@90" type="MeshInstance3D" parent="Garages/StaticBody3D37" unique_id=1708938810]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_etnn2")
+
+[node name="MeshInstance3D33" type="MeshInstance3D" parent="Garages" unique_id=453139536]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.2, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_dogpp")
+
+[node name="StaticBody3D38" type="StaticBody3D" parent="Garages" unique_id=1257556349]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.4, 0, 20)
+
+[node name="@CollisionShape3D@91" type="CollisionShape3D" parent="Garages/StaticBody3D38" unique_id=126629395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_g85im")
+
+[node name="@MeshInstance3D@92" type="MeshInstance3D" parent="Garages/StaticBody3D38" unique_id=1388684720]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_gascl")
+
+[node name="MeshInstance3D34" type="MeshInstance3D" parent="Garages" unique_id=1633954969]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32.4, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_107gm")
+
+[node name="StaticBody3D39" type="StaticBody3D" parent="Garages" unique_id=1763097396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.6, 0, 20)
+
+[node name="@CollisionShape3D@93" type="CollisionShape3D" parent="Garages/StaticBody3D39" unique_id=19312054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_sjkwa")
+
+[node name="@MeshInstance3D@94" type="MeshInstance3D" parent="Garages/StaticBody3D39" unique_id=725536732]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_1cqvg")
+
+[node name="MeshInstance3D35" type="MeshInstance3D" parent="Garages" unique_id=1410664843]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 35.6, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_p8smk")
+
+[node name="StaticBody3D40" type="StaticBody3D" parent="Garages" unique_id=1530690286]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.8, 0, 20)
+
+[node name="@CollisionShape3D@95" type="CollisionShape3D" parent="Garages/StaticBody3D40" unique_id=465706125]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_pxgpm")
+
+[node name="@MeshInstance3D@96" type="MeshInstance3D" parent="Garages/StaticBody3D40" unique_id=1524517263]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_rixma")
+
+[node name="MeshInstance3D36" type="MeshInstance3D" parent="Garages" unique_id=1302046180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 38.8, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_p5tyn")
+
+[node name="StaticBody3D41" type="StaticBody3D" parent="Garages" unique_id=926007945]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 0, 20)
+
+[node name="@CollisionShape3D@97" type="CollisionShape3D" parent="Garages/StaticBody3D41" unique_id=1548115569]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_6elja")
+
+[node name="@MeshInstance3D@98" type="MeshInstance3D" parent="Garages/StaticBody3D41" unique_id=1300023975]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_6ccmo")
+
+[node name="MeshInstance3D37" type="MeshInstance3D" parent="Garages" unique_id=1075007100]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_dxqgq")
+
+[node name="StaticBody3D42" type="StaticBody3D" parent="Garages" unique_id=357048227]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.2, 0, 20)
+
+[node name="@CollisionShape3D@99" type="CollisionShape3D" parent="Garages/StaticBody3D42" unique_id=1881642439]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_bvat8")
+
+[node name="@MeshInstance3D@100" type="MeshInstance3D" parent="Garages/StaticBody3D42" unique_id=175778714]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_w6npl")
+
+[node name="MeshInstance3D38" type="MeshInstance3D" parent="Garages" unique_id=273306608]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.2, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_8ou2x")
+
+[node name="StaticBody3D43" type="StaticBody3D" parent="Garages" unique_id=881746241]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.4, 0, 20)
+
+[node name="@CollisionShape3D@101" type="CollisionShape3D" parent="Garages/StaticBody3D43" unique_id=1434837703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_phs4v")
+
+[node name="@MeshInstance3D@102" type="MeshInstance3D" parent="Garages/StaticBody3D43" unique_id=463729306]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_qai1h")
+
+[node name="MeshInstance3D39" type="MeshInstance3D" parent="Garages" unique_id=1051230544]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 48.4, 2.15, 23.02)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_q6v4r")
+
+[node name="StaticBody3D44" type="StaticBody3D" parent="Garages" unique_id=739803122]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.6, 0, 20)
+
+[node name="@CollisionShape3D@103" type="CollisionShape3D" parent="Garages/StaticBody3D44" unique_id=493440185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_2onpm")
+
+[node name="@MeshInstance3D@104" type="MeshInstance3D" parent="Garages/StaticBody3D44" unique_id=742177602]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_ykxml")
+
+[node name="MeshInstance3D40" type="MeshInstance3D" parent="Garages" unique_id=1000317699]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 51.6, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_s2b2j")
+
+[node name="StaticBody3D45" type="StaticBody3D" parent="Garages" unique_id=516917919]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54.8, 0, 20)
+
+[node name="@CollisionShape3D@105" type="CollisionShape3D" parent="Garages/StaticBody3D45" unique_id=1124501230]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_xmjc6")
+
+[node name="@MeshInstance3D@106" type="MeshInstance3D" parent="Garages/StaticBody3D45" unique_id=626960043]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_0h2cy")
+
+[node name="MeshInstance3D41" type="MeshInstance3D" parent="Garages" unique_id=1014462787]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 54.8, 2.15, 23.02)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_1lioi")
+
+[node name="StaticBody3D46" type="StaticBody3D" parent="Garages" unique_id=1752919948]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 0, 20)
+
+[node name="@CollisionShape3D@107" type="CollisionShape3D" parent="Garages/StaticBody3D46" unique_id=259915326]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_v5bai")
+
+[node name="@MeshInstance3D@108" type="MeshInstance3D" parent="Garages/StaticBody3D46" unique_id=1205320397]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_c8lr8")
+
+[node name="MeshInstance3D42" type="MeshInstance3D" parent="Garages" unique_id=1068528625]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_a7swh")
+
+[node name="StaticBody3D47" type="StaticBody3D" parent="Garages" unique_id=950361277]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.2, 0, 20)
+
+[node name="@CollisionShape3D@109" type="CollisionShape3D" parent="Garages/StaticBody3D47" unique_id=265972033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_ewem1")
+
+[node name="@MeshInstance3D@110" type="MeshInstance3D" parent="Garages/StaticBody3D47" unique_id=641769333]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_yrod1")
+
+[node name="MeshInstance3D43" type="MeshInstance3D" parent="Garages" unique_id=887984446]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 61.2, 2.15, 23.02)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_fhi4b")
+
+[node name="StaticBody3D48" type="StaticBody3D" parent="Garages" unique_id=1263266822]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.4, 0, 20)
+
+[node name="@CollisionShape3D@111" type="CollisionShape3D" parent="Garages/StaticBody3D48" unique_id=1806295802]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_rwnal")
+
+[node name="@MeshInstance3D@112" type="MeshInstance3D" parent="Garages/StaticBody3D48" unique_id=520766641]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_rou0u")
+
+[node name="MeshInstance3D44" type="MeshInstance3D" parent="Garages" unique_id=1271130308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.4, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_1uyvl")
+
+[node name="StaticBody3D49" type="StaticBody3D" parent="Garages" unique_id=548910833]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.6, 0, 20)
+
+[node name="@CollisionShape3D@113" type="CollisionShape3D" parent="Garages/StaticBody3D49" unique_id=637963419]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_b3dgk")
+
+[node name="@MeshInstance3D@114" type="MeshInstance3D" parent="Garages/StaticBody3D49" unique_id=1878215166]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_umjl0")
+
+[node name="MeshInstance3D45" type="MeshInstance3D" parent="Garages" unique_id=1302234038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 67.6, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_5mxen")
+
+[node name="StaticBody3D50" type="StaticBody3D" parent="Garages" unique_id=1878924496]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.8, 0, 20)
+
+[node name="@CollisionShape3D@115" type="CollisionShape3D" parent="Garages/StaticBody3D50" unique_id=15639237]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_xyfk5")
+
+[node name="@MeshInstance3D@116" type="MeshInstance3D" parent="Garages/StaticBody3D50" unique_id=1957814973]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_u637w")
+
+[node name="MeshInstance3D46" type="MeshInstance3D" parent="Garages" unique_id=692615189]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 70.8, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_quaph")
+
+[node name="StaticBody3D51" type="StaticBody3D" parent="Garages" unique_id=1290788411]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 74, 0, 20)
+
+[node name="@CollisionShape3D@117" type="CollisionShape3D" parent="Garages/StaticBody3D51" unique_id=1860717139]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_ye8uy")
+
+[node name="@MeshInstance3D@118" type="MeshInstance3D" parent="Garages/StaticBody3D51" unique_id=439766825]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_rvsuw")
+
+[node name="MeshInstance3D47" type="MeshInstance3D" parent="Garages" unique_id=1327850144]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 74, 2.15, 23.02)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_wruyx")
+
+[node name="StaticBody3D52" type="StaticBody3D" parent="Garages" unique_id=1741791934]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 77.2, 0, 20)
+
+[node name="@CollisionShape3D@119" type="CollisionShape3D" parent="Garages/StaticBody3D52" unique_id=2138727903]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_jyd22")
+
+[node name="@MeshInstance3D@120" type="MeshInstance3D" parent="Garages/StaticBody3D52" unique_id=941152196]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_2yv4v")
+
+[node name="MeshInstance3D48" type="MeshInstance3D" parent="Garages" unique_id=2080030118]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 77.2, 2.15, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_7oxq4")
+
+[node name="StaticBody3D53" type="StaticBody3D" parent="Garages" unique_id=948804262]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.4, 0, 20)
+
+[node name="@CollisionShape3D@121" type="CollisionShape3D" parent="Garages/StaticBody3D53" unique_id=1799895778]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_lvvkq")
+
+[node name="@MeshInstance3D@122" type="MeshInstance3D" parent="Garages/StaticBody3D53" unique_id=102200464]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_1m05f")
+
+[node name="MeshInstance3D49" type="MeshInstance3D" parent="Garages" unique_id=1815779496]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 80.4, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_rwbi6")
+
+[node name="StaticBody3D54" type="StaticBody3D" parent="Garages" unique_id=156267261]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.6, 0, 20)
+
+[node name="@CollisionShape3D@123" type="CollisionShape3D" parent="Garages/StaticBody3D54" unique_id=4329006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_xq74a")
+
+[node name="@MeshInstance3D@124" type="MeshInstance3D" parent="Garages/StaticBody3D54" unique_id=545065840]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_ou1kh")
+
+[node name="MeshInstance3D50" type="MeshInstance3D" parent="Garages" unique_id=1365933306]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 83.6, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_k7d2n")
+
+[node name="StaticBody3D55" type="StaticBody3D" parent="Garages" unique_id=781558255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.8, 0, 20)
+
+[node name="@CollisionShape3D@125" type="CollisionShape3D" parent="Garages/StaticBody3D55" unique_id=1382999773]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_oloep")
+
+[node name="@MeshInstance3D@126" type="MeshInstance3D" parent="Garages/StaticBody3D55" unique_id=1963446122]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_soqmv")
+
+[node name="MeshInstance3D51" type="MeshInstance3D" parent="Garages" unique_id=1831431555]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.8, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_eqixv")
+
+[node name="StaticBody3D56" type="StaticBody3D" parent="Garages" unique_id=734288402]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 90, 0, 20)
+
+[node name="@CollisionShape3D@127" type="CollisionShape3D" parent="Garages/StaticBody3D56" unique_id=1281630086]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_cj4vx")
+
+[node name="@MeshInstance3D@128" type="MeshInstance3D" parent="Garages/StaticBody3D56" unique_id=1531441853]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_1eqsb")
+
+[node name="MeshInstance3D52" type="MeshInstance3D" parent="Garages" unique_id=1723803631]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 90, 2.15, 23.02)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_rhjjo")
+
+[node name="StaticBody3D57" type="StaticBody3D" parent="Garages" unique_id=566695311]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93.2, 0, 20)
+
+[node name="@CollisionShape3D@129" type="CollisionShape3D" parent="Garages/StaticBody3D57" unique_id=2132288718]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_cslqe")
+
+[node name="@MeshInstance3D@130" type="MeshInstance3D" parent="Garages/StaticBody3D57" unique_id=1062073591]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_26ct8")
+
+[node name="MeshInstance3D53" type="MeshInstance3D" parent="Garages" unique_id=1163617230]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93.2, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_e7ath")
+
+[node name="StaticBody3D58" type="StaticBody3D" parent="Garages" unique_id=1660171637]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96.4, 0, 20)
+
+[node name="@CollisionShape3D@131" type="CollisionShape3D" parent="Garages/StaticBody3D58" unique_id=1950430462]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_bnyx8")
+
+[node name="@MeshInstance3D@132" type="MeshInstance3D" parent="Garages/StaticBody3D58" unique_id=1066261853]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_3swuq")
+
+[node name="MeshInstance3D54" type="MeshInstance3D" parent="Garages" unique_id=1379015718]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96.4, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_s8xi0")
+
+[node name="StaticBody3D59" type="StaticBody3D" parent="Garages" unique_id=180086617]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.6, 0, 20)
+
+[node name="@CollisionShape3D@133" type="CollisionShape3D" parent="Garages/StaticBody3D59" unique_id=620677153]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_uu4rk")
+
+[node name="@MeshInstance3D@134" type="MeshInstance3D" parent="Garages/StaticBody3D59" unique_id=1237814131]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_hiqii")
+
+[node name="MeshInstance3D55" type="MeshInstance3D" parent="Garages" unique_id=1256577232]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 99.6, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_q5icm")
+
+[node name="StaticBody3D60" type="StaticBody3D" parent="Garages" unique_id=1595108977]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 102.8, 0, 20)
+
+[node name="@CollisionShape3D@135" type="CollisionShape3D" parent="Garages/StaticBody3D60" unique_id=664119142]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_5rtx8")
+
+[node name="@MeshInstance3D@136" type="MeshInstance3D" parent="Garages/StaticBody3D60" unique_id=640364368]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_myn7e")
+
+[node name="MeshInstance3D56" type="MeshInstance3D" parent="Garages" unique_id=851515841]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 102.8, 1, 23.02)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_qa8ab")
+
+[node name="StaticBody3D61" type="StaticBody3D" parent="Garages" unique_id=524207808]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -108, 0, 40)
+
+[node name="@CollisionShape3D@137" type="CollisionShape3D" parent="Garages/StaticBody3D61" unique_id=1622673239]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_b81hi")
+
+[node name="@MeshInstance3D@138" type="MeshInstance3D" parent="Garages/StaticBody3D61" unique_id=1590373752]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_twjuj")
+
+[node name="MeshInstance3D57" type="MeshInstance3D" parent="Garages" unique_id=908313923]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -108, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_8y61y")
+
+[node name="StaticBody3D62" type="StaticBody3D" parent="Garages" unique_id=1627019482]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -111.2, 0, 40)
+
+[node name="@CollisionShape3D@139" type="CollisionShape3D" parent="Garages/StaticBody3D62" unique_id=1411818725]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_ypmlo")
+
+[node name="@MeshInstance3D@140" type="MeshInstance3D" parent="Garages/StaticBody3D62" unique_id=1758294381]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_xcma6")
+
+[node name="MeshInstance3D58" type="MeshInstance3D" parent="Garages" unique_id=1792553411]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -111.2, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_tl34h")
+
+[node name="StaticBody3D63" type="StaticBody3D" parent="Garages" unique_id=1641430178]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -114.4, 0, 40)
+
+[node name="@CollisionShape3D@141" type="CollisionShape3D" parent="Garages/StaticBody3D63" unique_id=1067317844]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_px5cu")
+
+[node name="@MeshInstance3D@142" type="MeshInstance3D" parent="Garages/StaticBody3D63" unique_id=1131571298]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_fnjm0")
+
+[node name="MeshInstance3D59" type="MeshInstance3D" parent="Garages" unique_id=561596499]
+transform = Transform3D(-1, 8.742278e-08, 3.821371e-15, 0, -4.371139e-08, 1, 8.742278e-08, 1, 4.371139e-08, -114.4, 2.15, 36.98)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_hwtqd")
+
+[node name="StaticBody3D64" type="StaticBody3D" parent="Garages" unique_id=978696363]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -117.6, 0, 40)
+
+[node name="@CollisionShape3D@143" type="CollisionShape3D" parent="Garages/StaticBody3D64" unique_id=2008344868]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_vvh81")
+
+[node name="@MeshInstance3D@144" type="MeshInstance3D" parent="Garages/StaticBody3D64" unique_id=428675105]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_2yasx")
+
+[node name="MeshInstance3D60" type="MeshInstance3D" parent="Garages" unique_id=1394561988]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -117.6, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_tc5gu")
+
+[node name="StaticBody3D65" type="StaticBody3D" parent="Garages" unique_id=524959354]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -120.8, 0.00052191986, 40)
+
+[node name="@CollisionShape3D@145" type="CollisionShape3D" parent="Garages/StaticBody3D65" unique_id=174077692]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_s3mm3")
+
+[node name="@MeshInstance3D@146" type="MeshInstance3D" parent="Garages/StaticBody3D65" unique_id=146737020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_vehgw")
+
+[node name="MeshInstance3D61" type="MeshInstance3D" parent="Garages" unique_id=1174127021]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -120.8, 1.0005873, 36.98)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_ldgrj")
+
+[node name="StaticBody3D66" type="StaticBody3D" parent="Garages" unique_id=774143501]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -124, 0.01197304, 40)
+
+[node name="@CollisionShape3D@147" type="CollisionShape3D" parent="Garages/StaticBody3D66" unique_id=1682524213]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_xaicd")
+
+[node name="@MeshInstance3D@148" type="MeshInstance3D" parent="Garages/StaticBody3D66" unique_id=1954316982]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_cqxds")
+
+[node name="MeshInstance3D62" type="MeshInstance3D" parent="Garages" unique_id=2130925615]
+transform = Transform3D(-1, 8.742278e-08, 3.821371e-15, 0, -4.371139e-08, 1, 8.742278e-08, 1, 4.371139e-08, -124, 2.1626334, 36.98)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_wopsx")
+
+[node name="StaticBody3D67" type="StaticBody3D" parent="Garages" unique_id=1849097681]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -127.2, 0.026220499, 40)
+
+[node name="@CollisionShape3D@149" type="CollisionShape3D" parent="Garages/StaticBody3D67" unique_id=334317292]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_3mmb1")
+
+[node name="@MeshInstance3D@150" type="MeshInstance3D" parent="Garages/StaticBody3D67" unique_id=715097278]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_tggnf")
+
+[node name="MeshInstance3D63" type="MeshInstance3D" parent="Garages" unique_id=781862099]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -127.2, 1.0260191, 36.98)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_u7hs3")
+
+[node name="StaticBody3D68" type="StaticBody3D" parent="Garages" unique_id=37879443]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -130.4, 0.01919838, 40)
+
+[node name="@CollisionShape3D@151" type="CollisionShape3D" parent="Garages/StaticBody3D68" unique_id=88571573]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_ev6dx")
+
+[node name="@MeshInstance3D@152" type="MeshInstance3D" parent="Garages/StaticBody3D68" unique_id=1216091318]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_qdpke")
+
+[node name="MeshInstance3D64" type="MeshInstance3D" parent="Garages" unique_id=1917000841]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -130.4, 1.015523, 36.98)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_frwar")
+
+[node name="StaticBody3D69" type="StaticBody3D" parent="Garages" unique_id=608720528]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -133.6, -0.026308767, 40)
+
+[node name="@CollisionShape3D@153" type="CollisionShape3D" parent="Garages/StaticBody3D69" unique_id=635767163]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_15vel")
+
+[node name="@MeshInstance3D@154" type="MeshInstance3D" parent="Garages/StaticBody3D69" unique_id=1645095848]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_jmodm")
+
+[node name="MeshInstance3D65" type="MeshInstance3D" parent="Garages" unique_id=864923477]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -133.6, 0.9632486, 36.98)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_1ijy3")
+
+[node name="StaticBody3D70" type="StaticBody3D" parent="Garages" unique_id=871652010]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -136.8, -0.10899535, 40)
+
+[node name="@CollisionShape3D@155" type="CollisionShape3D" parent="Garages/StaticBody3D70" unique_id=97154178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_6tlw7")
+
+[node name="@MeshInstance3D@156" type="MeshInstance3D" parent="Garages/StaticBody3D70" unique_id=579717224]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_qoppy")
+
+[node name="MeshInstance3D66" type="MeshInstance3D" parent="Garages" unique_id=795468830]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -136.8, 0.8716511, 36.98)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_1t08i")
+
+[node name="StaticBody3D71" type="StaticBody3D" parent="Garages" unique_id=1822248581]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -140, -0.20857567, 40)
+
+[node name="@CollisionShape3D@157" type="CollisionShape3D" parent="Garages/StaticBody3D71" unique_id=552685345]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_vmf6o")
+
+[node name="@MeshInstance3D@158" type="MeshInstance3D" parent="Garages/StaticBody3D71" unique_id=527321393]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_1eaad")
+
+[node name="MeshInstance3D67" type="MeshInstance3D" parent="Garages" unique_id=1261455265]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -140, 0.7658145, 36.98)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_t1pwr")
+
+[node name="StaticBody3D72" type="StaticBody3D" parent="Garages" unique_id=285936967]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -143.2, -0.28813866, 40)
+
+[node name="@CollisionShape3D@159" type="CollisionShape3D" parent="Garages/StaticBody3D72" unique_id=369449533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_vtwsf")
+
+[node name="@MeshInstance3D@160" type="MeshInstance3D" parent="Garages/StaticBody3D72" unique_id=321449372]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_wane5")
+
+[node name="MeshInstance3D68" type="MeshInstance3D" parent="Garages" unique_id=1425343783]
+transform = Transform3D(-1, 8.742278e-08, 3.821371e-15, 0, -4.371139e-08, 1, 8.742278e-08, 1, 4.371139e-08, -143.2, 1.8385987, 36.98)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_ngjvj")
+
+[node name="StaticBody3D73" type="StaticBody3D" parent="Garages" unique_id=1530211229]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -146.4, -0.30395353, 40)
+
+[node name="@CollisionShape3D@161" type="CollisionShape3D" parent="Garages/StaticBody3D73" unique_id=793222579]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_0otrn")
+
+[node name="@MeshInstance3D@162" type="MeshInstance3D" parent="Garages/StaticBody3D73" unique_id=1290410404]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_7qm2e")
+
+[node name="MeshInstance3D69" type="MeshInstance3D" parent="Garages" unique_id=1999315149]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -146.4, 0.68692803, 36.98)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_ugf1e")
+
+[node name="StaticBody3D74" type="StaticBody3D" parent="Garages" unique_id=2034821012]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -149.6, -0.22174394, 40)
+
+[node name="@CollisionShape3D@163" type="CollisionShape3D" parent="Garages/StaticBody3D74" unique_id=679970294]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_ff5gn")
+
+[node name="@MeshInstance3D@164" type="MeshInstance3D" parent="Garages/StaticBody3D74" unique_id=599113781]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_lngqx")
+
+[node name="MeshInstance3D70" type="MeshInstance3D" parent="Garages" unique_id=66589754]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -149.6, 0.79364246, 36.98)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_cwyu4")
+
+[node name="StaticBody3D75" type="StaticBody3D" parent="Garages" unique_id=228133669]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -152.8, -0.031402867, 40)
+
+[node name="@CollisionShape3D@165" type="CollisionShape3D" parent="Garages/StaticBody3D75" unique_id=1451230063]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_ttr15")
+
+[node name="@MeshInstance3D@166" type="MeshInstance3D" parent="Garages/StaticBody3D75" unique_id=865750105]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_2oars")
+
+[node name="MeshInstance3D71" type="MeshInstance3D" parent="Garages" unique_id=1138794167]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -152.8, 1.012866, 36.98)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_p6c7u")
+
+[node name="StaticBody3D76" type="StaticBody3D" parent="Garages" unique_id=1725522921]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -156, 0.24752152, 40)
+
+[node name="@CollisionShape3D@167" type="CollisionShape3D" parent="Garages/StaticBody3D76" unique_id=150270479]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_60cv0")
+
+[node name="@MeshInstance3D@168" type="MeshInstance3D" parent="Garages/StaticBody3D76" unique_id=1978773662]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_27yl3")
+
+[node name="StaticBody3D77" type="StaticBody3D" parent="Garages" unique_id=1482870708]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -159.2, 0.57272553, 40)
+
+[node name="@CollisionShape3D@169" type="CollisionShape3D" parent="Garages/StaticBody3D77" unique_id=1787043339]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_4tmpu")
+
+[node name="@MeshInstance3D@170" type="MeshInstance3D" parent="Garages/StaticBody3D77" unique_id=14085245]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_k3a21")
+
+[node name="StaticBody3D78" type="StaticBody3D" parent="Garages" unique_id=812199217]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -162.4, 0.90408254, 40)
+
+[node name="@CollisionShape3D@171" type="CollisionShape3D" parent="Garages/StaticBody3D78" unique_id=113588908]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_j6axa")
+
+[node name="@MeshInstance3D@172" type="MeshInstance3D" parent="Garages/StaticBody3D78" unique_id=1198122197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_dqcml")
+
+[node name="MeshInstance3D72" type="MeshInstance3D" parent="Garages" unique_id=1827928920]
+transform = Transform3D(-1, 8.742278e-08, 3.821371e-15, 0, -4.371139e-08, 1, 8.742278e-08, 1, 4.371139e-08, -162.4, 3.1434596, 36.98)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_jqc6j")
+
+[node name="StaticBody3D79" type="StaticBody3D" parent="Garages" unique_id=256176419]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -165.6, 1.2419876, 40)
+
+[node name="@CollisionShape3D@173" type="CollisionShape3D" parent="Garages/StaticBody3D79" unique_id=1880933854]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_r8be1")
+
+[node name="@MeshInstance3D@174" type="MeshInstance3D" parent="Garages/StaticBody3D79" unique_id=1500589260]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_q5q5t")
+
+[node name="MeshInstance3D73" type="MeshInstance3D" parent="Garages" unique_id=95592767]
+transform = Transform3D(-1, 8.742278e-08, 3.821371e-15, 0, -4.371139e-08, 1, 8.742278e-08, 1, 4.371139e-08, -165.6, 3.4886682, 36.98)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_j2tjq")
+
+[node name="StaticBody3D80" type="StaticBody3D" parent="Garages" unique_id=775236595]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -168.8, 1.5778949, 40)
+
+[node name="@CollisionShape3D@175" type="CollisionShape3D" parent="Garages/StaticBody3D80" unique_id=1869893611]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_1psua")
+
+[node name="@MeshInstance3D@176" type="MeshInstance3D" parent="Garages/StaticBody3D80" unique_id=966157399]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_p4c8t")
+
+[node name="MeshInstance3D74" type="MeshInstance3D" parent="Garages" unique_id=1692712020]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -168.8, 2.6877737, 36.98)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_me4fa")
+
+[node name="StaticBody3D81" type="StaticBody3D" parent="Garages" unique_id=914943455]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -172, 1.8942487, 40)
+
+[node name="@CollisionShape3D@177" type="CollisionShape3D" parent="Garages/StaticBody3D81" unique_id=2119090222]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_4qqul")
+
+[node name="@MeshInstance3D@178" type="MeshInstance3D" parent="Garages/StaticBody3D81" unique_id=936257760]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_8aa51")
+
+[node name="MeshInstance3D75" type="MeshInstance3D" parent="Garages" unique_id=1698942497]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -172, 3.0119922, 36.98)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_ubgoa")
+
+[node name="StaticBody3D82" type="StaticBody3D" parent="Garages" unique_id=1140070578]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -175.2, 2.1730506, 40)
+
+[node name="@CollisionShape3D@179" type="CollisionShape3D" parent="Garages/StaticBody3D82" unique_id=544161508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_v68cj")
+
+[node name="@MeshInstance3D@180" type="MeshInstance3D" parent="Garages/StaticBody3D82" unique_id=1727717227]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_ch3gx")
+
+[node name="MeshInstance3D76" type="MeshInstance3D" parent="Garages" unique_id=1210643892]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -175.2, 3.285225, 36.98)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_rm51s")
+
+[node name="StaticBody3D83" type="StaticBody3D" parent="Garages" unique_id=411941499]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -178.4, 2.3912613, 40)
+
+[node name="@CollisionShape3D@181" type="CollisionShape3D" parent="Garages/StaticBody3D83" unique_id=1214444916]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_o11pq")
+
+[node name="@MeshInstance3D@182" type="MeshInstance3D" parent="Garages/StaticBody3D83" unique_id=1147842883]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_jrupd")
+
+[node name="MeshInstance3D77" type="MeshInstance3D" parent="Garages" unique_id=229041156]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -178.4, 3.4866087, 36.98)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_otuv2")
+
+[node name="StaticBody3D84" type="StaticBody3D" parent="Garages" unique_id=1208783933]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -181.6, 2.5293093, 40)
+
+[node name="@CollisionShape3D@183" type="CollisionShape3D" parent="Garages/StaticBody3D84" unique_id=1269015715]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_mqqkv")
+
+[node name="@MeshInstance3D@184" type="MeshInstance3D" parent="Garages/StaticBody3D84" unique_id=1163724828]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_uixo1")
+
+[node name="MeshInstance3D78" type="MeshInstance3D" parent="Garages" unique_id=683434528]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -181.6, 3.6034703, 36.98)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_7f5t3")
+
+[node name="StaticBody3D85" type="StaticBody3D" parent="Garages" unique_id=488544718]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -184.8, 2.5815728, 40)
+
+[node name="@CollisionShape3D@185" type="CollisionShape3D" parent="Garages/StaticBody3D85" unique_id=690852604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_3ivlp")
+
+[node name="@MeshInstance3D@186" type="MeshInstance3D" parent="Garages/StaticBody3D85" unique_id=266427690]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_tpb4f")
+
+[node name="MeshInstance3D79" type="MeshInstance3D" parent="Garages" unique_id=1632743326]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -184.8, 3.6369615, 36.98)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_45jdj")
+
+[node name="StaticBody3D86" type="StaticBody3D" parent="Garages" unique_id=975817550]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -188, 2.5601923, 40)
+
+[node name="@CollisionShape3D@187" type="CollisionShape3D" parent="Garages/StaticBody3D86" unique_id=2145938955]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_n3xy3")
+
+[node name="@MeshInstance3D@188" type="MeshInstance3D" parent="Garages/StaticBody3D86" unique_id=546902214]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_g50g7")
+
+[node name="MeshInstance3D80" type="MeshInstance3D" parent="Garages" unique_id=760482275]
+transform = Transform3D(-1, 8.742278e-08, 3.821371e-15, 0, -4.371139e-08, 1, 8.742278e-08, 1, 4.371139e-08, -188, 4.7544184, 36.98)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_w7sg3")
+
+[node name="StaticBody3D87" type="StaticBody3D" parent="Garages" unique_id=1044965844]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -191.2, 2.489883, 40)
+
+[node name="@CollisionShape3D@189" type="CollisionShape3D" parent="Garages/StaticBody3D87" unique_id=1513684020]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_hmpdl")
+
+[node name="@MeshInstance3D@190" type="MeshInstance3D" parent="Garages/StaticBody3D87" unique_id=1053462779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_pn6qg")
+
+[node name="MeshInstance3D81" type="MeshInstance3D" parent="Garages" unique_id=666013144]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -191.2, 3.5320072, 36.98)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_1q5cj")
+
+[node name="StaticBody3D88" type="StaticBody3D" parent="Garages" unique_id=161312108]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -194.4, 2.4006333, 40)
+
+[node name="@CollisionShape3D@191" type="CollisionShape3D" parent="Garages/StaticBody3D88" unique_id=1748668302]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_jvpu0")
+
+[node name="@MeshInstance3D@192" type="MeshInstance3D" parent="Garages/StaticBody3D88" unique_id=2063773379]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_hcllb")
+
+[node name="MeshInstance3D82" type="MeshInstance3D" parent="Garages" unique_id=1261479660]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -194.4, 3.4491277, 36.98)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_0ma02")
+
+[node name="StaticBody3D89" type="StaticBody3D" parent="Garages" unique_id=377515751]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -197.6, 2.3228493, 40)
+
+[node name="@CollisionShape3D@193" type="CollisionShape3D" parent="Garages/StaticBody3D89" unique_id=681237202]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_wrhm2")
+
+[node name="@MeshInstance3D@194" type="MeshInstance3D" parent="Garages/StaticBody3D89" unique_id=305374964]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_tf7j8")
+
+[node name="StaticBody3D90" type="StaticBody3D" parent="Garages" unique_id=608683236]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -200.8, 2.282335, 40)
+
+[node name="@CollisionShape3D@195" type="CollisionShape3D" parent="Garages/StaticBody3D90" unique_id=1569671248]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_xvruh")
+
+[node name="@MeshInstance3D@196" type="MeshInstance3D" parent="Garages/StaticBody3D90" unique_id=710962945]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_m3jlo")
+
+[node name="MeshInstance3D83" type="MeshInstance3D" parent="Garages" unique_id=322636409]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -200.8, 3.3516974, 36.98)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_l5qi1")
+
+[node name="StaticBody3D91" type="StaticBody3D" parent="Garages" unique_id=1480507234]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10, 0, 40)
+
+[node name="@CollisionShape3D@197" type="CollisionShape3D" parent="Garages/StaticBody3D91" unique_id=951321392]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_ump0u")
+
+[node name="@MeshInstance3D@198" type="MeshInstance3D" parent="Garages/StaticBody3D91" unique_id=2034407989]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_073xh")
+
+[node name="MeshInstance3D84" type="MeshInstance3D" parent="Garages" unique_id=2124292688]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 10, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_h8kb2")
+
+[node name="StaticBody3D92" type="StaticBody3D" parent="Garages" unique_id=1964414871]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6.8, 0, 40)
+
+[node name="@CollisionShape3D@199" type="CollisionShape3D" parent="Garages/StaticBody3D92" unique_id=326742582]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_mnuby")
+
+[node name="@MeshInstance3D@200" type="MeshInstance3D" parent="Garages/StaticBody3D92" unique_id=2063447317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_o3514")
+
+[node name="MeshInstance3D85" type="MeshInstance3D" parent="Garages" unique_id=2027273845]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6.8, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_wbmou")
+
+[node name="StaticBody3D93" type="StaticBody3D" parent="Garages" unique_id=1277007415]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.6, 0, 40)
+
+[node name="@CollisionShape3D@201" type="CollisionShape3D" parent="Garages/StaticBody3D93" unique_id=641938400]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_p1by4")
+
+[node name="@MeshInstance3D@202" type="MeshInstance3D" parent="Garages/StaticBody3D93" unique_id=1440076004]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_o8puu")
+
+[node name="MeshInstance3D86" type="MeshInstance3D" parent="Garages" unique_id=1986954709]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 3.6, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_t7ync")
+
+[node name="StaticBody3D94" type="StaticBody3D" parent="Garages" unique_id=1122986256]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.39999962, 0, 40)
+
+[node name="@CollisionShape3D@203" type="CollisionShape3D" parent="Garages/StaticBody3D94" unique_id=1140963891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_opgxr")
+
+[node name="@MeshInstance3D@204" type="MeshInstance3D" parent="Garages/StaticBody3D94" unique_id=775426363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_eweml")
+
+[node name="MeshInstance3D87" type="MeshInstance3D" parent="Garages" unique_id=144127723]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0.39999962, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_3x3ej")
+
+[node name="StaticBody3D95" type="StaticBody3D" parent="Garages" unique_id=1345912962]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.8000002, 0, 40)
+
+[node name="@CollisionShape3D@205" type="CollisionShape3D" parent="Garages/StaticBody3D95" unique_id=962715497]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_fyb0s")
+
+[node name="@MeshInstance3D@206" type="MeshInstance3D" parent="Garages/StaticBody3D95" unique_id=2002943768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_bjabr")
+
+[node name="MeshInstance3D88" type="MeshInstance3D" parent="Garages" unique_id=2035772207]
+transform = Transform3D(-1, 8.742278e-08, 3.821371e-15, 0, -4.371139e-08, 1, 8.742278e-08, 1, 4.371139e-08, -2.8000002, 2.15, 36.98)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_f7mep")
+
+[node name="StaticBody3D96" type="StaticBody3D" parent="Garages" unique_id=198318429]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6, 0, 40)
+
+[node name="@CollisionShape3D@207" type="CollisionShape3D" parent="Garages/StaticBody3D96" unique_id=2145514097]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_svi6h")
+
+[node name="@MeshInstance3D@208" type="MeshInstance3D" parent="Garages/StaticBody3D96" unique_id=43014900]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_qtyqu")
+
+[node name="MeshInstance3D89" type="MeshInstance3D" parent="Garages" unique_id=207048432]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -6, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_oqrpn")
+
+[node name="StaticBody3D97" type="StaticBody3D" parent="Garages" unique_id=1861673185]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -9.200001, 0, 40)
+
+[node name="@CollisionShape3D@209" type="CollisionShape3D" parent="Garages/StaticBody3D97" unique_id=1396521246]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_irc15")
+
+[node name="@MeshInstance3D@210" type="MeshInstance3D" parent="Garages/StaticBody3D97" unique_id=1458583778]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_e527q")
+
+[node name="MeshInstance3D90" type="MeshInstance3D" parent="Garages" unique_id=1869742542]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -9.200001, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_7dsag")
+
+[node name="StaticBody3D98" type="StaticBody3D" parent="Garages" unique_id=1187754070]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -12.4, 0, 40)
+
+[node name="@CollisionShape3D@211" type="CollisionShape3D" parent="Garages/StaticBody3D98" unique_id=1268642846]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_jqhfd")
+
+[node name="@MeshInstance3D@212" type="MeshInstance3D" parent="Garages/StaticBody3D98" unique_id=929431482]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_g7xbf")
+
+[node name="MeshInstance3D91" type="MeshInstance3D" parent="Garages" unique_id=317251385]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -12.4, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_855ix")
+
+[node name="StaticBody3D99" type="StaticBody3D" parent="Garages" unique_id=90213136]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -15.6, 0, 40)
+
+[node name="@CollisionShape3D@213" type="CollisionShape3D" parent="Garages/StaticBody3D99" unique_id=572983706]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_wls7e")
+
+[node name="@MeshInstance3D@214" type="MeshInstance3D" parent="Garages/StaticBody3D99" unique_id=1440215162]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_kpsce")
+
+[node name="StaticBody3D100" type="StaticBody3D" parent="Garages" unique_id=1819525552]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -18.8, 0, 40)
+
+[node name="@CollisionShape3D@215" type="CollisionShape3D" parent="Garages/StaticBody3D100" unique_id=920405100]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_khced")
+
+[node name="@MeshInstance3D@216" type="MeshInstance3D" parent="Garages/StaticBody3D100" unique_id=412263046]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_0srx5")
+
+[node name="MeshInstance3D92" type="MeshInstance3D" parent="Garages" unique_id=553100471]
+transform = Transform3D(-1, 8.742278e-08, 3.821371e-15, 0, -4.371139e-08, 1, 8.742278e-08, 1, 4.371139e-08, -18.8, 2.15, 36.98)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_m6a3r")
+
+[node name="StaticBody3D101" type="StaticBody3D" parent="Garages" unique_id=807449699]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -22, 0, 40)
+
+[node name="@CollisionShape3D@217" type="CollisionShape3D" parent="Garages/StaticBody3D101" unique_id=1539609316]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_brjbr")
+
+[node name="@MeshInstance3D@218" type="MeshInstance3D" parent="Garages/StaticBody3D101" unique_id=138051490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_1f6em")
+
+[node name="MeshInstance3D93" type="MeshInstance3D" parent="Garages" unique_id=1851045481]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -22, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_mb512")
+
+[node name="StaticBody3D102" type="StaticBody3D" parent="Garages" unique_id=211756034]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -25.2, 0, 40)
+
+[node name="@CollisionShape3D@219" type="CollisionShape3D" parent="Garages/StaticBody3D102" unique_id=832638546]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_g6v0l")
+
+[node name="@MeshInstance3D@220" type="MeshInstance3D" parent="Garages/StaticBody3D102" unique_id=694704013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_b6dmk")
+
+[node name="MeshInstance3D94" type="MeshInstance3D" parent="Garages" unique_id=1840031492]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -25.2, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_e7bkj")
+
+[node name="StaticBody3D103" type="StaticBody3D" parent="Garages" unique_id=844959639]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -28.400002, 0, 40)
+
+[node name="@CollisionShape3D@221" type="CollisionShape3D" parent="Garages/StaticBody3D103" unique_id=64680826]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_kkcsg")
+
+[node name="@MeshInstance3D@222" type="MeshInstance3D" parent="Garages/StaticBody3D103" unique_id=344584779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_1n8t0")
+
+[node name="StaticBody3D104" type="StaticBody3D" parent="Garages" unique_id=504287980]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -31.599998, 0, 40)
+
+[node name="@CollisionShape3D@223" type="CollisionShape3D" parent="Garages/StaticBody3D104" unique_id=873794315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_cjg6o")
+
+[node name="@MeshInstance3D@224" type="MeshInstance3D" parent="Garages/StaticBody3D104" unique_id=1133207937]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_fxd1h")
+
+[node name="MeshInstance3D95" type="MeshInstance3D" parent="Garages" unique_id=585536170]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -31.599998, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_u1lnt")
+
+[node name="StaticBody3D105" type="StaticBody3D" parent="Garages" unique_id=2060870305]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -34.8, 0, 40)
+
+[node name="@CollisionShape3D@225" type="CollisionShape3D" parent="Garages/StaticBody3D105" unique_id=1836596137]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_084x3")
+
+[node name="@MeshInstance3D@226" type="MeshInstance3D" parent="Garages/StaticBody3D105" unique_id=1995677302]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_wd22q")
+
+[node name="MeshInstance3D96" type="MeshInstance3D" parent="Garages" unique_id=1738065239]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -34.8, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_fcg3p")
+
+[node name="StaticBody3D106" type="StaticBody3D" parent="Garages" unique_id=715216500]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -38, 0, 40)
+
+[node name="@CollisionShape3D@227" type="CollisionShape3D" parent="Garages/StaticBody3D106" unique_id=1444971918]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_wcufk")
+
+[node name="@MeshInstance3D@228" type="MeshInstance3D" parent="Garages/StaticBody3D106" unique_id=719366375]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_mutag")
+
+[node name="MeshInstance3D97" type="MeshInstance3D" parent="Garages" unique_id=821668094]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -38, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_mi7v6")
+
+[node name="StaticBody3D107" type="StaticBody3D" parent="Garages" unique_id=521728139]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -41.2, 0, 40)
+
+[node name="@CollisionShape3D@229" type="CollisionShape3D" parent="Garages/StaticBody3D107" unique_id=521524749]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_ktvat")
+
+[node name="@MeshInstance3D@230" type="MeshInstance3D" parent="Garages/StaticBody3D107" unique_id=909672608]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_1kh2u")
+
+[node name="MeshInstance3D98" type="MeshInstance3D" parent="Garages" unique_id=1380986649]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -41.2, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_xymv4")
+
+[node name="StaticBody3D108" type="StaticBody3D" parent="Garages" unique_id=1472932866]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -44.4, 0, 40)
+
+[node name="@CollisionShape3D@231" type="CollisionShape3D" parent="Garages/StaticBody3D108" unique_id=1563922445]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_5u8p2")
+
+[node name="@MeshInstance3D@232" type="MeshInstance3D" parent="Garages/StaticBody3D108" unique_id=874962214]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_g31f8")
+
+[node name="MeshInstance3D99" type="MeshInstance3D" parent="Garages" unique_id=1938813018]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -44.4, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_8w1gm")
+mesh = SubResource("BoxMesh_piyy0")
+
+[node name="StaticBody3D109" type="StaticBody3D" parent="Garages" unique_id=1150040304]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -47.6, 0, 40)
+
+[node name="@CollisionShape3D@233" type="CollisionShape3D" parent="Garages/StaticBody3D109" unique_id=1969539767]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_08huu")
+
+[node name="@MeshInstance3D@234" type="MeshInstance3D" parent="Garages/StaticBody3D109" unique_id=693323571]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_86ho5")
+
+[node name="MeshInstance3D100" type="MeshInstance3D" parent="Garages" unique_id=137959746]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -47.6, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_smnv3")
+
+[node name="StaticBody3D110" type="StaticBody3D" parent="Garages" unique_id=1674303137]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -50.8, 0, 40)
+
+[node name="@CollisionShape3D@235" type="CollisionShape3D" parent="Garages/StaticBody3D110" unique_id=195878620]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_yor3g")
+
+[node name="@MeshInstance3D@236" type="MeshInstance3D" parent="Garages/StaticBody3D110" unique_id=1157312971]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_1rcq8")
+
+[node name="MeshInstance3D101" type="MeshInstance3D" parent="Garages" unique_id=747010216]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -50.8, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_bkecw")
+mesh = SubResource("BoxMesh_lhvpn")
+
+[node name="StaticBody3D111" type="StaticBody3D" parent="Garages" unique_id=2045633508]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -54, 0, 40)
+
+[node name="@CollisionShape3D@237" type="CollisionShape3D" parent="Garages/StaticBody3D111" unique_id=667643401]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_dbmbe")
+
+[node name="@MeshInstance3D@238" type="MeshInstance3D" parent="Garages/StaticBody3D111" unique_id=1024230013]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_do8sa")
+
+[node name="MeshInstance3D102" type="MeshInstance3D" parent="Garages" unique_id=143641344]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -54, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_dlfky")
+
+[node name="StaticBody3D112" type="StaticBody3D" parent="Garages" unique_id=535431959]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -57.199997, 0, 40)
+
+[node name="@CollisionShape3D@239" type="CollisionShape3D" parent="Garages/StaticBody3D112" unique_id=365530637]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_pogsw")
+
+[node name="@MeshInstance3D@240" type="MeshInstance3D" parent="Garages/StaticBody3D112" unique_id=922332550]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_qvo22")
+
+[node name="MeshInstance3D103" type="MeshInstance3D" parent="Garages" unique_id=163035294]
+transform = Transform3D(-1, 8.742278e-08, 3.821371e-15, 0, -4.371139e-08, 1, 8.742278e-08, 1, 4.371139e-08, -57.199997, 2.15, 36.98)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_k27bt")
+
+[node name="StaticBody3D113" type="StaticBody3D" parent="Garages" unique_id=1966739308]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -60.4, 0, 40)
+
+[node name="@CollisionShape3D@241" type="CollisionShape3D" parent="Garages/StaticBody3D113" unique_id=1627407879]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_4oawb")
+
+[node name="@MeshInstance3D@242" type="MeshInstance3D" parent="Garages/StaticBody3D113" unique_id=144287683]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_rua8m")
+
+[node name="MeshInstance3D104" type="MeshInstance3D" parent="Garages" unique_id=799709181]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -60.4, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_ju1lv")
+
+[node name="StaticBody3D114" type="StaticBody3D" parent="Garages" unique_id=1559907448]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -63.6, 0, 40)
+
+[node name="@CollisionShape3D@243" type="CollisionShape3D" parent="Garages/StaticBody3D114" unique_id=717363163]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_sc287")
+
+[node name="@MeshInstance3D@244" type="MeshInstance3D" parent="Garages/StaticBody3D114" unique_id=1289728207]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_3hmo3")
+
+[node name="MeshInstance3D105" type="MeshInstance3D" parent="Garages" unique_id=2056191999]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -63.6, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_mf4ew")
+
+[node name="StaticBody3D115" type="StaticBody3D" parent="Garages" unique_id=1115042623]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -66.8, 0, 40)
+
+[node name="@CollisionShape3D@245" type="CollisionShape3D" parent="Garages/StaticBody3D115" unique_id=530591666]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_5sud8")
+
+[node name="@MeshInstance3D@246" type="MeshInstance3D" parent="Garages/StaticBody3D115" unique_id=2119921173]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_tj6kq")
+
+[node name="MeshInstance3D106" type="MeshInstance3D" parent="Garages" unique_id=1271148486]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -66.8, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_f6t4m")
+
+[node name="StaticBody3D116" type="StaticBody3D" parent="Garages" unique_id=584361391]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -70, 0, 40)
+
+[node name="@CollisionShape3D@247" type="CollisionShape3D" parent="Garages/StaticBody3D116" unique_id=364744448]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_uvto0")
+
+[node name="@MeshInstance3D@248" type="MeshInstance3D" parent="Garages/StaticBody3D116" unique_id=2140117853]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_gtaej")
+
+[node name="MeshInstance3D107" type="MeshInstance3D" parent="Garages" unique_id=2078742398]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -70, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_wg0s3")
+
+[node name="StaticBody3D117" type="StaticBody3D" parent="Garages" unique_id=140028245]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -73.2, 0, 40)
+
+[node name="@CollisionShape3D@249" type="CollisionShape3D" parent="Garages/StaticBody3D117" unique_id=450948251]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_h5rhe")
+
+[node name="@MeshInstance3D@250" type="MeshInstance3D" parent="Garages/StaticBody3D117" unique_id=1459107290]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_3kkdb")
+
+[node name="MeshInstance3D108" type="MeshInstance3D" parent="Garages" unique_id=376757369]
+transform = Transform3D(-1, 8.742278e-08, 3.821371e-15, 0, -4.371139e-08, 1, 8.742278e-08, 1, 4.371139e-08, -73.2, 2.15, 36.98)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_fbe1h")
+
+[node name="StaticBody3D118" type="StaticBody3D" parent="Garages" unique_id=58292272]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -76.4, 0, 40)
+
+[node name="@CollisionShape3D@251" type="CollisionShape3D" parent="Garages/StaticBody3D118" unique_id=1206567836]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_5hdah")
+
+[node name="@MeshInstance3D@252" type="MeshInstance3D" parent="Garages/StaticBody3D118" unique_id=1489976337]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_kssk6")
+
+[node name="MeshInstance3D109" type="MeshInstance3D" parent="Garages" unique_id=1651499110]
+transform = Transform3D(-1, 8.742278e-08, 3.821371e-15, 0, -4.371139e-08, 1, 8.742278e-08, 1, 4.371139e-08, -76.4, 2.15, 36.98)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_d0dko")
+
+[node name="StaticBody3D119" type="StaticBody3D" parent="Garages" unique_id=1722358268]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -79.6, 0, 40)
+
+[node name="@CollisionShape3D@253" type="CollisionShape3D" parent="Garages/StaticBody3D119" unique_id=1651799367]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_gfdqt")
+
+[node name="@MeshInstance3D@254" type="MeshInstance3D" parent="Garages/StaticBody3D119" unique_id=2026507487]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_tw3ss")
+
+[node name="MeshInstance3D110" type="MeshInstance3D" parent="Garages" unique_id=1290362976]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -79.6, 1, 36.98)
+material_override = SubResource("StandardMaterial3D_3dntp")
+mesh = SubResource("BoxMesh_eolm1")
+
+[node name="StaticBody3D120" type="StaticBody3D" parent="Garages" unique_id=1934845429]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -82.8, 0, 40)
+
+[node name="@CollisionShape3D@255" type="CollisionShape3D" parent="Garages/StaticBody3D120" unique_id=1076730308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+shape = SubResource("BoxShape3D_1hfsw")
+
+[node name="@MeshInstance3D@256" type="MeshInstance3D" parent="Garages/StaticBody3D120" unique_id=2134804839]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+material_override = SubResource("StandardMaterial3D_w31qt")
+mesh = SubResource("BoxMesh_2n6qa")
+
+[node name="MeshInstance3D111" type="MeshInstance3D" parent="Garages" unique_id=427724071]
+transform = Transform3D(-1, 8.742278e-08, 3.821371e-15, 0, -4.371139e-08, 1, 8.742278e-08, 1, 4.371139e-08, -82.8, 2.15, 36.98)
+material_override = SubResource("StandardMaterial3D_85fp2")
+mesh = SubResource("BoxMesh_sunpl")
+
+[node name="RingRoad" type="Node3D" parent="." unique_id=240962883]
+metadata/container = true
+
+[node name="Wreck" type="Node3D" parent="RingRoad" unique_id=1820898959 instance=ExtResource("6_b6f6s")]
+transform = Transform3D(0.9950042, 0, 0.09983342, 0, 1, 0, -0.09983342, 0, 0.9950042, -30, 0, -2)
+
+[node name="Wreck2" type="Node3D" parent="RingRoad" unique_id=1087586688 instance=ExtResource("6_b6f6s")]
+transform = Transform3D(-0.9899925, 0, 0.14112, 0, 1, 0, -0.14112, 0, -0.9899925, 48, 0, 3)
+
+[node name="SandbagWall" type="Node3D" parent="RingRoad" unique_id=7366499 instance=ExtResource("7_b3ojf")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 6, 0, -9)
+
+[node name="Crater" type="Node3D" parent="RingRoad" unique_id=935069881 instance=ExtResource("8_hu386")]
+transform = Transform3D(-0.3359786, 0, 0.9418696, 0, 1, 0, -0.9418696, 0, -0.3359786, -59.092346, 0, 0.9792328)
+
+[node name="Crater2" type="Node3D" parent="RingRoad" unique_id=746700410 instance=ExtResource("8_hu386")]
+transform = Transform3D(-0.52529556, 0, -0.85091984, 0, 1, 0, 0.85091984, 0, -0.52529556, -56.56813, 0, -3.7142158)
+
+[node name="Crater3" type="Node3D" parent="RingRoad" unique_id=1213058590 instance=ExtResource("8_hu386")]
+transform = Transform3D(-0.9822682, 0, 0.18748108, 0, 1, 0, -0.18748108, 0, -0.9822682, 17.337486, 0, 0.9780965)
+
+[node name="Crater4" type="Node3D" parent="RingRoad" unique_id=1227130819 instance=ExtResource("8_hu386")]
+transform = Transform3D(-0.4187426, 0, -0.90810496, 0, 1, 0, 0.90810496, 0, -0.4187426, 73.54648, 0, -0.83601975)
+
+[node name="Blocks" type="Node3D" parent="." unique_id=1443852234]
+metadata/container = true
+
+[node name="B10_N" type="Node3D" parent="Blocks" unique_id=1450109567]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 0, -24)
+script = ExtResource("9_40g2g")
+width = 36.0
+depth = 14.0
+damage = 0.2
+seed = 10
+
+[node name="B20_N" type="Node3D" parent="Blocks" unique_id=1687389711]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58, 0, -24)
+script = ExtResource("9_40g2g")
+width = 32.0
+depth = 14.0
+floors = 4
+style = 1
+damage = 0.3
+seed = 20
+
+[node name="B40_N" type="Node3D" parent="Blocks" unique_id=1554729930]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -58, 0, -88)
+script = ExtResource("9_40g2g")
+depth = 14.0
+floors = 9
+damage = 0.15
+seed = 40
+
+[node name="Node3D" type="Node3D" parent="Blocks" unique_id=1576872978]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, 0, -90)
+script = ExtResource("9_40g2g")
+width = 30.0
+depth = 14.0
+floors = 6
+style = 2
+damage = 0.25
+seed = 50
+
+[node name="Node3D2" type="Node3D" parent="Blocks" unique_id=733621711]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60, 0, -146)
+script = ExtResource("9_40g2g")
+width = 36.0
+depth = 14.0
+style = 1
+damage = 0.3
+seed = 60
+
+[node name="Node3D3" type="Node3D" parent="Blocks" unique_id=627931497]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 54, 0, -146)
+script = ExtResource("9_40g2g")
+width = 28.0
+depth = 14.0
+floors = 7
+damage = 0.2
+seed = 70
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Blocks" unique_id=1305645515]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -78.5, 0, -44)
+
+[node name="@CollisionShape3D@257" type="CollisionShape3D" parent="Blocks/StaticBody3D" unique_id=519624156]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("BoxShape3D_2ex2w")
+
+[node name="@MeshInstance3D@258" type="MeshInstance3D" parent="Blocks/StaticBody3D" unique_id=349731589]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+material_override = SubResource("StandardMaterial3D_dqgv7")
+mesh = SubResource("BoxMesh_4g6j3")
+
+[node name="StaticBody3D2" type="StaticBody3D" parent="Blocks" unique_id=1007616687]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -67.5, 0, -44)
+
+[node name="@CollisionShape3D@259" type="CollisionShape3D" parent="Blocks/StaticBody3D2" unique_id=1097655396]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("BoxShape3D_ydevo")
+
+[node name="@MeshInstance3D@260" type="MeshInstance3D" parent="Blocks/StaticBody3D2" unique_id=1430975768]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+material_override = SubResource("StandardMaterial3D_dqgv7")
+mesh = SubResource("BoxMesh_ijd4d")
+
+[node name="StaticBody3D3" type="StaticBody3D" parent="Blocks" unique_id=1685245077]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -56.5, 0, -44)
+
+[node name="@CollisionShape3D@261" type="CollisionShape3D" parent="Blocks/StaticBody3D3" unique_id=402075065]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("BoxShape3D_tkd8f")
+
+[node name="@MeshInstance3D@262" type="MeshInstance3D" parent="Blocks/StaticBody3D3" unique_id=125752648]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+material_override = SubResource("StandardMaterial3D_dqgv7")
+mesh = SubResource("BoxMesh_ol260")
+
+[node name="StaticBody3D4" type="StaticBody3D" parent="Blocks" unique_id=827826966]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.5, 0, -44)
+
+[node name="@CollisionShape3D@263" type="CollisionShape3D" parent="Blocks/StaticBody3D4" unique_id=379025112]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("BoxShape3D_xxrul")
+
+[node name="@MeshInstance3D@264" type="MeshInstance3D" parent="Blocks/StaticBody3D4" unique_id=162977654]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+material_override = SubResource("StandardMaterial3D_dqgv7")
+mesh = SubResource("BoxMesh_tbixy")
+
+[node name="StaticBody3D5" type="StaticBody3D" parent="Blocks" unique_id=1142543437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43, 0, -44)
+
+[node name="@CollisionShape3D@265" type="CollisionShape3D" parent="Blocks/StaticBody3D5" unique_id=484803974]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("BoxShape3D_ftkfh")
+
+[node name="@MeshInstance3D@266" type="MeshInstance3D" parent="Blocks/StaticBody3D5" unique_id=759133685]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+material_override = SubResource("StandardMaterial3D_dqgv7")
+mesh = SubResource("BoxMesh_ljnul")
+
+[node name="StaticBody3D6" type="StaticBody3D" parent="Blocks" unique_id=347766428]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 53, 0, -44)
+
+[node name="@CollisionShape3D@267" type="CollisionShape3D" parent="Blocks/StaticBody3D6" unique_id=81898158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("BoxShape3D_dm6vp")
+
+[node name="@MeshInstance3D@268" type="MeshInstance3D" parent="Blocks/StaticBody3D6" unique_id=588440985]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+material_override = SubResource("StandardMaterial3D_dqgv7")
+mesh = SubResource("BoxMesh_q2yxm")
+
+[node name="StaticBody3D7" type="StaticBody3D" parent="Blocks" unique_id=255907746]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63, 0, -44)
+
+[node name="@CollisionShape3D@269" type="CollisionShape3D" parent="Blocks/StaticBody3D7" unique_id=743951127]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("BoxShape3D_fwcoe")
+
+[node name="@MeshInstance3D@270" type="MeshInstance3D" parent="Blocks/StaticBody3D7" unique_id=884315645]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+material_override = SubResource("StandardMaterial3D_dqgv7")
+mesh = SubResource("BoxMesh_f66jj")
+
+[node name="StaticBody3D8" type="StaticBody3D" parent="Blocks" unique_id=461385770]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 73, 0, -44)
+
+[node name="@CollisionShape3D@271" type="CollisionShape3D" parent="Blocks/StaticBody3D8" unique_id=928144228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("BoxShape3D_csvct")
+
+[node name="@MeshInstance3D@272" type="MeshInstance3D" parent="Blocks/StaticBody3D8" unique_id=1173558430]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+material_override = SubResource("StandardMaterial3D_dqgv7")
+mesh = SubResource("BoxMesh_ktu72")
+
+[node name="StaticBody3D9" type="StaticBody3D" parent="Blocks" unique_id=2121934736]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, -68)
+
+[node name="@CollisionShape3D@273" type="CollisionShape3D" parent="Blocks/StaticBody3D9" unique_id=216125924]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+shape = SubResource("BoxShape3D_h61jn")
+
+[node name="@MeshInstance3D@274" type="MeshInstance3D" parent="Blocks/StaticBody3D9" unique_id=1613860061]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)
+material_override = SubResource("StandardMaterial3D_f5vt2")
+mesh = SubResource("BoxMesh_drlae")
+
+[node name="Wreck" type="Node3D" parent="Blocks" unique_id=841371955 instance=ExtResource("6_b6f6s")]
+transform = Transform3D(-0.029199546, 0, 0.9995736, 0, 1, 0, -0.9995736, 0, -0.029199546, -8, 0, -62)
+
+[node name="SandbagWall" type="Node3D" parent="Blocks" unique_id=1238219516 instance=ExtResource("7_b3ojf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0, -112)
+
+[node name="AmmoCrate" type="Node3D" parent="Blocks" unique_id=352807220 instance=ExtResource("10_blwph")]
+transform = Transform3D(0.81948435, 0, -0.5731015, 0, 1, 0, 0.5731015, 0, 0.81948435, -60.512882, 0, -45.389717)
+script = ExtResource("11_yl3kg")
+
+[node name="AmmoCrate2" type="Node3D" parent="Blocks" unique_id=641689909 instance=ExtResource("10_blwph")]
+transform = Transform3D(-0.053763192, 0, -0.9985537, 0, 1, 0, 0.9985537, 0, -0.053763192, 39.20051, 0, -88.422714)
+script = ExtResource("11_yl3kg")
+
+[node name="AmmoCrate3" type="Node3D" parent="Blocks" unique_id=1626930817 instance=ExtResource("10_blwph")]
+transform = Transform3D(0.7797015, 0, -0.62615144, 0, 1, 0, 0.62615144, 0, 0.7797015, -50.44151, 0, -128.95688)
+script = ExtResource("11_yl3kg")
+
+[node name="AmmoCrate4" type="Node3D" parent="Blocks" unique_id=1248827749 instance=ExtResource("10_blwph")]
+transform = Transform3D(-0.6552412, 0, -0.75541973, 0, 1, 0, 0.75541973, 0, -0.6552412, 14.485619, 0, -44.94403)
+script = ExtResource("11_yl3kg")
+
+[node name="AmmoCrate5" type="Node3D" parent="Blocks" unique_id=1338225292 instance=ExtResource("10_blwph")]
+transform = Transform3D(-0.16288096, 0, 0.98664576, 0, 1, 0, -0.98664576, 0, -0.16288096, 37.302284, 0, -102.98044)
+script = ExtResource("11_yl3kg")
+
+[node name="AmmoCrate6" type="Node3D" parent="Blocks" unique_id=1331575796 instance=ExtResource("10_blwph")]
+transform = Transform3D(0.96513665, 0, 0.26174656, 0, 1, 0, -0.26174656, 0, 0.96513665, -19.532623, 0, -44.678017)
+script = ExtResource("11_yl3kg")
+
+[node name="AidPost" type="Node3D" parent="." unique_id=1530839024]
+metadata/container = true
+
+[node name="SandbagWall" type="Node3D" parent="AidPost" unique_id=53854885 instance=ExtResource("7_b3ojf")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12, 0, 76)
+
+[node name="AmmoCrate" type="Node3D" parent="AidPost" unique_id=1549670859 instance=ExtResource("10_blwph")]
+transform = Transform3D(0.9800666, 0, 0.19866933, 0, 1, 0, -0.19866933, 0, 0.9800666, 20, 0, 82)
+script = ExtResource("11_yl3kg")
+
+[node name="Markers" type="Node3D" parent="." unique_id=1499050686]
+
+[node name="Crossroads" type="Marker3D" parent="Markers" unique_id=1633435355]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -58)
+
+[node name="PatrolW" type="Marker3D" parent="Markers" unique_id=63233577]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -62, 0.1, 6)
+
+[node name="PatrolE" type="Marker3D" parent="Markers" unique_id=1439552646]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0.1, 6)
+
+[node name="CounterFrom" type="Marker3D" parent="Markers" unique_id=710700905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -128)
+
+[node name="Civ1" type="Marker3D" parent="Markers" unique_id=219680234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70, 0.1, -40)
+
+[node name="Civ2" type="Marker3D" parent="Markers" unique_id=1606979334]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52, 0.1, -44)
+
+[node name="Civ3" type="Marker3D" parent="Markers" unique_id=624352851]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 0.1, -46)
+
+[node name="Civ4" type="Marker3D" parent="Markers" unique_id=1496933780]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62, 0.1, -42)
+
+[node name="Civ5" type="Marker3D" parent="Markers" unique_id=1695240634]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0.1, -104)
+
+[node name="Civ6" type="Marker3D" parent="Markers" unique_id=461284220]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 0.1, 30)
+
+[node name="Woods" type="Node3D" parent="." unique_id=2017347467]
+script = ExtResource("12_35ofm")
+spec_id = "m07_city_edge"
+copse_trees = 0
+forest_trees = 0
+
+[node name="Grass" type="Node3D" parent="." unique_id=267221390]
+script = ExtResource("13_i32yo")
+area = Rect2(-180, -220, 360, 340)

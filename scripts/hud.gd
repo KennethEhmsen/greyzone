@@ -8,6 +8,7 @@ signal resume_pressed
 signal restart_pressed
 signal menu_pressed
 signal continue_pressed   ## "Continue from checkpoint" on the end screen
+signal next_pressed       ## "Next mission" on the end screen
 
 const FEED_SHADER := """
 shader_type canvas_item;
@@ -277,6 +278,7 @@ func set_objective(text: String) -> void:
 
 func _build_pause_menu() -> void:
 	_pause = _overlay(Color(0, 0, 0, 0.6))
+	_pause.theme = UiTheme.get_theme()
 	var column := _pause.get_child(1).get_child(0) as VBoxContainer
 	var title := Label.new()
 	title.text = "PAUSED"
@@ -288,8 +290,10 @@ func _build_pause_menu() -> void:
 	column.add_child(_pause_buttons)
 	_menu_button(_pause_buttons, "Resume", func() -> void: resume_pressed.emit())
 	_menu_button(_pause_buttons, "Settings", _open_settings)
-	_menu_button(_pause_buttons, "Restart mission", func() -> void: restart_pressed.emit())
-	_menu_button(_pause_buttons, "Quit to menu", func() -> void: menu_pressed.emit())
+	_menu_button(_pause_buttons, "Restart mission", func() -> void:
+		ConfirmBox.ask(_pause, "Restart the mission? Progress since the start is lost.", "Restart", func() -> void: restart_pressed.emit()))
+	_menu_button(_pause_buttons, "Quit to menu", func() -> void:
+		ConfirmBox.ask(_pause, "Quit to the main menu? Progress in this mission is lost.", "Quit to menu", func() -> void: menu_pressed.emit()))
 	_settings = SettingsPanel.new()
 	_settings.visible = false
 	_settings.closed.connect(_on_settings_closed)
@@ -323,6 +327,7 @@ func is_paused_menu_open() -> bool:
 
 func _build_end_screen() -> void:
 	_end = _overlay(Color(0, 0, 0, 0.75))
+	_end.theme = UiTheme.get_theme()
 	var column := _end.get_child(1).get_child(0) as VBoxContainer
 	_end_title = Label.new()
 	_end_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -337,12 +342,14 @@ func _build_end_screen() -> void:
 	column.add_child(buttons)
 	_end_buttons = buttons
 	_menu_button(buttons, "Continue from checkpoint", func() -> void: continue_pressed.emit())
+	_menu_button(buttons, "Next mission", func() -> void: next_pressed.emit())
 	_menu_button(buttons, "Play again", func() -> void: restart_pressed.emit())
 	_menu_button(buttons, "Main menu", func() -> void: menu_pressed.emit())
 
 
-## `continues` > 0 shows "Continue from checkpoint (n left)" first.
-func show_end_screen(title: String, stats: String, continues := 0) -> void:
+## `continues` > 0 shows "Continue from checkpoint (n left)" first; `next`
+## names the next mission and shows a button for it (after a win).
+func show_end_screen(title: String, stats: String, continues := 0, next := "") -> void:
 	_end_title.text = title
 	_end_stats.text = stats
 	_end.visible = true
@@ -350,7 +357,21 @@ func show_end_screen(title: String, stats: String, continues := 0) -> void:
 	var cont := _end_buttons.get_child(0) as Button
 	cont.visible = continues > 0
 	cont.text = "Continue from checkpoint (%d left)" % continues
-	(cont if continues > 0 else _end_buttons.get_child(1) as Button).grab_focus()
+	var next_button := _end_buttons.get_child(1) as Button
+	next_button.visible = next != ""
+	next_button.text = "Next: %s" % next
+	if continues > 0:
+		cont.grab_focus()
+	elif next != "":
+		next_button.grab_focus()
+	else:
+		(_end_buttons.get_child(2) as Button).grab_focus()
+
+
+## The "Next mission" button's text, or "" when it's hidden.
+func next_mission_text() -> String:
+	var b := _end_buttons.get_child(1) as Button
+	return b.text if b.visible else ""
 
 
 func hide_end_screen() -> void:

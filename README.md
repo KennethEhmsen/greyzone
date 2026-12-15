@@ -47,6 +47,9 @@ controller button by default; you can give them one there.
 | Left mouse | fire | F | abandon, back to the soldier |
 | Right mouse | scope (rifle 4x, sniper 8x) | | |
 | B (hold) | binoculars (8x, can't fire) | | |
+| N | night vision goggles on/off (scopes and the drone camera go green too) | | |
+| Tab | squad orders menu (1 to 7 or D-pad + A) | | |
+| F5 | third-person view (aiming goes back to your own eyes) | | |
 | V or mouse wheel | sniper scope 8x / 12x / 18x | | |
 | R | reload | | |
 | 1 / 2 / 3 | rifle / launcher / sniper rifle | | |
@@ -94,7 +97,7 @@ Menus work with the D-pad or left stick and A. Settings has a controller look sp
 - **Kit:** 25 kit points to spend: sniper rifle 3, grenade 1, rocket 2, FPV
   drone 2, bomb-drop drone 3, bandage 1. The standard kit uses all 25; take
   fewer drones to carry more grenades, or leave the sniper rifle behind.
-- **Squad:** solo, one or two AI squad mates. **Difficulty** also sets the score multiplier.
+- **Squad:** solo, or a squad of 2 to 8 AI soldiers. A medic always comes along, and a second one from six up. **Difficulty** also sets the score multiplier.
 
 **Scoring** (the running total is in the top right during the mission; the
 results screen shows the breakdown and rank):
@@ -137,9 +140,13 @@ seconds (it costs the checkpoint penalty). Each player keeps their own score
 and best scores; the results screen also lists the team total and everyone's
 score and rank. Esc shows the pause menu without pausing the game.
 
-Not shared yet: enemy drones, mortar barrages and enemy armour only go after the
-host, and civilians wander independently on each machine. A Steam lobby
-(GodotSteam) can replace the IP address later.
+Enemy drones, mortar barrages and enemy armour go after whichever soldier is
+nearest (or a random one, for mortars), and everyone sees and hears them: the
+host deals the damage and sends the blasts and sounds to the others. Civilians
+are run by the host and shared, and so are radio lines, mission messages and
+objective counters. Objectives check every player: one of you reaching a
+place is enough, but "fall back" and "cross the river" need everybody. A Steam
+lobby (GodotSteam) can replace the IP address later.
 
 ## Mission 1: Tree Line
 
@@ -231,7 +238,7 @@ is rebaked. Loading the city takes a few seconds.
 - **FPV drone:** simplified angle-mode flight, 120 s battery and a 300 m range. The video link degrades with distance and when terrain blocks it. It explodes on impact or on command. Your soldier stays exposed while you fly.
 - **Enemy riflemen:** animated soldiers ("Blake" by Manneko) that walk, run, aim, fire and fall when killed, with the shirt dyed olive by `assets/shaders/soldier_uniform.gdshader` and a rifle in the hand (`scripts/soldier_model.gd`). They patrol and path around houses and trenches on a navigation mesh. They spot you in a 120° view cone with line of sight, hear you up close and hear drones at 30 m. When you hit them, they run to the nearest spot you can't see, crouch for a few seconds, then push toward where they last saw you. When one spots you, it calls out and squad mates within 45 m come looking. In a firefight, one rifleman at a time circles round to your flank while the others keep shooting. Bullets that pass within 1.5 m of them send them to cover too. They shoot with accuracy that drops with distance, crouching and fast drones.
 - **Sound:** rifle and enemy shots (three variants each, with echoes off the tree lines), the crack of near misses snapping past you, bullet impacts that sound different on dirt, walls and metal, reload, wind and a distant artillery barrage are synthesized by `tools/gen_sounds.py` (original, no licence issues). Explosions (small for grenades, big for rockets and drones), footsteps that change with the ground (grass, mud and trenches, wooden house floors), landing thuds, enemies falling, the grenade throw, scenery breaking (wood cracks, walls thump, metal clatters, hay and sandbags thud), extra distant shelling and menu clicks come from the [Soundza](https://soundza.com) Game Sound Pack in `addons/soundza_game_sfx_starter` (free for commercial use, no attribution needed; don't redistribute the files on their own, so keep this repo private or ship them only inside the game). Single footsteps are cut from its walking clips by `tools/cut_steps.py` into `assets/audio/steps/`. Pick other sounds from the pack in `scripts/sounds.gd`.
-- **Radio chatter:** command ("Anvil") talks to you ("Wolf Two") at the start, at each objective, on first contact, when an enemy drone launches, when you're badly hit and at the end. Each message has a squelch, static and a subtitle, and the voice runs through a radio filter bus. The voice lines in `assets/audio/radio/` were generated with Suno speech on Kenneth's Premier plan; replace any of them with your own recording under the same name. Add new lines to `LINES` in `scripts/radio.gd`.
+- **Radio chatter:** command ("Anvil") talks to you ("Wolf Two") at the start, at each objective, on first contact, when an enemy drone launches, when you're badly hit and at the end. Each message has a squelch, static and a subtitle, and the voice runs through a radio filter bus. The voice lines in `assets/audio/radio/` (all 91 campaign lines too) were generated with Suno speech on Kenneth's Premier plan; replace any of them with your own recording under the same name. Add new lines to `LINES` in `scripts/radio.gd`.
 - **Enemy drones:** one arrives every 45 to 75 s from the north. It loiters, then dives at you. Its motor whine is generated in code and plays in 3D audio. One bullet brings it down.
 - **Hand grenades (G):** four per round, a 3.2 s fuse, they bounce, and riflemen who see one land nearby dive for cover. They break fences and hay bales and hurt everything within 9 m.
 - **Shoulder-fired launcher (2):** three rockets that fly fast and nearly flat with a smoke trail, 3.5 s to reload, and a backblast that hurts you if a wall is right behind you. A rocket goes through any wall it hits and also destroys the supply truck.
@@ -256,7 +263,9 @@ is rebaked. Loading the city takes a few seconds.
 - **Broadleaf trees:** the field and village trees are grown in code (`scripts/props/tree_builder.gd`): a crooked trunk forking into limbs and twigs, clumps of leaf cards (`tools/gen_leaves.py`) that shade like one round crown and sway in the wind. Six shapes, shared by every tree, under 900 triangles each.
 - **Mission 2: Hold the Line:** pick it on the main menu. It's dusk (a low orange sun, a darker sky, thicker haze) and you hold the trench against three waves of riflemen who come out of the village and push for the line (4, 6 and 7 of them, 15 s apart). The third wave brings an IFV down the track: knock it out with the launcher or a drone before it reaches the trench, or the line is broken and the mission fails.
 - **Checkpoints:** the start of the mission and every objective you reach are checkpoints. Killed, you can continue from the last one (three times per mission) with the kit you had there; the battle carries on where it was. The results screen names the mission and counts the checkpoints used.
-- **Squad mates:** two riflemen, Wolf Three and Wolf Four, go in with you (`scripts/friendly.gd`, `scenes/friendly.tscn`). They keep a spot behind you to either side, run to catch up, climb in and out of the trench over its walls (navigation links on layer 2 in `trench_segment.gd`), get low when you do and shoot any rifleman they can see, calling out contacts. Blue chevrons and names over their heads and blue armbands mark them. Enemies shoot at them too. Badly hit, one goes down: stand next to him and press H to patch him up with one of your bandages (4 s); leave him 90 s and he's lost.
+- **Squad mates:** 2 to 8 soldiers picked in the lobby (`Main.SQUAD`: Wolf Three to Wolf Eight, medics Doc and Patch; `scripts/friendly.gd`, `scenes/friendly.tscn`). They hold the rifle in both hands (a separate AK on a TwoBoneIK3D arm rig in `soldier_model.gd`, kneeling through `kneel_modifier.gd`) and keep it up while there's fighting. They move in a wedge that follows where you go, not where you look, so turning on the spot doesn't send them running round you, and they step out of your line of fire. In a fight each finds cover near his place, peeks out for 3 to 5 round bursts, reloads after 30 and calls contacts by clock direction. They climb in and out of trenches, hop low rims and get low when you do. Medics (white armbands) run to a downed mate and get him up in 5 s, and patch you up (+60) when you're under 60 % within 25 m. You can still patch a mate yourself with H. Left 90 s, a downed mate is lost.
+- **Squad orders (Tab):** opens an orders menu (`scripts/squad_orders.gd`): 1 Follow, 2 Hold, 3 Move there (where you look), 4 Flank left, 5 Flank right (the riflemen swing out about 28 m to the side of the enemy you look at), 6 Suppress (8 s of fire that pins the enemy there), 7 Regroup. Number keys or D-pad + A pick; the medics don't flank or suppress.
+- **Your soldier (avatar):** pick a body (assault kit with helmet, or field shirt), a uniform colour (standard, olive, desert, urban grey, winter, night black), an armband colour and a call sign on the Soldier page (lobby "Your soldier...", Settings, or the pause menu's Settings). It is saved in `user://avatar.cfg` (`scripts/avatar.gd`, page `scripts/avatar_panel.gd`). In a mission you have that body: the first-person camera skips it (layer 11), but it casts a shadow, drones see it and F5 shows it in third person. In co-op every player sends their look when they join, so team mates see each other as they dressed (`RemoteSoldier.look`).
 - **Stamina:** sprinting and jumping tire you (8 s of sprint). Winded, you can't sprint until you've got a third of it back; a bar under the crosshair shows it.
 - **Vaulting:** jump at a waist-high wall, sandbags, a fence or a hay bale and you climb over it.
 - **Melee (T / right stick click):** a rifle-butt strike that drops a rifleman right in front of you.
@@ -420,6 +429,83 @@ trenches, village and road come from `tools/build_terrain.gd`.
 - The invisible `Ground/BattlefieldFloor` box under the flat area keeps the
   navigation mesh bake simple; keep it if you sculpt only outside the battlefield.
 
+## Mission maps (generated)
+
+Each mission gets its own map. A map is a spec in `scripts/maps/specs/<id>.gd`
+(a `MapSpec`: ground height and mud, size, start, home line, aid post, named
+spots for the mission, woods, sunflower fields and the props it places).
+Build it in two steps (navigation must bake in its own process, or Terrain3D
+crashes):
+
+```
+godot --headless --path . -s tools/build_maps.gd -- m04_shelled_street
+godot --headless --path . -s tools/bake_map_nav.gd -- m04_shelled_street
+```
+
+That writes `terrain/maps/<id>/` (Terrain3D data plus pre-baked navigation
+tiles) and `scenes/maps/<id>.tscn` (root is a `GenLevel`). Missions find
+their positions with `spot("Name")` and `numbered("Garrison", fallback)`,
+and keep farmland coordinates as fallbacks.
+
+| Mission | Map | Size |
+|---|---|---|
+| 1 Tree Line | farmland village | medium |
+| 2 Hold the Line | m02_trench_line: trench network, no man's land, ruined hamlet | close |
+| 3 Night Eyes | m03_steppe: 1.3 km steppe, gullies, windbreaks, farm, OP hill | big |
+| 4 Casevac | m04_shelled_street: one shelled village street, two blocks of flats | close |
+| 5 Counterbattery | m05_ridges: sunflower fields, village in a dip, mortars behind a ridge 400 m out | big |
+| 6 Breakout | m06_orchard_road: orchard, tree line, second village, trenches on a rise | medium |
+| 7 Outskirts | m07_city_edge: allotments, garage rows, ring road, three panel blocks | medium |
+| 8 Rooftops | m08_boulevard: lime-lined boulevard, Block 14 to the hotel tower | medium |
+| 9 Tower Block, 10 Supply Run | the city (city.tscn) | big |
+| 11 Hospital | m11_clinic: walled clinic compound, mortuary, ambulance bays | close |
+| 12 The Square | m12_square: town hall, memorial, church, three streets north | medium |
+| 13 Silent Crossing | the river map (river_valley) | medium |
+| 14 The Bridge | m14_river_bridge: wide river, road bridge, water mill, pine woods | medium |
+| 15 Drone Hunters | m15_deep_forest: 1.2 km forest, tracks, firebreak, lodge, sawmill, fire tower | big |
+| 16 Forest Road | m16_forest_road: winding road, timber yard, knoll over the bend, river bridge | medium |
+| 17 Lost Patrol | the rail junction (rail_junction.tscn) | medium |
+| 18 Signal Box | m18_signal_cutting: 5 m railway cutting, road bridge, signal box on the lip, depot | close |
+| 19 Grain Elevator | m19_grain_elevator: farm village on a rise, elevator by the rail spur, open fields north | medium |
+| 20 Grey Zone | m20_junction_village: the village of Kettle, fields, the whole junction yard, hills north | big |
+
+`MapBuilder.rails()` lays track (rails plus a sleeper MultiMesh) and
+`wagon()` puts a solid goods wagon on it.
+
+Buildings on these maps are `CityBuilding`s found by name (`building("Clinic")`).
+A spec can have a river (`river_z(x)`, `cut_river()`, `bridge_x`, `road`):
+the builder adds `RiverWater` and a `RiverBridge` for it, and missions ask
+`river_z()`, `bridge_x()` and `road_points()` instead of RiverLayout.
+
+Navigation: `nav_cell` must be 0.25 or 0.5. With those the 128 m tiles and
+the 1 m border are whole cells and exact in binary, so the tiles' seam edges
+match and join without edge connections (which took 19 s to sync on the
+forest). Check a map with `tools/check_map_paths.gd -- <id>`. Agents search
+up to 32768 polygons per path (the forest has ~100k).
+
+Navigation tiles include every prop and building floor (each node's colliders
+are parsed on their own and merged; parsing straight into one source keeps
+only the last node).
+
+## Benchmark
+
+`tools/benchmark.gd` plays the first seconds of one mission on each map and
+prints the average and 1% worst frame times, draw calls, nodes and meshes:
+
+```
+godot --path . -s tools/benchmark.gd                          # with the window: GPU and CPU
+godot --path . -s tools/benchmark.gd -- --quality 0 --seconds 20
+godot --path . -s tools/benchmark.gd -- --map 1               # 0 farmland, 1 city, 2 river, 3 rail
+```
+
+Results also go to `user://benchmark.txt` (Project > Open User Data Folder).
+Run it once on Low and once on High to see what the quality setting buys.
+
+Graphics quality now also sets how far small map props are drawn (crates,
+rubble, furniture: 50 m on Low up to 180 m on Ultra; bigger props further)
+and turns off the smallest props' shadows on Low. Soldiers, vehicles,
+breakable walls and building shells are always drawn. See `scripts/draw_distance.gd`.
+
 ## Windows build
 
 `export_presets.cfg` has a Windows and a Linux preset, so Project > Export works once
@@ -433,13 +519,16 @@ Tests and tools are left out of the build.
 
 ## Credits and asset licences
 
+- **Destroy Anything** by Blythe Rutherford (CC BY 4.0, credit required), `addons/destructible_maker`: only in Kenneth's own copy for now; Credits names it automatically when the folder is there.
+- **Inter** typeface by Rasmus Andersson (SIL Open Font License 1.1, licence in `assets/ui/fonts/OFL.txt`): all menu and HUD text.
+- **Logo** by Kenneth (`assets/ui/logo.png`, `assets/ui/emblem.png`).
 - **PYROLUX Lite** by gennai (free for commercial use, no credit required, no redistribution of the pack on its own), `addons/pyrolux_fx`: explosions and fires.
 - **Steelfront Tanks & Armour** by Bluefrost (licensed for use in games; no redistribution of the files, no NFTs, no AI training), `assets/steelfront`: the enemy tank and IFV and the burnt-out wrecks. See `assets/steelfront/LICENSE.txt`.
 - **Ground textures** from ambientCG (Ground037, CC0), as packed in the Terrain3D demo, `assets/terrain/source`.
 - **Terrain3D** by Cory Petkovsek, Roope Palmroos and contributors (MIT), `addons/terrain_3d`.
 - **Sounds** from the Soundza Game Sound Pack (Soundza Standard License: free for commercial use, no redistribution of the files on their own), `addons/soundza_game_sfx_starter`.
 - **Soldier Cole** by Grigory Petrov (royalty-free for games, credit appreciated), `assets/cole`: the enemy soldiers. Cole's idle, walk, run and death animations, plus Blake's firing pose. See `assets/cole/LICENSE.txt` for rebaking.
-- **PSX characters** (Characters_psx 1.2 and Characters Extras 01, low-poly rigged Mixamo characters Kenneth bought), `assets/psx_characters`. The packs ship without a licence file; check the store page allows commercial use before release. 15 of them (villagers, medics, firefighters) are in `source/`; `tools/import_assets.gd -- psx` bakes them to `.scn` files.
+- **PSX characters** (Characters_psx 1.2 and Characters Extras 01, low-poly rigged Mixamo characters by Elbolilloduro, https://elbolilloduro.itch.io/characters-psx), `assets/psx_characters`. The store page allows commercial use with no attribution required, but the models must not be re-uploaded as assets, so keep the repo private. 15 of them (villagers, medics, firefighters) are in `source/`; `tools/import_assets.gd -- psx` bakes them to `.scn` files.
 - **Forest vegetation** by Renard Noir (MIT), `assets/foliage`. `tools/import_assets.gd` turns its FBX models into the meshes in `assets/foliage/meshes`.
 - **Guns and tanks** by Quaternius (CC0), `assets/quaternius`: the AK you carry and the enemies' AKs, and the two burned-out tank wrecks in the field (`scenes/props/tank_wreck.tscn`; pick green or tan, burned or not, in the Inspector). `tools/import_assets.gd` bakes them into `assets/quaternius/meshes`; add more guns or tanks from the packs to its `QUATERNIUS` list.
 - **"Blake" model and animations** by Manoel da Rocha de Oliveira (Manneko). Free in games, no resale or redistribution of the model on its own; credit is optional but appreciated. `assets/Blake`.
@@ -465,17 +554,26 @@ godot --headless --path . -s tests/content_test.gd   # 18 vegetation, woods, sol
 godot --headless --path . -s tests/tactics_test.gd   # 20 enemy grenade, difficulty, lean and crater checks
 godot --headless --path . -s tests/nature_test.gd    # 19 sky, ground, grass, tree and graphics-quality checks
 godot --headless --path . -s tests/squad_test.gd     # 20 squad mate, stamina, vault and melee checks
+godot --headless --path . -s tests/squad_ai_test.gd  # 16 checks: squad of 8, wedge, medics, orders menu
+godot --headless --path . -s tests/avatar_test.gd    # 21 checks: your soldier, Soldier page, body, third person, co-op look
 godot --headless --path . -s tests/campaign_test.gd  # 23 Mission 2, mission select and checkpoint checks
 godot --headless --path . -s tests/battlefield_test.gd # 24 weather, machine gunner, sniper, suppression and mortar checks
 godot --headless --path . -s tests/drones_test.gd     # 20 crater cover, bomber drone and thermal checks
 godot --headless --path . -s tests/score_test.gd      # 58 scoring, best score, unlock, kit and lobby checks
-godot --headless --path . -s tests/coop_test.gd       # 31 co-op checks over two games (starts tests/coop_client.gd itself)
+godot --headless --path . -s tests/coop_test.gd       # 41 co-op checks over two games (starts tests/coop_client.gd itself)
 godot --headless --path . -s tests/controls_test.gd   # 20 key rebinding checks
 godot --headless --path . -s tests/missions_test.gd    # campaign list and Missions 3 to 6
 godot --headless --path . -s tests/river_test.gd       # forest and river map, Missions 13 to 16
 godot --headless --path . -s tests/city_missions_test.gd  # city Missions 7, 8, 10, 11 and 12
 godot --headless --path . -s tests/rail_test.gd       # rail junction map, Missions 17 to 20
 godot --headless --path . -s tests/city_test.gd       # 32 city, stairs, navigation and Tower Block checks
+godot --headless --path . -s tests/flow_test.gd       # 27 Next mission, demo, loading screen, credits, mixer and subtitle checks
+godot --headless --path . -s tests/perf_test.gd       # 8 draw distance and no-stall checks on the city map
+godot --headless --path . -s tests/music_test.gd      # 18 music player checks, and every campaign radio line has a voice
+godot --headless --path . -s tests/frontend_test.gd   # 36 splash, warnings, first-run setup, title, menu, confirm and display checks
+godot --headless --path . -s tests/legal_test.gd      # 28 notices, licences page, export preset, About and crash-log checks
+godot --headless --path . -s tests/story_test.gd      # 28 prologue, act intro, debrief, ending, credits roll and Extras checks
+godot --headless --path . -s tests/night_test.gd      # 14 night lighting and night vision goggle checks
 ```
 
 The test checks 26 things, including movement, firing, reload, bullet damage,
@@ -520,6 +618,46 @@ Built in this order, one pull request per batch:
 - [x] **City map:** Mission 9 "Tower Block", house-to-house through a big city with enterable multi-storey buildings
 - [ ] Later: more maps, real voice acting, Steam page
 - [x] **Campaign:** 20 missions in four acts on four maps (see docs/campaign.md)
+
+## Review, 14 Dec (evening): what's still missing
+
+The campaign is complete, so this list is about finishing the game around it.
+One pull request per batch:
+
+- [x] **1. Flow and UX:** "Next mission" on the results screen (opens the lobby on it), a loading screen with the briefing and a tip, a Credits page, version number and game icon, separate Effects / Music / Radio volume and a subtitles switch
+- [x] **2. Co-op sync:** enemy drones, mortars and armour go after any player, not just the host; civilians synced; Missions 3 to 20 check every player for objectives and show objective changes on every screen
+- [x] **3. Audio:** music (`scripts/music.gd`: the theme in the menus, lobby, loading screen and results; in a mission it stays quiet until there is fighting, then a combat track fades in, fades out about 12 s after things calm down, and ducks under radio messages) and voiced radio for all 91 lines of Missions 3 to 20. Both made with Suno on Kenneth's plan; the voices were separated from a faint music bed with Suno stems and cut into one file per line
+- [x] **4. Performance:** a benchmark run per map, draw distances by graphics quality, and the city's quarter-second hitches fixed
+- [x] **5. Release:** store page text, system requirement estimates and placeholder capsules in `docs/store-page.md` and `docs/store/`, an Act 1 demo build ("Windows Demo" preset, also built by the Windows workflow). PSX characters' licence checked: commercial use allowed
+
+## Gap analysis, 14 Dec: release readiness
+
+Kenneth's verdict: not ready to release anything yet. The gap analysis and the
+plan with task ids (F front end, L legal, S story, T/A tutorial and
+accessibility, P play-test, V visual, C Steam) are Claude Docs linked from the
+pull requests. Phases:
+
+- [x] **Phase 1, front end (F1 to F9):** the game is now called "Grey Zone" (saves from the old "Grey Zone Prototype" folder are copied over once).
+  Start-up goes: boot splash with the logo, then the photosensitivity warning and a note that the setting is fiction. The first time, you must
+  press "I understand"; after that they show for a few seconds and skip. Then a first-run setup (brightness test pattern, a graphics preset
+  suggested from your graphics card, display mode), then the title screen ("Press any key") over a moving city backdrop with ash.
+  The main menu has Continue (your next unfinished mission), Campaign, Co-op, Settings, Credits and Quit. Quit, Restart mission and Quit to menu
+  ask before they act. Settings gained display mode (windowed, borderless, fullscreen), window size and brightness. One UI theme and the Inter font
+  everywhere (`scripts/ui_theme.gd`). Logo: Kenneth's stencil word mark (`assets/ui/logo.png`); the emblem alone is the game icon (`icon.png`, `icon.ico`)
+- [x] **Phase 2, legal (L1 to L5; L6, keeping receipts, is Kenneth's):** `THIRD_PARTY_NOTICES.txt` lists every pack, author, licence and folder
+  (full MIT texts where the licence asks for them) and ships inside the game and beside the .exe. Credits > Licences shows it, then the Godot
+  Engine's licence and its built-in libraries. Settings > About has the version, a short end-user licence and the privacy note
+  (`scripts/about_panel.gd`; **draft until Kenneth approves it**). Export presets leave out `addons/godot_ai`. The game writes log files, and
+  after a run that didn't close properly (exported builds only) the menu says so once, with the log folder (`scripts/crash_guard.gd`).
+  `tests/legal_test.gd` fails if an addon or asset folder is missing from the notices
+- [ ] **Phase 3, story frame:** the story is drafted in `docs/story.md` (S1, **waiting for Kenneth's OK**). Built from it: a 5-card prologue before
+  Mission 1 (S2), an intro card with a drawn map of the front (`scripts/front_map.gd`) when each act starts (S3), a debrief line on the results
+  screen after a win (S5), and after Mission 20 the ending cards, rolling credits and a "Campaign complete" screen with your totals (S6). Each plays
+  once (`user://story.cfg`); Extras in the menu replays them. Card player: `scripts/story_cards.gd`, texts: `scripts/story.gd`. Still to do: the
+  lobby briefing map (S4) and the voices (S7, after the text is approved)
+- [ ] Phase 4, tutorial and accessibility (T1 to T3, A1 to A6)
+- [ ] Editor warnings on Kenneth's PC: the forest pack's materials ask for `res://textures/...` but the folder is `res://Textures/` (Plant JelloBush, Plant1, Bark1, Grassy Vegetation1: breaks on case-sensitive platforms), and a nested `project.godot` in `Blake- The adventurer` (Godot ignores that folder). Fix the paths and tidy the folder
+- [ ] Phase 5, Kenneth's play-test (P1 to P5), then visual pass (V) and Steam (C)
 
 Setting rules: fictional places, units and factions only, and no real people.
 See the project plan for the reasons.

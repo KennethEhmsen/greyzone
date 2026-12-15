@@ -9,6 +9,7 @@ const PLANT_TIME := 4.0
 const PLANT_RADIUS := 2.5
 
 var bridge: RiverBridge
+var _bx := RiverLayout.BRIDGE_X
 var charges: Array[Vector3] = []
 var planted: Array[bool] = [false, false]
 var _plant_progress: Array[float] = [0.0, 0.0]
@@ -37,14 +38,16 @@ func setup(_m: Main) -> void:
 
 func start() -> void:
 	bridge = main.get_tree().get_first_node_in_group("bridge") as RiverBridge
-	_rz = RiverLayout.river_z(RiverLayout.BRIDGE_X)
+	_bx = bridge_x()
+	_rz = river_z(_bx)
 	var deck_y := bridge.span_mid.y if bridge else RiverLayout.BRIDGE_DECK
-	charges = [Vector3(RiverLayout.BRIDGE_X, deck_y, _rz + RiverBridge.PIER_GAP), Vector3(RiverLayout.BRIDGE_X, deck_y, _rz - RiverBridge.PIER_GAP)]
+	charges = [Vector3(_bx, deck_y, _rz + RiverBridge.PIER_GAP), Vector3(_bx, deck_y, _rz - RiverBridge.PIER_GAP)]
+	# The guard on the north bank, around the bridge's end.
 	var nz := _rz - 25.0
-	enemy(Vector3(34, 0.5, nz), Enemy.Role.MACHINE_GUNNER, "guard", 0.0)
-	for p: Vector3 in [Vector3(46, 0.5, nz - 2), Vector3(28, 0.5, nz - 8), Vector3(50, 0.5, nz - 10), Vector3(38, 0.5, nz - 16), Vector3(24, 0.5, nz + 2)]:
+	enemy(Vector3(_bx - 6, 0.5, nz), Enemy.Role.MACHINE_GUNNER, "guard", 0.0)
+	for p: Vector3 in [Vector3(_bx + 6, 0.5, nz - 2), Vector3(_bx - 12, 0.5, nz - 8), Vector3(_bx + 10, 0.5, nz - 10), Vector3(_bx - 2, 0.5, nz - 16), Vector3(_bx - 16, 0.5, nz + 2)]:
 		enemy(p, Enemy.Role.RIFLEMAN, "guard", 0.0)
-	enemy(Vector3(10, 0.8, nz - 30), Enemy.Role.SNIPER, "guard", 0.0)
+	enemy(spot("SniperPost", Vector3(_bx - 30, 0.8, nz - 30)), Enemy.Role.SNIPER, "guard", 0.0)
 
 
 func tick(delta: float) -> void:
@@ -61,7 +64,7 @@ func tick(delta: float) -> void:
 		for i in charges.size():
 			if planted[i]:
 				continue
-			var p := player().global_position
+			var p := nearest_player(charges[i])
 			if Vector2(p.x - charges[i].x, p.z - charges[i].z).length() < PLANT_RADIUS and absf(p.y - charges[i].y) < 2.5:
 				_plant_progress[i] += delta
 				if int(_plant_progress[i] * 2.0) != int((_plant_progress[i] - delta) * 2.0):
@@ -76,7 +79,7 @@ func tick(delta: float) -> void:
 			if _armour_timer <= 0.0:
 				send_armour()
 		# The charges go off once you're on the south bank and armour is near.
-		if bridge and not bridge.is_destroyed and _armour_sent and _south_bank(player().global_position):
+		if bridge and not bridge.is_destroyed and _armour_sent and every_player(_south_bank):
 			blow()
 
 
@@ -107,15 +110,15 @@ func send_armour() -> void:
 	_armour_sent = true
 	say("m14_armour")
 	message("Enemy armour coming down the forest road!", 3.5)
-	var road_n := Vector3(RiverLayout.BRIDGE_X, 0, -150)
+	var road_n := spot("ArmourFrom", Vector3(_bx, 0, -150))
 	for i in 2:
 		var v := armour_at(ArmouredVehicle.Kind.TANK_HEAVY if i == 0 else ArmouredVehicle.Kind.IFV, road_n + Vector3(0, 0, -18.0 * i))
-		v.advance_to = Vector3(RiverLayout.BRIDGE_X, 0, _rz + 30.0)
+		v.advance_to = Vector3(_bx, 0, _rz + 30.0)
 		v.advance_speed = 3.2
 		tanks.append(v)
 	for i in 6:
 		var e := enemy(road_n + Vector3(randf_range(-12, 12), 1.0, randf_range(-30, 0)), Enemy.Role.RIFLEMAN, "assault")
-		e.assault_point = Vector3(RiverLayout.BRIDGE_X + randf_range(-8, 8), 0.5, _rz - 22.0)
+		e.assault_point = Vector3(_bx + randf_range(-8, 8), 0.5, _rz - 22.0)
 
 
 func armour_at(kind: ArmouredVehicle.Kind, at: Vector3) -> ArmouredVehicle:
@@ -167,6 +170,6 @@ func objective_position(s: int) -> Variant:
 					return charges[i]
 		2:
 			if bridge and not bridge.is_destroyed:
-				return Vector3(RiverLayout.BRIDGE_X, 0, _rz + RiverBridge.REACH + 4.0)
+				return Vector3(_bx, 0, _rz + RiverBridge.REACH + 4.0)
 			return nearest_enemy("assault")
 	return null

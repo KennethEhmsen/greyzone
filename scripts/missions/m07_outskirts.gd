@@ -8,6 +8,7 @@ extends MissionScript
 const TARGETS := ["B10_N", "B20_N", "B40_N"]
 const CROSSROADS := Vector3(0, 0, -58)
 
+var crossroads := CROSSROADS
 var _counter_sent := false
 var _last_cleared := 0
 
@@ -26,12 +27,13 @@ func setup(_m: Main) -> void:
 
 
 func start() -> void:
+	crossroads = spot("Crossroads", CROSSROADS)
 	city_civilians()
 	for i in TARGETS.size():
 		garrison(building(TARGETS[i]), "bldg_%d" % i, 1, 1)
 	# A patrol walking the street in front of them.
-	var west := CityLevel.block_center(1, 0) + Vector3(0, 0.1, 26)
-	var east := CityLevel.block_center(3, 0) + Vector3(0, 0.1, 26)
+	var west := spot("PatrolW", CityLevel.block_center(1, 0) + Vector3(0, 0.1, 26))
+	var east := spot("PatrolE", CityLevel.block_center(3, 0) + Vector3(0, 0.1, 26))
 	enemy(west, Enemy.Role.RIFLEMAN, "patrol", 0.0, [west, east] as Array[Vector3])
 	enemy(west + Vector3(2, 0, 0), Enemy.Role.RIFLEMAN, "patrol", 0.0, [west, east] as Array[Vector3])
 
@@ -67,9 +69,9 @@ func on_objective(s: int) -> void:
 		message("Counter-attack from the north!", 3.0)
 		for i in 7:
 			var role := Enemy.Role.MACHINE_GUNNER if i == 0 else Enemy.Role.RIFLEMAN
-			var e := enemy(Vector3(randf_range(-30, 30), 0.1, randf_range(-120, -100)), role, "counter")
+			var e := enemy(spot("CounterFrom", Vector3(0, 0.1, -110)) + Vector3(randf_range(-30, 30), 0, randf_range(-10, 10)), role, "counter")
 			if role == Enemy.Role.RIFLEMAN:
-				e.assault_point = CROSSROADS + Vector3(randf_range(-10, 10), 0, randf_range(-6, 6))
+				e.assault_point = crossroads + Vector3(randf_range(-10, 10), 0, randf_range(-6, 6))
 
 
 func objective_position(s: int) -> Variant:
@@ -79,4 +81,4 @@ func objective_position(s: int) -> Variant:
 				return nearest_enemy("bldg_%d" % i)
 		return null
 	var e: Variant = nearest_enemy("counter")
-	return e if e != null else CROSSROADS
+	return e if e != null else crossroads

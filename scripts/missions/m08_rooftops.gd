@@ -6,12 +6,13 @@ extends MissionScript
 ## both of them and the mission fails.
 
 const FriendlyScene := preload("res://scenes/friendly.tscn")
-## Wolf One's route: up the boulevard from the crossroads to row 3.
+## Wolf One's route on the city map: up the boulevard from the crossroads to row 3.
 const ROUTE := [Vector3(0, 0.1, -58), Vector3(0, 0.1, -86), Vector3(-6, 0.1, -114), Vector3(0, 0.1, -142), Vector3(0, 0.1, -168)]
 const PIN_RANGE := 45.0
 const SPEED := 2.2
 
 var roof: CityBuilding
+var route: Array[Vector3] = []
 var guide: Node3D
 var crossers: Array[Friendly] = []
 var leg := 0
@@ -33,19 +34,22 @@ func setup(_m: Main) -> void:
 
 
 func start() -> void:
+	route = numbered("Route", [])
+	if route.is_empty():
+		route.assign(ROUTE)
 	city_civilians()
 	roof = building("Block14")
 	# Wolf One waits at the crossroads.
 	guide = Node3D.new()
 	guide.name = "WolfOneLead"
 	main.add_child(guide)
-	guide.global_position = ROUTE[0]
+	guide.global_position = route[0]
 	for i in 2:
 		var f: Friendly = FriendlyScene.instantiate()
 		f.callsign = ["Wolf One-One", "Wolf One-Two"][i]
 		f.slot_offset = Vector3(-1.5 + i * 3.0, 0, 2.0)
 		f.leader = guide
-		f.position = ROUTE[0] + Vector3(-1.5 + i * 3.0, 0, 3.0)
+		f.position = route[0] + Vector3(-1.5 + i * 3.0, 0, 3.0)
 		main.add_child(f)
 		crossers.append(f)
 		f.killed.connect(_on_crosser_lost)
@@ -63,9 +67,9 @@ func start() -> void:
 		var tw := tower.window_points(6, 1)
 		if not tw.is_empty():
 			enemy(tw[0], Enemy.Role.SNIPER, "overlook", tower.rotation.y + PI, [tw[0]] as Array[Vector3])
-	for p: Vector3 in [Vector3(12, 0.1, -100), Vector3(-14, 0.1, -128), Vector3(10, 0.1, -150), Vector3(-10, 0.1, -160), Vector3(16, 0.1, -172)]:
+	for p in numbered("Street", [Vector3(12, 0.1, -100), Vector3(-14, 0.1, -128), Vector3(10, 0.1, -150), Vector3(-10, 0.1, -160), Vector3(16, 0.1, -172)]):
 		enemy(p, Enemy.Role.RIFLEMAN, "street", PI)
-	enemy(Vector3(-6, 0.1, -176), Enemy.Role.MACHINE_GUNNER, "street", PI)
+	enemy(spot("StreetMG", Vector3(-6, 0.1, -176)), Enemy.Role.MACHINE_GUNNER, "street", PI)
 
 
 func _on_crosser_lost() -> void:
@@ -76,9 +80,9 @@ func _on_crosser_lost() -> void:
 func on_roof() -> bool:
 	if roof == null:
 		return false
-	var p := player().global_position
-	var local := roof.to_local(p)
-	return p.y > roof.roof_y() - 0.6 and absf(local.x) < roof.width / 2.0 + 1.0 and absf(local.z) < roof.depth / 2.0 + 1.0
+	return any_player(func(p: Vector3) -> bool:
+		var local := roof.to_local(p)
+		return p.y > roof.roof_y() - 0.6 and absf(local.x) < roof.width / 2.0 + 1.0 and absf(local.z) < roof.depth / 2.0 + 1.0)
 
 
 func tick(delta: float) -> void:
@@ -97,8 +101,8 @@ func tick(delta: float) -> void:
 		message("Wolf One is pinned down. Clear the shooters near them.", 3.0)
 	if not pinned:
 		_pinned_shown = false
-		if leg < ROUTE.size() - 1:
-			var to: Vector3 = ROUTE[leg + 1] - guide.global_position
+		if leg < route.size() - 1:
+			var to: Vector3 = route[leg + 1] - guide.global_position
 			to.y = 0.0
 			if to.length() < 0.5:
 				leg += 1
@@ -110,7 +114,7 @@ func tick(delta: float) -> void:
 func objective_met(s: int) -> bool:
 	if s == 0:
 		return on_roof()
-	return leg >= ROUTE.size() - 1 and crossers.any(func(f: Friendly) -> bool: return f.state != Friendly.State.DEAD and f.global_position.distance_to(ROUTE[ROUTE.size() - 1]) < 12.0)
+	return leg >= route.size() - 1 and crossers.any(func(f: Friendly) -> bool: return f.state != Friendly.State.DEAD and f.global_position.distance_to(route[route.size() - 1]) < 12.0)
 
 
 func on_objective(s: int) -> void:

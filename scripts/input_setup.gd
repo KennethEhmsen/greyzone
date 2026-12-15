@@ -9,7 +9,7 @@ extends Node
 ## drone, RB [R1] grenade, LB [L1] switch weapon, L3 sprint, D-pad up binoculars,
 ## D-pad down prone, D-pad right sniper zoom (8x / 12x / 18x), D-pad left
 ## bandage, Back [Share] map, Share/Capture (Xbox Series) bomber drone,
-## Start pause.
+## touchpad (PlayStation) night vision, Start pause.
 ## Menus use the D-pad or left stick and A to press.
 
 const KEY_ACTIONS := {
@@ -37,6 +37,9 @@ const KEY_ACTIONS := {
 	"map": [KEY_M],
 	"bandage": [KEY_H],
 	"melee": [KEY_T],
+	"night_vision": [KEY_N],
+	"squad_orders": [KEY_TAB],
+	"third_person": [KEY_F5],
 }
 
 const MOUSE_ACTIONS := {
@@ -62,6 +65,7 @@ const JOY_BUTTONS := {
 	"toggle_bomber": JOY_BUTTON_MISC1,   # Share / Capture button
 	"bandage": JOY_BUTTON_DPAD_LEFT,
 	"melee": JOY_BUTTON_RIGHT_STICK,
+	"night_vision": JOY_BUTTON_TOUCHPAD,   # PlayStation touchpad; Xbox players rebind it
 }
 
 ## [axis, direction] pairs. Sticks and triggers.

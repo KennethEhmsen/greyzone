@@ -23,28 +23,31 @@ func setup(_m: Main) -> void:
 	player_start = Vector3(30, 1.0, -10)
 	intro_line = "m15_start"
 	radio_lines = {
-		"m15_start": "Wolf Two, Anvil. Three drone teams are working from the woods across the river. Your finder has their signal. Hunt them down.",
+		"m15_start": "Wolf Two, Anvil. Three drone teams are working from the woods across the river. Your finder has their signal. Track them down.",
 		"m15_team": "Signal gone. One less drone team.",
 		"m15_done": "All three are off the air. Come back to the bridge.",
-		"m15_home": "Skies are quiet. Good hunting, Wolf Two. Anvil out.",
+		"m15_home": "Skies are quiet. Nice work, Wolf Two. Anvil out.",
 	}
 	outro_line = "m15_home"
 
 
 func start() -> void:
-	for i in TEAMS.size():
-		var at: Vector3 = TEAMS[i]
+	var teams := numbered("Team", [])
+	if teams.is_empty():
+		teams.assign(TEAMS)
+	for i in teams.size():
+		var at: Vector3 = teams[i]
 		var mast := place(SignalMast.new(), ground(at)) as SignalMast
 		masts.append(mast)
 		enemy(at + Vector3(1.5, 0, 1.0), Enemy.Role.RIFLEMAN, "operator_%d" % i, 0.0)
 		enemy(at + Vector3(-5, 0, 4), Enemy.Role.RIFLEMAN, "team_%d" % i, PI)
 		enemy(at + Vector3(6, 0, -3), Enemy.Role.MACHINE_GUNNER if i == 2 else Enemy.Role.RIFLEMAN, "team_%d" % i, PI)
 	# Patrols in between.
-	for p: Vector3 in [Vector3(-40, 1, -130), Vector3(-30, 1, -124), Vector3(60, 2, -170), Vector3(70, 2, -160), Vector3(0, 1, -95)]:
+	for p in numbered("Patrol", [Vector3(-40, 1, -130), Vector3(-30, 1, -124), Vector3(60, 2, -170), Vector3(70, 2, -160), Vector3(0, 1, -95)]):
 		enemy(p, Enemy.Role.RIFLEMAN, "patrol", 0.0)
 	# North-bank guard on the bridge.
-	var nz := RiverLayout.river_z(RiverLayout.BRIDGE_X) - 25.0
-	enemy(Vector3(34, 0.5, nz), Enemy.Role.RIFLEMAN, "guard", 0.0)
+	var nz := river_z(bridge_x()) - 25.0
+	enemy(Vector3(bridge_x() - 6, 0.5, nz), Enemy.Role.RIFLEMAN, "guard", 0.0)
 
 
 func team_out(i: int) -> bool:
@@ -109,8 +112,7 @@ func signal_fix() -> Variant:
 func objective_met(s: int) -> bool:
 	if s == 0:
 		return teams_left() == 0
-	var p := player().global_position
-	return Vector2(p.x - RiverLayout.BRIDGE_X, p.z - RiverLayout.river_z(RiverLayout.BRIDGE_X)).length() < 30.0
+	return any_player(func(p: Vector3) -> bool: return Vector2(p.x - bridge_x(), p.z - river_z(bridge_x())).length() < 30.0)
 
 
 func on_objective(s: int) -> void:
@@ -121,4 +123,4 @@ func on_objective(s: int) -> void:
 func objective_position(s: int) -> Variant:
 	if s == 0:
 		return signal_fix()
-	return Vector3(RiverLayout.BRIDGE_X, 0, RiverLayout.river_z(RiverLayout.BRIDGE_X))
+	return Vector3(bridge_x(), 0, river_z(bridge_x()))

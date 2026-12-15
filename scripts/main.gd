@@ -8,10 +8,22 @@ const MapScene := preload("res://scenes/maps/farmland_village.tscn")   ## Missio
 const PlayerScene := preload("res://scenes/player.tscn")
 const EnemyScene := preload("res://scenes/enemy.tscn")
 const FriendlyScene := preload("res://scenes/friendly.tscn")
-## Your squad: [callsign, spot next to you in your local space (+Z behind)].
-const SQUAD := [["Wolf Three", Vector3(-3, 0, 3)], ["Wolf Four", Vector3(3, 0, 4)]]
+## Your squad: [callsign, place in the wedge behind you (+Z behind), role].
+## The lobby takes the first N (2 to 8). A medic always comes along; a second one joins from six up.
+const SQUAD := [
+	["Wolf Three", Vector3(-3.5, 0, 3.5), Friendly.Role.RIFLEMAN],
+	["Doc", Vector3(0.5, 0, 7.5), Friendly.Role.MEDIC],
+	["Wolf Four", Vector3(3.5, 0, 4.5), Friendly.Role.RIFLEMAN],
+	["Wolf Five", Vector3(-7.0, 0, 7.0), Friendly.Role.RIFLEMAN],
+	["Wolf Six", Vector3(7.0, 0, 8.0), Friendly.Role.RIFLEMAN],
+	["Patch", Vector3(-1.5, 0, 11.0), Friendly.Role.MEDIC],
+	["Wolf Seven", Vector3(-10.5, 0, 10.5), Friendly.Role.RIFLEMAN],
+	["Wolf Eight", Vector3(10.5, 0, 11.5), Friendly.Role.RIFLEMAN],
+]
+const SQUAD_MIN := 2
+const SQUAD_MAX := 8
 static var squad_enabled := true   ## tests that need a quiet field turn the squad off
-static var squad_size := 2          ## how many squad mates come along (picked in the lobby)
+static var squad_size := 3          ## how many squad mates come along (0 = solo, else 2 to 8; picked in the lobby)
 const EnemyDroneScene := preload("res://scenes/enemy_drone.tscn")
 const FpvDroneScene := preload("res://scenes/fpv_drone.tscn")
 const HudScript := preload("res://scripts/hud.gd")
@@ -76,6 +88,7 @@ var enemies_alive := 0
 var mission: Mission
 var kills := 0
 var squad: Array[Friendly] = []
+var squad_orders: SquadOrders
 var enemies_total := 0
 ## Checkpoint: where and with what you come back after being killed.
 const CONTINUES := 3
@@ -89,6 +102,7 @@ var wave := 0               ## waves sent so far
 var _wave_timer := 12.0
 var ifv: ArmouredVehicle
 var weather: Weather
+var night_vision: NightVision
 var civilians_harmed := 0
 var armour_destroyed := 0
 var elapsed := 0.0
@@ -114,6 +128,7 @@ var armour_total := 0
 
 func _ready() -> void:
 	GameSettings.ensure_loaded()
+	Music.mission(get_tree())
 	CraterGround.clear()
 	ThermalView.on = false
 	if Coop.active:
@@ -129,18 +144,22 @@ func _ready() -> void:
 	# The hand-coded mission (0, 1, 2), or -1 for a scripted one. A mission
 	# that isn't built yet falls back to Mission 1.
 	var mission_id := maxi(0, Campaign.builtin(clampi(Mission.selected, 0, Campaign.count() - 1))) if director == null else -1
-	var map_path: String = Campaign.MISSIONS[Mission.selected]["map"] if director \
-			else (Mission.MAPS[mission_id] if mission_id < Mission.MAPS.size() else Mission.MAPS[0])
+	var map_path: String = Mission.MAPS[mission_id] if mission_id < Mission.MAPS.size() else Mission.MAPS[0]
+	if director or Mission.selected in range(Campaign.count()):
+		var campaign_map: String = Campaign.MISSIONS[clampi(Mission.selected, 0, Campaign.count() - 1)]["map"]
+		if ResourceLoader.exists(campaign_map):
+			map_path = campaign_map
 	var map: Node = MapScene.instantiate() if map_path == MapScene.resource_path else (load(map_path) as PackedScene).instantiate()
 	add_child(map)
 	city = map as CityLevel
 	TacticalMap.area = map.get("map_area") if map.get("map_area") is Rect2 else TacticalMap.AREA
 	TacticalMap.aid_post = map.get("aid_post") if map.get("aid_post") is Vector3 else TacticalMap.AID_POST
-	# Where you start: the mission's choice, else the map's, else the farmland trench.
+	# Where you start: a generated map's own start (it was laid out for its
+	# mission), else the mission's choice, else the map's, else the trench.
 	var start := PLAYER_SPAWN
 	if map.get("player_start") is Vector3:
 		start = map.get("player_start")
-	if director and director.player_start is Vector3:
+	if director and director.player_start is Vector3 and not (map is GenLevel):
 		start = director.player_start
 
 	hud = HudScript.new()
@@ -148,6 +167,8 @@ func _ready() -> void:
 
 	player = PlayerScene.instantiate()
 	player.position = start
+	if map is GenLevel:
+		player.rotation.y = (map as GenLevel).start_yaw
 	if city and not (director and director.player_start is Vector3):
 		player.transform = city.player_spawn()
 	if coop:
@@ -161,10 +182,16 @@ func _ready() -> void:
 			var f: Friendly = FriendlyScene.instantiate()
 			f.callsign = m[0]
 			f.slot_offset = m[1]
+			f.role = m[2]
 			f.leader = player
-			f.position = player.position + Vector3(signf(m[1].x) * 2.2, 0, 0.3)   # beside you in the trench
+			f.position = player.position + Vector3(m[1].x * 0.65, 0, 0.3 + maxf(m[1].z - 5.0, 0.0) * 0.3)   # beside you in the trench
 			add_child(f)
 			squad.append(f)
+		if not squad.is_empty():
+			squad_orders = SquadOrders.new()
+			squad_orders.player = player
+			squad_orders.squad = squad
+			add_child(squad_orders)
 
 	catalog_index = Mission.selected
 	for p: Vector3 in (ENEMY_SPAWNS if mission_id == 0 else []):
@@ -173,6 +200,13 @@ func _ready() -> void:
 		spawn_enemy(sp[1], sp[0])
 
 	var civilians: Array = CIVILIAN_SPAWNS if director == null or director.farmland_civilians else []
+	if map is GenLevel and not civilians.is_empty():
+		# Other maps: only the aid post's medics and firefighters, at its post.
+		civilians = []
+		var post := (map as GenLevel).aid_post
+		for c: Array in CIVILIAN_SPAWNS:
+			if c[1] != Civilian.Role.VILLAGER:
+				civilians.append([post + (c[0] as Vector3) - Vector3(0, 0, 14) + Vector3.UP * 0.1, c[1], c[2]])
 	var armour: Array = ARMOUR_SPAWNS if mission_id == 0 else []
 	if city and mission_id == 2:
 		# Tower Block spawns from the city map's markers; the scripted city
@@ -203,6 +237,7 @@ func _ready() -> void:
 		civ.rotation.y = randf() * TAU
 		add_child(civ)
 		civ.harmed.connect(_on_civilian_harmed)
+		_register_civilian(civ)
 
 	armour_total = armour.size() if mission_id != 1 else 1
 	for v: Array in armour:
@@ -249,6 +284,7 @@ func _ready() -> void:
 	hud.restart_pressed.connect(restart)
 	hud.menu_pressed.connect(quit_to_menu)
 	hud.continue_pressed.connect(continue_from_checkpoint)
+	hud.next_pressed.connect(next_mission)
 	_save_checkpoint.call_deferred()
 	weather = Weather.new()
 	add_child(weather)
@@ -256,12 +292,24 @@ func _ready() -> void:
 		weather.setup_for_mission(self, mission.info())
 	else:
 		weather.setup(self, Weather.resolve(GameSettings.weather), mission_id == 1)
+	night_vision = NightVision.new()
+	add_child(night_vision)
+	if weather.night:
+		get_tree().create_timer(3.0, false).timeout.connect(func() -> void:
+			hud.show_message("Night. Press %s for night vision goggles." % KeyBindings.hint("night_vision"), 6.0))
 
 	radio = Radio.new()
 	radio.process_mode = Node.PROCESS_MODE_ALWAYS   # the sign-off plays over the results screen
 	add_child(radio)
-	radio.message_started.connect(func(_id: String, text: String) -> void: hud.show_radio(text))
-	radio.message_finished.connect(func(_id: String) -> void: hud.show_radio(""))
+	radio.message_started.connect(func(id: String, text: String) -> void:
+		Music.duck(get_tree(), true)
+		if Radio.shows_subtitle(id):
+			hud.show_radio(text))
+	radio.message_finished.connect(func(_id: String) -> void:
+		Music.duck(get_tree(), false)
+		hud.show_radio(""))
+	if coop and Coop.hosting:
+		radio.message_started.connect(func(id: String, _text: String) -> void: coop.radio_line(id))
 	if director:
 		radio.custom = director.radio_lines
 	get_tree().create_timer(2.0, false).timeout.connect(func() -> void: radio.say(director.intro_line if director else "start"))
@@ -329,6 +377,7 @@ func quit_to_menu() -> void:
 
 
 func _process(delta: float) -> void:
+	_music_check(delta)
 	if drone:
 		var fire := KeyBindings.hint("fire")
 		var aim := KeyBindings.hint("aim")
@@ -438,6 +487,8 @@ func spawn_enemy_drone(at: Variant = null) -> EnemyDrone:
 	else:
 		d.position = Vector3(randf_range(-60, 60), 30, randf_range(-160, -120))
 	add_child(d)
+	if coop and Coop.hosting:
+		coop.spawn_drone(d)
 	return d
 
 
@@ -543,12 +594,66 @@ func _check_objective() -> void:
 		mission.advance()
 
 
+# --- Everyone in the mission (co-op aware) ------------------------------------
+
+## The soldiers still standing: you, and in co-op your team mates as this
+## machine sees them (RemoteSoldiers). Enemy drones, mortars and armour pick
+## from these, and objectives check them.
+func players() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	if player and not player.is_dead:
+		out.append(player)
+	for r in get_tree().get_nodes_in_group("remote_player"):
+		var rs := r as RemoteSoldier
+		if rs and not rs.is_dead:
+			out.append(rs)
+	return out
+
+
+## The live soldier nearest `p` (you if everyone is down).
+func nearest_player(p: Vector3) -> Node3D:
+	var best: Node3D = player
+	var best_d := INF
+	for s in players():
+		var d := s.global_position.distance_squared_to(p)
+		if d < best_d:
+			best_d = d
+			best = s
+	return best
+
+
+## A live soldier picked at random (you if everyone is down).
+func random_player() -> Node3D:
+	var all := players()
+	return all.pick_random() if not all.is_empty() else player
+
+
+## Whether any live soldier's position passes `test` (a func(Vector3) -> bool).
+func any_player(test: Callable) -> bool:
+	for s in players():
+		if test.call(s.global_position):
+			return true
+	return false
+
+
+## Whether every live soldier's position passes `test`: "everybody back in
+## the trench". False when nobody is left standing.
+func every_player(test: Callable) -> bool:
+	var all := players()
+	if all.is_empty():
+		return false
+	for s in all:
+		if not test.call(s.global_position):
+			return false
+	return true
+
+
 func _objective_met(goal: Mission.Goal) -> bool:
 	if director:
 		return director.objective_met(mission.index)
 	match goal:
 		Mission.Goal.REACH_TREE_LINE:
-			return player.global_position.z < -36.0
+			return any_player(func(p: Vector3) -> bool: return p.z < -36.0)
 		Mission.Goal.DESTROY_TRUCK:
 			return truck == null or truck.is_destroyed
 		Mission.Goal.CLEAR_VILLAGE:
@@ -560,18 +665,18 @@ func _objective_met(goal: Mission.Goal) -> bool:
 		Mission.Goal.HOLD_3:
 			return wave >= 3 and enemies_alive <= 0 and (ifv == null or ifv.dead)
 		Mission.Goal.RETURN_TO_TRENCH:
-			return player.global_position.z > -3.0 and player.global_position.z < 4.0 and absf(player.global_position.x) < 45.0
+			return every_player(func(p: Vector3) -> bool: return p.z > -3.0 and p.z < 4.0 and absf(p.x) < 45.0)
 		Mission.Goal.CITY_REACH:
-			var to := player.global_position - CITY_CROSSROADS
-			return Vector2(to.x, to.z).length() < 12.0
+			return any_player(func(p: Vector3) -> bool: return Vector2(p.x - CITY_CROSSROADS.x, p.z - CITY_CROSSROADS.z).length() < 12.0)
 		Mission.Goal.CITY_CLEAR_BLOCK:
 			return tagged_alive("block14") == 0
 		Mission.Goal.CITY_TAKE_TOWER:
 			var tower := city.building("Tower") if city else null
 			if tower == null:
 				return true
-			var local := tower.to_local(player.global_position)
-			return local.y > tower.roof_y() - 0.5 and absf(local.x) < tower.width / 2.0 and absf(local.z) < tower.depth / 2.0
+			return any_player(func(p: Vector3) -> bool:
+				var local := tower.to_local(p)
+				return local.y > tower.roof_y() - 0.5 and absf(local.x) < tower.width / 2.0 and absf(local.z) < tower.depth / 2.0)
 		Mission.Goal.CITY_DESTROY_IFV:
 			return ifv == null or ifv.dead
 		Mission.Goal.CITY_CLEAR_SQUARE:
@@ -627,7 +732,7 @@ func _on_objective_changed(text: String) -> void:
 ## Mission 2: send the next wave once the last is beaten and the break is
 ## over. Losing the trench to the IFV fails the mission.
 func _update_waves(delta: float) -> void:
-	if ifv and not ifv.dead and ifv.global_position.z > -9.0:
+	if ifv and not ifv.dead and ifv.global_position.z > _spot("IFVGoal", Vector3(0, 0, -6)).z - 3.0:
 		_end_round("MISSION FAILED: THE LINE WAS BROKEN")
 		return
 	if wave >= WAVE_SIZES.size() or enemies_alive > 0:
@@ -658,12 +763,16 @@ func send_wave() -> void:
 			role = Enemy.Role.MACHINE_GUNNER
 		elif i == 0 and wave == 2:
 			role = Enemy.Role.SNIPER
-		var at := Vector3(randf_range(-45.0, 45.0), 0.1, randf_range(-122.0, -100.0))
+		var a := _spot("WaveFrom1", Vector3(-45, 0.1, -122))
+		var b := _spot("WaveFrom2", Vector3(45, 0.1, -100))
+		var at := Vector3(randf_range(minf(a.x, b.x), maxf(a.x, b.x)), maxf(a.y, b.y) + 0.1, randf_range(minf(a.z, b.z), maxf(a.z, b.z)))
 		var assault: Variant = null
 		if role == Enemy.Role.RIFLEMAN:
-			assault = Vector3(randf_range(-30.0, 30.0), 0.0, randf_range(-14.0, -7.0))
+			var c := _spot("WaveTo1", Vector3(-30, 0, -14))
+			var d := _spot("WaveTo2", Vector3(30, 0, -7))
+			assault = Vector3(randf_range(minf(c.x, d.x), maxf(c.x, d.x)), 0.0, randf_range(minf(c.z, d.z), maxf(c.z, d.z)))
 		elif role == Enemy.Role.MACHINE_GUNNER:
-			at = Vector3(randf_range(-15.0, 15.0), 0.1, -72.0)
+			at = _spot("WaveMG", Vector3(0, 0.1, -72)) + Vector3(randf_range(-15.0, 15.0), 0.1, 0.0)
 		spawn_enemy(at, role, assault).rotation.y = PI
 	wave += 1
 	if wave >= 2:
@@ -672,9 +781,9 @@ func send_wave() -> void:
 	if wave == 3:
 		ifv = ArmouredVehicle.new()
 		ifv.kind = ArmouredVehicle.Kind.IFV
-		ifv.position = Vector3(2, 0, -125)
+		ifv.position = _spot("IFVStart", Vector3(2, 0, -125))
 		ifv.rotation.y = PI   # facing south, at the trench
-		ifv.advance_to = Vector3(0, 0, -6)
+		ifv.advance_to = _spot("IFVGoal", Vector3(0, 0, -6))
 		add_child(ifv)
 		_register(ifv)
 		ifv.destroyed.connect(func() -> void:
@@ -686,6 +795,12 @@ func send_wave() -> void:
 	else:
 		hud.show_message("Wave %d: enemy infantry advancing" % wave, 3.0)
 	radio.say("contact")
+
+
+## A named spot on a generated map, else `fallback` (farmland numbers).
+func _spot(spot_name: String, fallback: Vector3) -> Vector3:
+	var gl := get_tree().get_first_node_in_group("level") as GenLevel
+	return gl.spot(spot_name, fallback) if gl else fallback
 
 
 ## Puts an enemy on the nearest walkable spot to `at` and counts it.
@@ -728,7 +843,7 @@ func _update_mortars(delta: float) -> void:
 ## A barrage walking in around the player: not dead on target, but close
 ## enough that you want to be in a hole when it lands.
 func fire_mortars() -> MortarBarrage:
-	var target := player.global_position
+	var target := random_player().global_position
 	var off := Vector2.from_angle(randf() * TAU) * randf_range(8.0, 16.0)
 	barrages += 1
 	hud.show_message("INCOMING! Mortars, get down!", 3.0)
@@ -762,6 +877,7 @@ func continue_from_checkpoint() -> void:
 
 func _on_player_damaged(_amount: float) -> void:
 	hud.flash_damage()
+	Music.pulse(get_tree())
 	if not _hit_reported and not player.is_dead and player.health < 50.0:
 		_hit_reported = true
 		radio.say("hit")
@@ -852,6 +968,7 @@ func _end_round(title: String) -> void:
 		coop.share_score(score)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Music.play(get_tree(), Music.THEME)
 
 
 ## The results screen: stats, your score and, in co-op, the team's.
@@ -860,14 +977,65 @@ func refresh_end_screen() -> void:
 		return
 	var can_continue := player.is_dead and continues_left > 0 and not mission.done and coop == null
 	var text := stats_text() + "\n\n" + score.summary_text(new_best)
+	var debrief := Story.debrief(MissionCatalog.id_of(catalog_index)) if mission.done else ""
+	if debrief != "":
+		text = "\"%s\"\n\n%s" % [debrief, text]
 	if coop and coop.team_text() != "":
 		text += "\n\n" + coop.team_text()
-	hud.show_end_screen(_end_title, text, continues_left if can_continue else 0)
+	var next := next_mission_index()
+	var next_text := Campaign.title(next) if next >= 0 else ""
+	if ending_next():
+		next_text = "Epilogue"
+	hud.show_end_screen(_end_title, text, continues_left if can_continue else 0, next_text)
+
+
+## The campaign mission after this one, when you've just won this one and
+## the next is built and now open; otherwise -1. Not in co-op: the host
+## picks the next mission in the co-op lobby.
+func next_mission_index() -> int:
+	if not mission.done or coop != null:
+		return -1
+	var next := catalog_index + 1
+	if next >= Campaign.count() or not Campaign.available(next) or not ScoreBoard.is_unlocked(next):
+		return -1
+	return next
+
+
+## Results screen > Next mission: the lobby opens on it, so you can change
+## your kit before you deploy.
+## After winning the last campaign mission (not in co-op), "Next" plays the ending.
+func ending_next() -> bool:
+	return mission.done and coop == null and catalog_index >= 0 and Story.is_final(catalog_index)
+
+
+func next_mission() -> void:
+	if ending_next():
+		get_tree().paused = false
+		StoryCards.play(get_tree(), Story.ending_cards(), StoryCards.After.COMPLETE)
+		return
+	var next := next_mission_index()
+	if next < 0:
+		return
+	get_tree().paused = false
+	Lobby.preselect = next
+	get_tree().change_scene_to_file(Lobby.SCENE)
 
 
 func _register(node: Node) -> void:
 	if coop:
 		coop.register(node)
+
+
+## Co-op: a civilian follows the host's copy on every screen, and one
+## killed on the host (in the crossfire) falls everywhere.
+func _register_civilian(civ: Civilian) -> void:
+	if coop == null:
+		return
+	_register(civ)
+	if Coop.hosting:
+		civ.harmed.connect(func(_by_player: bool) -> void:
+			if civ.state == Civilian.State.DEAD:
+				_net_destroyed(civ))
 
 
 func _net_destroyed(node: Node) -> void:
@@ -906,3 +1074,24 @@ func stats_text() -> String:
 		mission.title(), int(elapsed) / 60, int(elapsed) % 60, kills, enemies_total, armour_destroyed, armour, roundi(accuracy),
 		_drones_at_start - drones_left, mission.index if not mission.done else mission.order().size(), mission.order().size(),
 		CONTINUES - continues_left]
+
+
+var _music_timer := 0.0
+
+
+## Twice a second: is anyone fighting? Enemies shooting or taking cover,
+## armour with a target, or the player under fire bring in the combat music.
+func _music_check(delta: float) -> void:
+	_music_timer -= delta
+	if _music_timer > 0.0:
+		return
+	_music_timer = 0.5
+	if _round_over:
+		return
+	if player and player.suppression > 0.2:
+		Music.pulse(get_tree())
+		return
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is Enemy and not (e as Enemy).puppet and (e as Enemy).state in [Enemy.State.COMBAT, Enemy.State.COVER, Enemy.State.FLANK]:
+			Music.pulse(get_tree())
+			return

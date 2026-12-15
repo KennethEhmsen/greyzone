@@ -18,7 +18,7 @@ const SPAWN_OFFSETS: Array[Vector3] = [Vector3.ZERO, Vector3(-3, 0, 1), Vector3(
 static var active := false
 static var hosting := false
 static var my_name := "Soldier"
-## peer id -> {"name": String, "ready": bool, "slot": int}
+## peer id -> {"name": String, "ready": bool, "slot": int, "look": Avatar dict}
 static var players := {}
 ## Chosen by the host when the mission starts.
 static var mission_index := 0
@@ -35,7 +35,8 @@ static func host(tree: SceneTree, port := DEFAULT_PORT) -> Error:
 	tree.get_multiplayer().multiplayer_peer = peer
 	active = true
 	hosting = true
-	players = {1: {"name": my_name, "ready": true, "slot": 0}}
+	Avatar.ensure_loaded()
+	players = {1: {"name": my_name, "ready": true, "slot": 0, "look": Avatar.to_dict()}}
 	return OK
 
 
@@ -76,6 +77,20 @@ static func player_name(peer_id: int) -> String:
 	return players.get(peer_id, {}).get("name", "Player %d" % peer_id)
 
 
+## A team mate's avatar as they sent it, kept to known bodies and colours.
+static func clean_look(look: Dictionary) -> Dictionary:
+	var keep := Avatar.to_dict()
+	Avatar.apply_dict({"body": "cole", "uniform": "standard", "armband": "green", "callsign": "Soldier"})
+	Avatar.apply_dict(look)
+	var out := Avatar.to_dict()
+	Avatar.apply_dict(keep)
+	return out
+
+
+static func player_look(peer_id: int) -> Dictionary:
+	return players.get(peer_id, {}).get("look", {})
+
+
 static func clean_name(text: String) -> String:
 	var n := text.strip_edges().substr(0, 16)
 	return n if n != "" else "Soldier"
@@ -96,6 +111,28 @@ static func free_slot() -> int:
 		if not i in used:
 			return i
 	return MAX_PLAYERS - 1
+
+
+## Host in co-op: show a blast the host just set off on every team mate's
+## screen (they see and hear it; the host has already dealt the damage).
+static func blast(tree: SceneTree, pos: Vector3, radius: float, damage: float, destruction := 0.0) -> void:
+	var sync := _host_sync(tree)
+	if sync:
+		sync.send_blast(pos, radius, damage, destruction)
+
+
+## Host in co-op: play a sound ("mortar_whistle", "mg", "main_gun") at `pos`
+## for every team mate.
+static func sfx(tree: SceneTree, kind: String, pos: Vector3) -> void:
+	var sync := _host_sync(tree)
+	if sync:
+		sync.send_sfx(kind, pos)
+
+
+static func _host_sync(tree: SceneTree) -> CoopSync:
+	if not hosting or tree == null:
+		return null
+	return CoopSync.find(tree)
 
 
 ## On a joined player, damage to something the host owns (an enemy, a

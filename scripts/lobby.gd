@@ -6,9 +6,15 @@ extends Control
 ## along and the difficulty, then deploy. Missions come from MissionCatalog,
 ## so new ones show up here without changes.
 
+const SCENE := "res://scenes/lobby.tscn"
 const GAME_SCENE := "res://scenes/main.tscn"
 const MENU_SCENE := "res://scenes/menu.tscn"
-const SQUAD_CHOICES: Array[String] = ["Solo", "1 squad mate", "2 squad mates"]
+## Option 0 is solo, option i is a squad of i + 1 (2 to 8, medic included).
+const SQUAD_CHOICES: Array[String] = ["Solo", "Squad of 2 (rifleman + medic)", "Squad of 3", "Squad of 4", "Squad of 5", "Squad of 6 (two medics)", "Squad of 7", "Squad of 8"]
+
+## The mission to open the lobby on (the results screen's "Next mission");
+## -1 picks the furthest open mission you haven't finished.
+static var preselect := -1
 
 var selected := 0
 var _mission_buttons: Array[Button] = []
@@ -23,11 +29,15 @@ var _squad_names: Label
 var _difficulty: OptionButton
 var _unlock_all: CheckBox
 var _deploy: Button
+var _soldier: PanelContainer
+var _soldier_panel: AvatarPanel
+var _soldier_button: Button
 
 
 func _ready() -> void:
 	GameSettings.ensure_loaded()
 	Loadout.ensure_loaded()
+	Music.play(get_tree(), Music.THEME)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 
@@ -63,11 +73,49 @@ func _ready() -> void:
 	bottom.alignment = BoxContainer.ALIGNMENT_END
 	page.add_child(bottom)
 	_button(bottom, "Back", back_to_menu)
+	_soldier_button = _button(bottom, "Your soldier...", open_soldier)
 	_deploy = _button(bottom, "DEPLOY", deploy)
 	_deploy.custom_minimum_size = Vector2(260, 56)
 
-	select_mission(_first_open_mission())
+	var start := preselect if preselect >= 0 and preselect < MissionCatalog.count() else first_open_mission()
+	preselect = -1
+	select_mission(start)
 	_mission_buttons[selected].grab_focus.call_deferred()
+
+
+## The Soldier page over the lobby: your look and call sign.
+func open_soldier() -> void:
+	if _soldier == null:
+		_soldier = PanelContainer.new()
+		_soldier.name = "SoldierPage"
+		add_child(_soldier)
+		_soldier.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+		_soldier.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_soldier.grow_vertical = Control.GROW_DIRECTION_BOTH
+		var m := MarginContainer.new()
+		for side in ["left", "right", "top", "bottom"]:
+			m.add_theme_constant_override("margin_" + side, 24)
+		_soldier.add_child(m)
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 12)
+		m.add_child(v)
+		_soldier_panel = AvatarPanel.new()
+		_soldier_panel.custom_minimum_size = Vector2(760, 0)
+		v.add_child(_soldier_panel)
+		var done := _button(v, "Done", close_soldier)
+		done.size_flags_horizontal = Control.SIZE_SHRINK_END
+	_soldier.visible = true
+	_soldier_panel.focus_first()
+
+
+func close_soldier() -> void:
+	if _soldier:
+		_soldier.visible = false
+	_soldier_button.grab_focus()
+
+
+func is_soldier_open() -> bool:
+	return _soldier != null and _soldier.visible
 
 
 # --- columns ------------------------------------------------------------------
@@ -156,12 +204,14 @@ func _build_kit(parent: Container) -> void:
 		_refresh_kit())
 
 	col.add_child(HSeparator.new())
-	_squad = _option(col, "Squad", SQUAD_CHOICES, clampi(Main.squad_size, 0, 2))
+	Main.squad_size = squad_size_for(squad_choice_for(Main.squad_size))
+	_squad = _option(col, "Squad", SQUAD_CHOICES, squad_choice_for(Main.squad_size))
 	_squad.item_selected.connect(func(i: int) -> void:
-		Main.squad_size = i
+		Main.squad_size = squad_size_for(i)
 		_refresh_kit())
 	_squad_names = Label.new()
 	_squad_names.add_theme_color_override("font_color", Color(0.7, 0.72, 0.65))
+	_squad_names.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_squad_names)
 
 	var names: Array[String] = []
@@ -183,7 +233,9 @@ func select_mission(index: int) -> void:
 	var open := ScoreBoard.is_unlocked(selected) and built
 	_title.text = "%02d  %s" % [m["number"], m["name"]]
 	_info.text = "Act %d    %s    Par time %d:%02d" % [m["act"], String(m["time"]).capitalize(), int(m["par_time"]) / 60, int(m["par_time"]) % 60]
-	if not built:
+	if Campaign.demo_locked(selected):
+		_briefing.text = "In the full game. The demo is Act 1: The Line.\n\n" + m["briefing"]
+	elif not built:
 		_briefing.text = "Coming soon: this mission isn't built yet."
 	elif not open:
 		_briefing.text = "Locked. Complete the mission before it to open this one."
@@ -210,9 +262,9 @@ func change_item(key: String, step: int) -> bool:
 func deploy() -> void:
 	if not ScoreBoard.is_unlocked(selected) or not MissionCatalog.is_available(selected):
 		return
-	Mission.selected = selected
 	Loadout.save()
-	get_tree().change_scene_to_file(GAME_SCENE)
+	# The first time: the prologue before Mission 1, an act's intro before its first mission.
+	StoryCards.play(get_tree(), Story.cards_before(selected), StoryCards.After.MISSION, selected, Story.keys_before(selected))
 
 
 func back_to_menu() -> void:
@@ -228,7 +280,9 @@ func _refresh_missions() -> void:
 		var open := ScoreBoard.is_unlocked(i) and built
 		var best := ScoreBoard.best(m["id"])
 		var tail := ""
-		if not built:
+		if Campaign.demo_locked(i):
+			tail = "   [full game]"
+		elif not built:
 			tail = "   [coming soon]"
 		elif not open:
 			tail = "   [locked]"
@@ -250,7 +304,17 @@ func _refresh_kit() -> void:
 	_squad_names.text = ("With you: " + ", ".join(mates)) if mates else "Going in alone: nobody to revive you."
 
 
-func _first_open_mission() -> int:
+## Squad size for lobby option `i`: 0 = solo, else i + 1.
+static func squad_size_for(i: int) -> int:
+	return 0 if i <= 0 else clampi(i + 1, Main.SQUAD_MIN, Main.SQUAD_MAX)
+
+
+## Lobby option for a squad size (1 rounds up to 2).
+static func squad_choice_for(size: int) -> int:
+	return 0 if size <= 0 else clampi(size, Main.SQUAD_MIN, Main.SQUAD_MAX) - 1
+
+
+static func first_open_mission() -> int:
 	# The furthest mission you've opened that you haven't finished yet.
 	var pick := 0
 	for i in MissionCatalog.count():

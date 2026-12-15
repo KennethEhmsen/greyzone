@@ -45,6 +45,7 @@ func _ready() -> void:
 	_static = AudioStreamPlayer.new()
 	_static.stream = Sounds.looped(Sounds.RADIO_STATIC)
 	_static.volume_db = -24.0
+	_static.bus = BUS
 	add_child(_static)
 
 
@@ -64,6 +65,12 @@ func is_busy() -> bool:
 
 func current() -> String:
 	return _current
+
+
+## Whether the line's text goes on screen: always when subtitles are on, and
+## for lines with no recorded voice (so text-only lines are never lost).
+static func shows_subtitle(id: String) -> bool:
+	return GameSettings.subtitles or voice_for(id) == null
 
 
 static func voice_for(id: String) -> AudioStream:

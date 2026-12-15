@@ -1,0 +1,391 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/maps/gen_level.gd" id="1_5cdm6"]
+[ext_resource type="Shader" path="res://assets/shaders/sky.gdshader" id="2_ccvw0"]
+[ext_resource type="Terrain3DMaterial" path="res://terrain/terrain_material.tres" id="3_i2gme"]
+[ext_resource type="Terrain3DAssets" path="res://terrain/terrain_assets.tres" id="4_xsohg"]
+[ext_resource type="PackedScene" path="res://scenes/props/trench_segment.tscn" id="5_xqurv"]
+[ext_resource type="Script" path="res://scripts/props/trench_segment.gd" id="6_tgu03"]
+[ext_resource type="PackedScene" path="res://scenes/props/sandbag_wall.tscn" id="7_rgp2b"]
+[ext_resource type="PackedScene" path="res://scenes/props/house.tscn" id="8_3i0un"]
+[ext_resource type="Script" path="res://scripts/props/house.gd" id="9_sqxb8"]
+[ext_resource type="PackedScene" path="res://scenes/props/wreck.tscn" id="10_mjt8b"]
+[ext_resource type="PackedScene" path="res://scenes/props/crater.tscn" id="11_fs1jo"]
+[ext_resource type="Script" path="res://scripts/maps/river_water.gd" id="12_5cvtb"]
+[ext_resource type="Script" path="res://scripts/maps/river_bridge.gd" id="13_s6fra"]
+[ext_resource type="Script" path="res://scripts/maps/gen_woods.gd" id="14_e1osc"]
+[ext_resource type="Script" path="res://scripts/props/grass_field.gd" id="15_j157w"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dgiri"]
+shader = ExtResource("2_ccvw0")
+shader_parameter/zenith_color = null
+shader_parameter/horizon_color = null
+shader_parameter/ground_color = null
+shader_parameter/sun_size = null
+shader_parameter/sun_glow = null
+shader_parameter/cloud_coverage = null
+shader_parameter/cloud_softness = null
+shader_parameter/cloud_lit = null
+shader_parameter/cloud_shade = null
+shader_parameter/cloud_scale = null
+shader_parameter/wind = null
+
+[sub_resource type="Sky" id="Sky_125r4"]
+sky_material = SubResource("ShaderMaterial_dgiri")
+process_mode = 2
+radiance_size = 2
+
+[sub_resource type="Environment" id="Environment_v1ye4"]
+background_mode = 2
+sky = SubResource("Sky_125r4")
+ambient_light_source = 3
+ambient_light_energy = 0.8
+reflected_light_source = 2
+tonemap_mode = 4
+tonemap_white = 6.0
+ssao_enabled = true
+ssao_radius = 1.5
+ssao_intensity = 1.6
+glow_enabled = true
+glow_intensity = 0.4
+glow_bloom = 0.04
+glow_hdr_threshold = 1.2
+fog_enabled = true
+fog_light_color = Color(0.68, 0.74, 0.8, 1)
+fog_sun_scatter = 0.25
+fog_density = 0.004
+fog_aerial_perspective = 0.55
+fog_sky_affect = 0.0
+adjustment_enabled = true
+adjustment_contrast = 1.05
+adjustment_saturation = 1.08
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_qeea3"]
+size = Vector3(7, 0.7, 0.7)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dbt8v"]
+albedo_color = Color(0.32, 0.25, 0.18, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_c4s0x"]
+size = Vector3(7, 0.7, 0.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ay31g"]
+size = Vector3(6, 0.6, 0.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fmepg"]
+size = Vector3(6, 0.6, 0.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u7h5x"]
+size = Vector3(20, 6, 10)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4uyus"]
+albedo_color = Color(0.4, 0.31, 0.22, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_2h85r"]
+size = Vector3(20, 6, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dcers"]
+size = Vector3(5, 1.3, 2)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_50q1e"]
+albedo_color = Color(0.47, 0.35, 0.21, 1)
+roughness = 0.95
+
+[sub_resource type="BoxMesh" id="BoxMesh_8jesc"]
+size = Vector3(5, 1.3, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fn3yj"]
+size = Vector3(5, 1.3, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_80qk2"]
+size = Vector3(5, 1.3, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_mt4cw"]
+size = Vector3(5, 1.3, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mss0u"]
+size = Vector3(5, 1.3, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_x710b"]
+size = Vector3(5, 1.3, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rdwkx"]
+size = Vector3(5, 1.3, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6v25h"]
+size = Vector3(5, 1.3, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cdirj"]
+size = Vector3(5, 1.3, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_00cvt"]
+size = Vector3(5, 1.3, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dgave"]
+size = Vector3(5, 1.3, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_phwdj"]
+size = Vector3(5, 1.3, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5hhrr"]
+size = Vector3(5, 1.3, 2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wrph8"]
+size = Vector3(5, 1.3, 2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lx3ov"]
+size = Vector3(5, 1.3, 2)
+
+[node name="M16ForestRoad" type="Node3D" unique_id=997089429]
+script = ExtResource("1_5cdm6")
+spec_id = "m16_forest_road"
+player_start = Vector3(40, 3.6941636, -44)
+start_yaw = 0.5
+map_area = Rect2(-360, -460, 520, 520)
+aid_post = Vector3(46, 4.5931005, 52)
+home_rect = Rect2(0, 30, 70, 20)
+nav_dir = "res://terrain/maps/m16_forest_road"
+nav_bounds = AABB(-360, -15, -450, 520, 70, 530)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1788913591]
+environment = SubResource("Environment_v1ye4")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=443394126]
+transform = Transform3D(0.76604444, 0.3213938, -0.55667037, 0, 0.8660254, 0.5, 0.6427876, -0.38302222, 0.66341394, 0, 0, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.25
+light_angular_distance = 0.5
+shadow_enabled = true
+shadow_blur = 1.5
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 200.0
+
+[node name="Ground" type="Node3D" parent="." unique_id=1386866086]
+
+[node name="Terrain3D" type="Terrain3D" parent="Ground" unique_id=979455785]
+data_directory = "res://terrain/maps/m16_forest_road"
+material = ExtResource("3_i2gme")
+assets = ExtResource("4_xsohg")
+collision_mode = 3
+displacement_sharpness = 0.5
+
+[node name="SouthBank" type="Node3D" parent="." unique_id=850965538]
+metadata/container = true
+
+[node name="TrenchSegment" type="Node3D" parent="SouthBank" unique_id=196040033 instance=ExtResource("5_xqurv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 6.150394, 40)
+script = ExtResource("6_tgu03")
+
+[node name="TrenchSegment2" type="Node3D" parent="SouthBank" unique_id=1777931904 instance=ExtResource("5_xqurv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 44, 5.410484, 40)
+script = ExtResource("6_tgu03")
+length = 12.0
+
+[node name="TrenchSegment3" type="Node3D" parent="SouthBank" unique_id=872405127 instance=ExtResource("5_xqurv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56, 7.3883467, 40)
+script = ExtResource("6_tgu03")
+length = 12.0
+
+[node name="SandbagWall" type="Node3D" parent="SouthBank" unique_id=7366499 instance=ExtResource("7_rgp2b")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40, 4.068552, 48)
+
+[node name="Knoll" type="Node3D" parent="." unique_id=1142224657]
+metadata/container = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="Knoll" unique_id=59083451]
+transform = Transform3D(0.921061, 0, 0.38941833, 0, 1, 0, -0.38941833, 0, 0.921061, 11, 12.130243, -147)
+
+[node name="@CollisionShape3D@3" type="CollisionShape3D" parent="Knoll/StaticBody3D" unique_id=1407420885]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+shape = SubResource("BoxShape3D_qeea3")
+
+[node name="@MeshInstance3D@4" type="MeshInstance3D" parent="Knoll/StaticBody3D" unique_id=1581049795]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+material_override = SubResource("StandardMaterial3D_dbt8v")
+mesh = SubResource("BoxMesh_c4s0x")
+
+[node name="StaticBody3D2" type="StaticBody3D" parent="Knoll" unique_id=707159882]
+transform = Transform3D(0.6967067, 0, -0.7173561, 0, 1, 0, 0.7173561, 0, 0.6967067, 18, 11.5997715, -151)
+
+[node name="@CollisionShape3D@5" type="CollisionShape3D" parent="Knoll/StaticBody3D2" unique_id=1023136905]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+shape = SubResource("BoxShape3D_ay31g")
+
+[node name="@MeshInstance3D@6" type="MeshInstance3D" parent="Knoll/StaticBody3D2" unique_id=1791808607]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+material_override = SubResource("StandardMaterial3D_dbt8v")
+mesh = SubResource("BoxMesh_fmepg")
+
+[node name="SandbagWall" type="Node3D" parent="Knoll" unique_id=499991624 instance=ExtResource("7_rgp2b")]
+transform = Transform3D(-0.29552022, 0, 0.9553365, 0, 1, 0, -0.9553365, 0, -0.29552022, 8, 12.603165, -150)
+
+[node name="TimberYard" type="Node3D" parent="." unique_id=717228394]
+metadata/container = true
+
+[node name="StaticBody3D" type="StaticBody3D" parent="TimberYard" unique_id=946492435]
+transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, -152, 8.005876, -302)
+
+[node name="@CollisionShape3D@7" type="CollisionShape3D" parent="TimberYard/StaticBody3D" unique_id=25230270]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+shape = SubResource("BoxShape3D_u7h5x")
+
+[node name="@MeshInstance3D@8" type="MeshInstance3D" parent="TimberYard/StaticBody3D" unique_id=115895259]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3, 0)
+material_override = SubResource("StandardMaterial3D_4uyus")
+mesh = SubResource("BoxMesh_2h85r")
+
+[node name="House" type="Node3D" parent="TimberYard" unique_id=662855707 instance=ExtResource("8_3i0un")]
+transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, -126, 12.934467, -276)
+script = ExtResource("9_sqxb8")
+walls = 1
+
+[node name="StaticBody3D2" type="StaticBody3D" parent="TimberYard" unique_id=58057545]
+transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, -150, 9.307686, -286)
+
+[node name="@CollisionShape3D@9" type="CollisionShape3D" parent="TimberYard/StaticBody3D2" unique_id=38989703]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("BoxShape3D_dcers")
+
+[node name="@MeshInstance3D@10" type="MeshInstance3D" parent="TimberYard/StaticBody3D2" unique_id=1098222640]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+material_override = SubResource("StandardMaterial3D_50q1e")
+mesh = SubResource("BoxMesh_8jesc")
+
+[node name="StaticBody3D3" type="StaticBody3D" parent="TimberYard" unique_id=383167293]
+transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, -144, 10.921413, -286)
+
+[node name="@CollisionShape3D@11" type="CollisionShape3D" parent="TimberYard/StaticBody3D3" unique_id=87410533]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("BoxShape3D_fn3yj")
+
+[node name="@MeshInstance3D@12" type="MeshInstance3D" parent="TimberYard/StaticBody3D3" unique_id=1902873334]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+material_override = SubResource("StandardMaterial3D_50q1e")
+mesh = SubResource("BoxMesh_80qk2")
+
+[node name="StaticBody3D4" type="StaticBody3D" parent="TimberYard" unique_id=632621966]
+transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, -138, 12.723913, -286)
+
+[node name="@CollisionShape3D@13" type="CollisionShape3D" parent="TimberYard/StaticBody3D4" unique_id=1325421724]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("BoxShape3D_mt4cw")
+
+[node name="@MeshInstance3D@14" type="MeshInstance3D" parent="TimberYard/StaticBody3D4" unique_id=2036314022]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+material_override = SubResource("StandardMaterial3D_50q1e")
+mesh = SubResource("BoxMesh_mss0u")
+
+[node name="StaticBody3D5" type="StaticBody3D" parent="TimberYard" unique_id=685530634]
+transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, -132, 13.010371, -286)
+
+[node name="@CollisionShape3D@15" type="CollisionShape3D" parent="TimberYard/StaticBody3D5" unique_id=444447701]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("BoxShape3D_x710b")
+
+[node name="@MeshInstance3D@16" type="MeshInstance3D" parent="TimberYard/StaticBody3D5" unique_id=1254519180]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+material_override = SubResource("StandardMaterial3D_50q1e")
+mesh = SubResource("BoxMesh_rdwkx")
+
+[node name="StaticBody3D6" type="StaticBody3D" parent="TimberYard" unique_id=1008243617]
+transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, -150, 9.684146, -281)
+
+[node name="@CollisionShape3D@17" type="CollisionShape3D" parent="TimberYard/StaticBody3D6" unique_id=385719377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("BoxShape3D_6v25h")
+
+[node name="@MeshInstance3D@18" type="MeshInstance3D" parent="TimberYard/StaticBody3D6" unique_id=432444201]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+material_override = SubResource("StandardMaterial3D_50q1e")
+mesh = SubResource("BoxMesh_cdirj")
+
+[node name="StaticBody3D7" type="StaticBody3D" parent="TimberYard" unique_id=1375218360]
+transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, -144, 10.029146, -281)
+
+[node name="@CollisionShape3D@19" type="CollisionShape3D" parent="TimberYard/StaticBody3D7" unique_id=1714867148]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("BoxShape3D_00cvt")
+
+[node name="@MeshInstance3D@20" type="MeshInstance3D" parent="TimberYard/StaticBody3D7" unique_id=1589303787]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+material_override = SubResource("StandardMaterial3D_50q1e")
+mesh = SubResource("BoxMesh_dgave")
+
+[node name="StaticBody3D8" type="StaticBody3D" parent="TimberYard" unique_id=1006779968]
+transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, -138, 11.456886, -281)
+
+[node name="@CollisionShape3D@21" type="CollisionShape3D" parent="TimberYard/StaticBody3D8" unique_id=1233084002]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("BoxShape3D_phwdj")
+
+[node name="@MeshInstance3D@22" type="MeshInstance3D" parent="TimberYard/StaticBody3D8" unique_id=895833896]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+material_override = SubResource("StandardMaterial3D_50q1e")
+mesh = SubResource("BoxMesh_5hhrr")
+
+[node name="StaticBody3D9" type="StaticBody3D" parent="TimberYard" unique_id=1949336000]
+transform = Transform3D(0.8253356, 0, 0.5646425, 0, 1, 0, -0.5646425, 0, 0.8253356, -132, 13.484555, -281)
+
+[node name="@CollisionShape3D@23" type="CollisionShape3D" parent="TimberYard/StaticBody3D9" unique_id=1721703944]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+shape = SubResource("BoxShape3D_wrph8")
+
+[node name="@MeshInstance3D@24" type="MeshInstance3D" parent="TimberYard/StaticBody3D9" unique_id=294788370]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
+material_override = SubResource("StandardMaterial3D_50q1e")
+mesh = SubResource("BoxMesh_lx3ov")
+
+[node name="Wreck" type="Node3D" parent="TimberYard" unique_id=1028613370 instance=ExtResource("10_mjt8b")]
+transform = Transform3D(-0.41614684, 0, 0.9092974, 0, 1, 0, -0.9092974, 0, -0.41614684, -136, 7.885497, -308)
+
+[node name="Roadside" type="Node3D" parent="." unique_id=1920381438]
+metadata/container = true
+
+[node name="Wreck" type="Node3D" parent="Roadside" unique_id=1424339460 instance=ExtResource("10_mjt8b")]
+transform = Transform3D(-0.32328954, 0, 0.9463001, 0, 1, 0, -0.9463001, 0, -0.32328954, -80, 8.335112, -246)
+
+[node name="Crater" type="Node3D" parent="Roadside" unique_id=935069881 instance=ExtResource("11_fs1jo")]
+transform = Transform3D(0.8527938, 0, -0.52224773, 0, 1, 0, 0.52224773, 0, 0.8527938, -32.17269, 8.220225, -148.90665)
+
+[node name="Crater2" type="Node3D" parent="Roadside" unique_id=1155033030 instance=ExtResource("11_fs1jo")]
+transform = Transform3D(0.2635884, 0, 0.96463525, 0, 1, 0, -0.96463525, 0, 0.2635884, -26.962078, 8.401465, -86.7213)
+
+[node name="Crater3" type="Node3D" parent="Roadside" unique_id=1420776152 instance=ExtResource("11_fs1jo")]
+transform = Transform3D(0.74101067, 0, -0.67149323, 0, 1, 0, 0.67149323, 0, 0.74101067, -38.814423, 7.593334, -196.83833)
+
+[node name="Crater4" type="Node3D" parent="Roadside" unique_id=1051059332 instance=ExtResource("11_fs1jo")]
+transform = Transform3D(0.86020947, 0, -0.50994086, 0, 1, 0, 0.50994086, 0, 0.86020947, 32.753708, 4.071675, -198.18925)
+
+[node name="Markers" type="Node3D" parent="." unique_id=1724329169]
+
+[node name="Ambush" type="Marker3D" parent="Markers" unique_id=1216702454]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 11.959239, -148)
+
+[node name="Mill1" type="Marker3D" parent="Markers" unique_id=1585741300]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -132, 13.735605, -282)
+
+[node name="Mill2" type="Marker3D" parent="Markers" unique_id=659513481]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -150, 9.47035, -288)
+
+[node name="Mill3" type="Marker3D" parent="Markers" unique_id=2000617107]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -124, 9.222734, -300)
+
+[node name="River" type="Node3D" parent="." unique_id=350775383]
+script = ExtResource("12_5cvtb")
+spec_id = "m16_forest_road"
+
+[node name="Bridge" type="Node3D" parent="." unique_id=1684326065]
+script = ExtResource("13_s6fra")
+spec_id = "m16_forest_road"
+
+[node name="Woods" type="Node3D" parent="." unique_id=753290524]
+script = ExtResource("14_e1osc")
+spec_id = "m16_forest_road"
+copse_trees = 0
+forest_trees = 0
+
+[node name="Grass" type="Node3D" parent="." unique_id=1097243215]
+script = ExtResource("15_j157w")
+area = Rect2(-360, -480, 560, 560)
