@@ -93,7 +93,7 @@ Menus work with the D-pad or left stick and A. Settings has a controller look sp
   missions* to skip ahead. Missions listed in the campaign but not built yet
   show as *coming soon*. The list comes from `MissionCatalog`, which reads
   `scripts/campaign.gd` when it exists, so new missions appear without lobby changes.
-- **Briefing:** act, time of day, par time and your best score for the mission.
+- **Briefing:** act, time of day, par time, your best score and top three runs for the mission.
 - **Kit:** 25 kit points to spend: sniper rifle 3, grenade 1, rocket 2, FPV
   drone 2, bomb-drop drone 3, bandage 1. The standard kit uses all 25; take
   fewer drones to carry more grenades, or leave the sniper rifle behind.
@@ -118,7 +118,13 @@ results screen shows the breakdown and rank):
 
 Headshots also do double damage. Rank is S, A, B, C or D, from how much of a
 very good run's points you earned beyond finishing; a failed mission ranks D
-and isn't saved. Best scores are in `user://scores.cfg`, the kit in `user://loadout.cfg`.
+and isn't saved (it only counts as an attempt). Best scores are in `user://scores.cfg`, the kit in `user://loadout.cfg`.
+
+**Scoreboard:** every mission keeps its top 10 completed runs (score, rank,
+time, kills, accuracy, difficulty, date and call sign), with campaign totals
+on top. Open it from **Scoreboard** in the main menu, in the lobby (before a
+mission, on the selected one) and on the results screen (after a mission,
+with the run you just played marked; the results also say where it placed).
 
 ## Online co-op
 
@@ -349,7 +355,8 @@ tests/hud_test.gd       compass, hit markers, map, bandages, scope sway
 scripts/lobby.gd        mission lobby: mission list, briefing, kit, squad, difficulty
 scripts/mission_catalog.gd  the mission list (reads scripts/campaign.gd if present)
 scripts/score.gd        points, breakdown and rank for one mission
-scripts/score_board.gd  best scores and unlocks (user://scores.cfg)
+scripts/score_board.gd  best scores, top-10 runs per mission and unlocks (user://scores.cfg)
+scripts/score_board_panel.gd  the Scoreboard screen (menu, lobby, results)
 scripts/loadout.gd      the kit and its point budget (user://loadout.cfg)
 tests/score_test.gd     scoring, unlocks, kit and lobby
 scripts/coop.gd         co-op connection state (host/join over ENet)
@@ -587,7 +594,7 @@ godot --headless --path . -s tests/avatar_test.gd    # 21 checks: your soldier, 
 godot --headless --path . -s tests/campaign_test.gd  # 23 Mission 2, mission select and checkpoint checks
 godot --headless --path . -s tests/battlefield_test.gd # 24 weather, machine gunner, sniper, suppression and mortar checks
 godot --headless --path . -s tests/drones_test.gd     # 20 crater cover, bomber drone and thermal checks
-godot --headless --path . -s tests/score_test.gd      # 58 scoring, best score, unlock, kit and lobby checks
+godot --headless --path . -s tests/score_test.gd      # scoring, best score, scoreboard, unlock, kit and lobby checks
 godot --headless --path . -s tests/coop_test.gd       # 41 co-op checks over two games (starts tests/coop_client.gd itself)
 godot --headless --path . -s tests/controls_test.gd   # 20 key rebinding checks
 godot --headless --path . -s tests/missions_test.gd    # campaign list and Missions 3 to 6

@@ -1,6 +1,7 @@
 extends Control
 ## Main menu over the backdrop: Continue (next unfinished mission), the
-## campaign lobby, the co-op lobby, settings, credits and quit (with a confirm).
+## campaign lobby, the co-op lobby, the scoreboard, settings, credits and quit
+## (with a confirm).
 
 const GAME_SCENE := "res://scenes/main.tscn"
 const LOBBY_SCENE := "res://scenes/lobby.tscn"
@@ -12,6 +13,8 @@ var _settings_button: Button
 var _credits_button: Button
 var _extras_button: Button
 var _extras: VBoxContainer
+var _scoreboard: ScoreBoardPanel
+var _scoreboard_button: Button
 var _header: Array[Control] = []   # logo, version and gap: hidden behind Settings and Credits
 
 
@@ -60,6 +63,8 @@ func _ready() -> void:
 	if first == null:
 		first = play
 	_button("Co-op", func() -> void: get_tree().change_scene_to_file(CoopLobby.SCENE))
+	_scoreboard_button = _button("Scoreboard", open_scoreboard)
+	_scoreboard_button.name = "ScoreboardButton"
 	_settings_button = _button("Settings", _open_settings)
 	_credits_button = _button("Credits", _open_credits)
 	_extras_button = _button("Extras", open_extras)
@@ -81,6 +86,15 @@ func _ready() -> void:
 	CrashGuard.start(get_tree())
 	if CrashGuard.take_notice():
 		show_crash_notice.call_deferred()
+
+
+## The scoreboard over the menu, on the next mission you haven't finished.
+func open_scoreboard() -> void:
+	if _scoreboard == null:
+		_scoreboard = ScoreBoardPanel.new()
+		add_child(_scoreboard)
+		_scoreboard.closed.connect(func() -> void: _scoreboard_button.grab_focus())
+	_scoreboard.open(maxi(continue_index(), 0))
 
 
 ## After a crash: where the log is, with a button that opens that folder.

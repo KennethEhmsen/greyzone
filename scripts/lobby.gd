@@ -1,7 +1,8 @@
 class_name Lobby
 extends Control
 ## The pre-mission lobby: pick a mission from the campaign list (locked ones
-## open as you finish the one before), read its briefing and your best score,
+## open as you finish the one before), read its briefing and your best score
+## (Scoreboard shows every run on the board),
 ## pack your kit within the kit-point budget, choose how many squad mates come
 ## along and the difficulty, then deploy. Missions come from MissionCatalog,
 ## so new ones show up here without changes.
@@ -32,6 +33,8 @@ var _deploy: Button
 var _soldier: PanelContainer
 var _soldier_panel: AvatarPanel
 var _soldier_button: Button
+var _scoreboard: ScoreBoardPanel
+var _scoreboard_button: Button
 
 
 func _ready() -> void:
@@ -73,6 +76,8 @@ func _ready() -> void:
 	bottom.alignment = BoxContainer.ALIGNMENT_END
 	page.add_child(bottom)
 	_button(bottom, "Back", back_to_menu)
+	_scoreboard_button = _button(bottom, "Scoreboard", open_scoreboard)
+	_scoreboard_button.name = "ScoreboardButton"
 	_soldier_button = _button(bottom, "Your soldier...", open_soldier)
 	_deploy = _button(bottom, "DEPLOY", deploy)
 	_deploy.custom_minimum_size = Vector2(260, 56)
@@ -81,6 +86,19 @@ func _ready() -> void:
 	preselect = -1
 	select_mission(start)
 	_mission_buttons[selected].grab_focus.call_deferred()
+
+
+## The scoreboard over the lobby, on the selected mission.
+func open_scoreboard() -> void:
+	if _scoreboard == null:
+		_scoreboard = ScoreBoardPanel.new()
+		add_child(_scoreboard)
+		_scoreboard.closed.connect(func() -> void: _scoreboard_button.grab_focus())
+	_scoreboard.open(selected)
+
+
+func is_scoreboard_open() -> bool:
+	return _scoreboard != null and _scoreboard.visible
 
 
 ## The Soldier page over the lobby: your look and call sign.
@@ -246,6 +264,11 @@ func select_mission(index: int) -> void:
 		_best.text = "Best score: none yet"
 	else:
 		_best.text = "Best score: %d   Rank %s   Time %d:%02d   %s" % [best["best"], best["rank"], int(best["time"]) / 60, int(best["time"]) % 60, GameSettings.DIFFICULTY_NAMES[clampi(best["difficulty"], 0, 2)]]
+		var runs := ScoreBoard.top_runs(m["id"])
+		var tops: Array[String] = []
+		for r in runs.slice(0, 3):
+			tops.append("%d. %d (%s)" % [tops.size() + 1, int(r["score"]), r["rank"]])
+		_best.text += "\nTop runs: %s    Completed %d time(s)" % ["   ".join(tops), ScoreBoard.plays(m["id"])]
 	_deploy.disabled = not open
 	for i in _mission_buttons.size():
 		_mission_buttons[i].button_pressed = i == selected
